@@ -35,8 +35,8 @@ func show_beast(actor: BeastActor) -> void:
 	_special_count = mini(specials.size(), ABILITY_ACTIONS.size())
 	for i in _special_count:
 		var ability := specials[i]
-		_add_slot(_key_text(ABILITY_ACTIONS[i], DEFAULT_KEYS[i]), ability.display_name, ability.id)
-	_add_slot(_key_text(DODGE_ACTION, "Shift"), "Dodge", BeastBrain.DODGE_NOW_COOLDOWN_KEY)
+		_add_slot(key_text(ABILITY_ACTIONS[i], DEFAULT_KEYS[i]), ability.display_name, ability.id)
+	_add_slot(key_text(DODGE_ACTION, "Shift"), "Dodge", BeastBrain.DODGE_NOW_COOLDOWN_KEY)
 	_refresh()
 
 
@@ -82,7 +82,7 @@ func _refresh() -> void:
 		(slot.content as Control).modulate = COOLING if cooling else Color.WHITE
 
 
-func _add_slot(key_text: String, ability_name: String, cooldown_key: StringName) -> void:
+func _add_slot(key_label: String, ability_name: String, cooldown_key: StringName) -> void:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = SLOT_SIZE
 	var style := StyleBoxFlat.new()
@@ -93,7 +93,7 @@ func _add_slot(key_text: String, ability_name: String, cooldown_key: StringName)
 
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 0)
-	var key := _label(key_text, 13, HORIZONTAL_ALIGNMENT_LEFT)
+	var key := _label(key_label, 13, HORIZONTAL_ALIGNMENT_LEFT)
 	key.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
 	var name_label := _label(ability_name, 14, HORIZONTAL_ALIGNMENT_CENTER)
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -131,7 +131,7 @@ func _label(text: String, font_size: int, align: HorizontalAlignment) -> Label:
 
 
 ## Key bound to [param action] (follows rebinding), or [param fallback].
-static func _key_text(action: String, fallback: String) -> String:
+static func key_text(action: String, fallback: String) -> String:
 	if not InputMap.has_action(action):
 		return fallback
 	for event in InputMap.action_get_events(action):

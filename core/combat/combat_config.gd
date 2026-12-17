@@ -1,6 +1,6 @@
 class_name CombatConfig
 extends Resource
-## Global combat tuning values (design spec §3.4). Lives in data/combat_config.tres.
+## Global combat tuning values (design spec §3.4, §4.1). Lives in data/combat_config.tres.
 
 ## Seconds a beast cannot be hit after starting a dodge dash.
 @export var dodge_invulnerability: float = 0.35
@@ -10,3 +10,13 @@ extends Resource
 @export var dodge_now_cooldown: float = 8.0
 ## Meters a "Dodge now!" dash covers when no telegraph has to be escaped.
 @export var dodge_distance: float = 3.5
+
+@export_group("Focus slow motion")
+## Real seconds of slow motion when the meter is full (it starts full).
+@export var focus_capacity: float = 6.0
+## Real seconds regained per real second while inactive (1 / 15 = 1 s per 15 s).
+@export var focus_recharge_rate: float = 1.0 / 15.0
+## Engine time scale while Focus is active.
+@export var focus_time_scale: float = 0.3
+## Real seconds needed to switch Focus on.
+@export var focus_min_to_start: float = 0.5

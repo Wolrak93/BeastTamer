@@ -60,8 +60,10 @@ code works, GUT tests pass, `./scripts/lint.ps1` is clean, user has tested and a
 - [x] Ability bar (selected beast's specials + dodge with cooldowns), selected card highlight, stance on cards
 
 ## 7. `feature/focus`
-- [ ] Focus meter logic in core (drain on unscaled time, recharge, auto-off) + tests
-- [ ] `Space` tap toggles `Engine.time_scale` 1.0 ↔ 0.3
+- [x] Focus meter logic in core (drain on unscaled time, recharge, auto-off) + tests
+- [x] `Space` tap toggles `Engine.time_scale` 1.0 ↔ 0.3
+- [x] Focus gauge above the ability bar, faint screen tint while active; values in `CombatConfig`
+      (plus a 0.5 s minimum to switch on, so it cannot flicker at the very end)
 
 ## 8. `feature/enemy-commander`
 - [ ] AI trainer using the Commander interface: picks stances, target priority, fires specials sensibly

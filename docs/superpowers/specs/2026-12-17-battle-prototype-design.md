@@ -150,6 +150,7 @@ All bindings defined as Godot InputMap actions (rebinding/controller later).
 - Per-battle meter (initial: full = 6 s of real time, starts full).
 - Tap Space: on → `Engine.time_scale = 0.3`; tap again: off. Auto-off when empty.
 - Drains on **unscaled** real time while active; recharges slowly while inactive (initial: 1 s per 15 s).
+- Switching on needs at least 0.5 s left (no flicker when nearly empty). Values live in `CombatConfig`.
 
 ## 5. Architecture
 

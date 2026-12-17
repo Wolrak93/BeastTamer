@@ -135,3 +135,17 @@ func test_hover_marks_actor() -> void:
 	assert_true(_red[0].is_hovered())
 	_player.set_hovered_actor(null)
 	assert_false(_red[0].is_hovered())
+
+
+func test_focus_toggle_and_rejection() -> void:
+	var focus := FocusController.new()
+	add_child_autofree(focus)
+	_player.set_focus(focus)
+	assert_true(_player.toggle_focus())
+	assert_false(_player.toggle_focus())
+	focus.toggle()
+	focus.advance(100.0)
+	watch_signals(_player)
+	assert_false(_player.toggle_focus(), "empty meter")
+	assert_signal_emitted(_player, "focus_rejected")
+	Engine.time_scale = 1.0
