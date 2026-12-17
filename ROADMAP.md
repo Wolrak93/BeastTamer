@@ -12,7 +12,7 @@ Design spec: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md`
 
 ### Cycle 1 — Battle prototype (2v2 vs AI)
 
-* [ ] Type system — damage types, creature types, type chart
+* [x] Type system — damage types, creature types, type chart
 * [ ] Combat core — ability/species data, beast state, damage calculation, cooldowns, data validation
 * [ ] Arena & actors — arena scene, CC0 models, beast movement/navigation, camera
 * [ ] Beast AI — utility AI driven by stances and target priority, basic attacks

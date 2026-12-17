@@ -5,12 +5,12 @@ Workflow: one `feature/<name>` branch per item, branched from `development`. Eac
 code works, GUT tests pass, `./scripts/lint.ps1` is clean, user has tested and approved, branch merged.
 
 ## 1. `feature/type-system`
-- [ ] `core/types/damage_type.gd` — `DamageType` enum (12 types) + display names
-- [ ] `core/types/creature_type_data.gd` — Resource: id, display_name, affinities/resistances/vulnerabilities/immunities
-- [ ] `core/types/type_config.gd` — Resource: vulnerable/resist/immune/affinity multipliers, clamp min/max
-- [ ] `core/types/type_chart.gd` — `get_multiplier(attack_types, attacker_creature_types, defender_creature_types) -> float`
-- [ ] `data/creature_types/*.tres` — the 10 creature types from spec §2.2; `data/type_config.tres`
-- [ ] Tests: single type, dual attack type × dual creature type multiplication, immunity → 0, clamp,
+- [x] `core/types/damage_type.gd` — `DamageType` enum (12 types) + display names
+- [x] `core/types/creature_type_data.gd` — Resource: id, display_name, affinities/resistances/vulnerabilities/immunities
+- [x] `core/types/type_config.gd` — Resource: vulnerable/resist/immune/affinity multipliers, clamp min/max
+- [x] `core/types/type_chart.gd` — `get_multiplier(attack_types, attacker_creature_types, defender_creature_types) -> float`
+- [x] `data/creature_types/*.tres` — the 10 creature types from spec §2.2; `data/type_config.tres`
+- [x] Tests: single type, dual attack type × dual creature type multiplication, immunity → 0, clamp,
       affinity applied once, neutral = 1.0, all 10 .tres load and match spec table
 
 ## 2. `feature/combat-core`
