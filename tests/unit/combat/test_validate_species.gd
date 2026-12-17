@@ -43,6 +43,12 @@ func test_species_reflex_between_zero_and_one() -> void:
 	_assert_error(DataValidator.validate_species(s), "reflex")
 
 
+func test_species_model_scale_must_be_positive() -> void:
+	var s := Fx.species()
+	s.model_scale = 0.0
+	_assert_error(DataValidator.validate_species(s), "model_scale")
+
+
 func test_species_needs_basic_attack() -> void:
 	var s := Fx.species()
 	s.basic_attack = null

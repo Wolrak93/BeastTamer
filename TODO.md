@@ -23,11 +23,13 @@ code works, GUT tests pass, `./scripts/lint.ps1` is clean, user has tested and a
 - [x] Tests for each
 
 ## 3. `feature/arena-and-actors`
-- [ ] Pick + import CC0 models (Quaternius/Kenney), record in `assets/LICENSES.md`
-- [ ] Arena scene: floor, bounds, lighting, NavigationRegion3D
-- [ ] `BeastActor` scene: CharacterBody3D + NavigationAgent3D + model + AnimationPlayer hookup, wraps BeastState
-- [ ] Arena camera: overview, orbit (`Alt`+drag / arrows), zoom (wheel)
-- [ ] Manual check: two actors walk to clicked/scripted positions
+- [x] Pick + import CC0 models (Quaternius "Ultimate Monsters", glTF), record in `assets/LICENSES.md`
+      — 6 models chosen by user; `model_scale` per species, looping idle/move animations
+- [x] Arena scene: floor, bounds, lighting, NavigationRegion3D (runtime bake, `navigation_ready`)
+- [x] `BeastActor` scene: CharacterBody3D + NavigationAgent3D + model slot (placeholder fallback)
+      + AnimationPlayer hookup (idle/walk by name), wraps BeastState
+- [x] Arena camera: overview, orbit (`Alt`+drag / arrows), zoom (wheel / up / down)
+- [x] Manual check scene `battle/sandbox/actor_sandbox.tscn` (main scene for now): 2v2 wander, click to move
 
 ## 4. `feature/beast-ai`
 - [ ] Perception snapshot struct (positions, HP, threats, telegraphs, cooldowns)
