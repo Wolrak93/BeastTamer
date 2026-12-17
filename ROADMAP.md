@@ -17,7 +17,7 @@ Design spec: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md`
 * [x] Arena & actors — arena scene, CC0 models, beast movement/navigation, camera
 * [x] Beast AI — rule-based AI driven by stances and target priority, basic attacks
 * [x] Abilities — melee, projectile, telegraphed AoE, dash, buff/taunt/immobilize
-* [ ] Player commander — input map, selection, specials, right-click orders, radial menu, "Dodge now!"
+* [x] Player commander — input map, selection, specials, right-click orders, radial menu, "Dodge now!"
 * [ ] Focus slow-motion — meter + time-scale toggle
 * [ ] Enemy commander — AI trainer using the Commander interface
 * [ ] Battle flow & HUD — start/end, win condition, HUD
