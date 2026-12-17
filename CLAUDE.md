@@ -1,0 +1,48 @@
+# CLAUDE.md — BeastTamer (project-local)
+
+Global rules live in `~/.claude/CLAUDE.md` (workflow, git branching, communication). This file holds project values.
+
+## PROJECT CONTEXT
+
+PROJECT_TYPE:      private
+LANGUAGE:          GDScript
+FRAMEWORK:         Godot 4 (4.8 stable, Forward+ renderer)
+PACKAGE_MANAGER:   none — addons are vendored in `addons/` (GUT 9.7.1)
+TEST_FRAMEWORK:    GUT (Godot Unit Test)
+STYLE_GUIDE:       official GDScript style guide
+LINTER/FORMATTER:  gdtoolkit (gdlint + gdformat)
+
+## GIT
+
+- Private project → remote alias `github-privat`, account Wolrak93,
+  `git config user.email "joachimwingerning@gmail.com"` (already set locally).
+- GitHub remote: **not yet created** (user decision: later). Until then, skip pushes.
+
+## COMMANDS (PowerShell, from project root)
+
+| Task | Command |
+|---|---|
+| Run all tests (headless) | `./scripts/test.ps1` |
+| Run one test script | `./scripts/test.ps1 -gselect=test_type_chart` |
+| Lint + format check | `./scripts/lint.ps1` |
+| Auto-format | `./scripts/lint.ps1 -Fix` |
+| Open Godot editor | `./scripts/editor.ps1` |
+
+Godot and gdtoolkit are not on PATH; `scripts/tools.ps1` locates them (override via `GODOT_BIN` / `GDTOOLKIT_DIR`).
+
+## ARCHITECTURE RULES
+
+- Design spec: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md` — read before changing game rules.
+- `core/` is pure logic: no `Node`, no scene tree, no `Engine`/`Input` access. Only `RefCounted`/`Resource`.
+  Everything in `core/` must be unit-tested.
+- `battle/` and `ui/` may depend on `core/`, never the other way round.
+- Game content (beasts, abilities, creature types, balancing numbers) lives in `data/` as `.tres` Resources —
+  no magic numbers for balancing in code.
+- Team size is never hard-coded (teams are arrays of N beasts).
+- Player and enemy AI issue orders through the same Commander interface.
+- Vendored `addons/` are excluded from linting and must not be edited.
+
+## NOTES
+
+- Repo lives in OneDrive: `.godot/` cache is git-ignored; watch for OneDrive sync conflicts in `.git/`.
+- Assets: only CC0 / clearly licensed assets; record source + license in `assets/LICENSES.md`.

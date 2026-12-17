@@ -1,0 +1,18 @@
+# Godot 4 cache and import artifacts (regenerated on project open)
+.godot/
+/android/
+
+# Exports and export presets (presets may contain keystore credentials)
+/build/
+export_presets.cfg
+export_credentials.cfg
+
+# Temporary / OS files
+*.tmp
+*.translation
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python tooling caches (gdtoolkit)
+__pycache__/
