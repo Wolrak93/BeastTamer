@@ -1,17 +1,19 @@
 extends Node3D
-## Manual check scene: 3 vs 3 beasts fighting autonomously (Cycle 1, items 3-4).
+## Manual check scene: 2 vs 2 beasts fighting autonomously (Cycle 1, items 3-4).
 ## Not part of the real battle flow; replaced by the battle scene in later items.
 ##
 ## Debug controls: left click = move order for the blue team, F1-F6 = blue team stance,
 ## Enter = restart.
 
 const ACTOR_SCENE := preload("res://battle/beast_actor/beast_actor.tscn")
-const TEAM_SIZE := 3
 const MODEL_DIR := "res://assets/models/quaternius_ultimate_monsters/"
 const STANCE_IDS: Array[StringName] = [
 	&"balanced", &"keep_distance", &"seek_melee", &"evasive", &"reckless", &"protect_partner"
 ]
 const D = DamageType.Type
+## Beast names per team (index = team). Each team: one melee + one ranged beast.
+## Team size follows from these lists; edit them to try other line-ups.
+const TEAMS := [["Glutschwinge", "Dornranke"], ["Gezeitenschlund", "Funkenwerk"]]
 ## Temporary roster until it exists as data (TODO item 10):
 ## [name, creature types, model, scale, hp, attack, defense, speed, reflex,
 ##  basic attack damage types, power, reach, cooldown]
@@ -160,15 +162,23 @@ func _on_hit(_attacker: BeastActor, target: BeastActor, result: DamageCalculator
 
 
 func _spawn_teams() -> void:
-	for team in 2:
-		for i in TEAM_SIZE:
-			var entry: Array = SANDBOX_BEASTS[team * TEAM_SIZE + i]
+	for team in TEAMS.size():
+		var names: Array = TEAMS[team]
+		for i in names.size():
 			var actor: BeastActor = ACTOR_SCENE.instantiate()
-			actor.setup(_make_species(entry), team)
+			actor.setup(_make_species(_roster_entry(names[i])), team)
 			_arena.add_child(actor)
-			actor.global_position = _arena.get_spawn_position(team, i, TEAM_SIZE)
+			actor.global_position = _arena.get_spawn_position(team, i, names.size())
 			actor.face_direction(_arena.get_spawn_facing(team))
 			_controller.register(actor)
+
+
+func _roster_entry(beast_name: String) -> Array:
+	for entry: Array in SANDBOX_BEASTS:
+		if entry[0] == beast_name:
+			return entry
+	assert(false, "Unknown sandbox beast: %s" % beast_name)
+	return []
 
 
 func _make_species(entry: Array) -> BeastSpeciesData:

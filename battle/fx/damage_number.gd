@@ -8,6 +8,10 @@ const RISE := 1.2
 const COLOR_EFFECTIVE := Color(1.0, 0.6, 0.15)
 const COLOR_NEUTRAL := Color(1, 1, 1)
 const COLOR_RESISTED := Color(0.65, 0.65, 0.7)
+## Constant on-screen size: about 18 px (normal) / 22 px (effective) at the arena camera's FOV.
+const PIXEL_SIZE := 0.0008
+const FONT_SIZE := 32
+const FONT_SIZE_EFFECTIVE := 40
 
 var _age := 0.0
 var _start_y := 0.0
@@ -18,9 +22,10 @@ static func spawn(parent: Node, world_position: Vector3, result: DamageCalculato
 	var number := DamageNumber.new()
 	number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	number.no_depth_test = true
-	number.pixel_size = 0.012
-	number.font_size = 56
-	number.outline_size = 12
+	number.fixed_size = true
+	number.pixel_size = PIXEL_SIZE
+	number.font_size = FONT_SIZE
+	number.outline_size = 8
 	if result.type_multiplier == 0.0:
 		number.text = "Immune"
 		number.modulate = COLOR_RESISTED
@@ -28,7 +33,7 @@ static func spawn(parent: Node, world_position: Vector3, result: DamageCalculato
 		number.text = str(result.amount)
 		number.modulate = color_for(result.type_multiplier)
 		if result.type_multiplier > 1.0:
-			number.font_size = 72
+			number.font_size = FONT_SIZE_EFFECTIVE
 	parent.add_child(number)
 	number.global_position = world_position + Vector3(randf_range(-0.3, 0.3), 2.6, 0)
 	number._start_y = number.position.y
