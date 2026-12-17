@@ -86,7 +86,7 @@ Three layers; all orders go through the **Commander interface** (§5.2).
 
 ### 3.1 Stances (persistent, exactly one per beast)
 
-Stances shift the beast's utility AI weights and a few modifiers (values in data, tunable):
+Stances select the beast AI's movement mode and set a few modifiers (values in data, tunable):
 
 | Stance | Behaviour | Modifiers (initial) |
 |---|---|---|
@@ -148,7 +148,7 @@ res://
 │  ├─ combat/   AbilityData, BeastSpeciesData (Resources), BeastState (runtime HP/cooldowns),
 │  │            DamageCalculator, CooldownTracker, DataValidator
 │  ├─ orders/   Stance, TargetPriority, Order types, Commander interface
-│  └─ ai/       Utility AI: considerations → scored options → Intent
+│  └─ ai/       Perception snapshot, BeastBrain (rule-based) → Intent
 ├─ battle/    Godot nodes: Arena, BeastActor, projectiles, telegraphs, BattleManager, EnemyCommander
 ├─ ui/        PlayerCommander, RadialMenu, HUD
 ├─ data/      species/, abilities/, creature_types/, type_config.tres
@@ -166,11 +166,20 @@ res://
 - **BeastState** (`core/combat`): runtime HP, cooldowns, status effects (immobilized, taunted, shielded,
   buffed) and external damage modifiers (set by the active stance). Stance and target priority are
   attached with the beast AI. Emits no signals itself; BeastActor wraps it and emits signals.
-- **Utility AI** (`core/ai`): runs at a decision tick (~5–10 Hz). Input: a perception snapshot (positions,
+- **BeastBrain** (`core/ai`): runs at a decision tick (~5–10 Hz). Input: a perception snapshot (positions,
   HP, threats, telegraphs, cooldowns) + stance + target priority. Output: an `Intent`
-  (move_to / attack_basic / dodge / guard_ally / idle). Pure function of its input → unit-testable.
+  (idle / move_to / attack / dodge). Pure function of its input (plus a seedable RNG for dodge rolls)
+  → unit-testable.
+  *Decision (beast-ai):* the brain is **rule-based** — fixed priority rules (dead → dodge threat →
+  pick target → guard leash → attack if in reach → reposition into the stance's distance band),
+  parameterised by the stance's movement mode (attack range / close in / keep away / guard) —
+  instead of a scored utility AI. Easier to reason about and test; can be replaced by a utility
+  scorer later behind the same `decide(perception) → Intent` interface if behaviour needs more nuance.
+- **BeastAIController** (`battle/ai`): builds each beast's perception from the scene, runs its brain
+  at the decision tick and executes the intents on the actors (movement, basic attacks through
+  `CombatRules` + DamageCalculator, dodge dashes). Manual move orders pause the brain until arrival.
 - **BeastActor** (`battle`): `CharacterBody3D` + `NavigationAgent3D` + model/AnimationPlayer.
-  Executes Intents and queued instant orders, spawns ability effects, applies hits through DamageCalculator.
+  Carries out movement, dashes, facing and animations; shows name + HP. Takes no decisions itself.
 - **BattleManager** (`battle`): owns teams (arrays of N actors — team size never hard-coded),
   win condition (one team fully defeated), Focus meter and time scale.
 
@@ -189,7 +198,7 @@ res://
 
 ```
 Commander (player/AI) → orders → BeastState
-decision tick: perception snapshot + BeastState → Utility AI → Intent
+decision tick: perception snapshot + BeastState → BeastBrain → Intent (BeastAIController)
 BeastActor: Intent / queued instant order → movement + ability → hit
 hit → DamageCalculator (TypeChart) → BeastState.hp → signals → HUD / BattleManager
 ```
@@ -211,7 +220,7 @@ Models chosen from CC0 packs (Quaternius / Kenney) during implementation.
 ## 7. Testing
 
 - GUT unit tests for everything in `core/`: type chart (single/dual types, immunity, clamp, affinity),
-  damage formula, cooldowns, data validation, utility AI decisions for given snapshots per stance.
+  damage formula, cooldowns, data validation, brain decisions for given snapshots per stance.
 - Headless smoke test: AI vs AI battle runs to completion without errors; also used to collect balance stats.
 - Manual playtest per feature branch before merge.
 - Commands: `./scripts/test.ps1`, `./scripts/lint.ps1`.

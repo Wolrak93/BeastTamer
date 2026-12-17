@@ -1,66 +1,161 @@
 extends Node3D
-## Manual check scene for arena + actors (Cycle 1, item 3). Not part of the real battle flow.
+## Manual check scene: 3 vs 3 beasts fighting autonomously (Cycle 1, items 3-4).
+## Not part of the real battle flow; replaced by the battle scene in later items.
 ##
-## Spawns two teams of placeholder beasts that wander around. Left click on the floor sends
-## the blue team (team 0) there. Replaced by the real battle scene in later items.
+## Debug controls: left click = move order for the blue team, F1-F6 = blue team stance,
+## Enter = restart.
 
 const ACTOR_SCENE := preload("res://battle/beast_actor/beast_actor.tscn")
 const TEAM_SIZE := 3
-const WANDER_PAUSE_MIN := 1.0
-const WANDER_PAUSE_MAX := 3.0
 const MODEL_DIR := "res://assets/models/quaternius_ultimate_monsters/"
-## [display name, creature type ids, model file, model scale] — temporary until the roster
-## exists as data (TODO item 10).
+const STANCE_IDS: Array[StringName] = [
+	&"balanced", &"keep_distance", &"seek_melee", &"evasive", &"reckless", &"protect_partner"
+]
+const D = DamageType.Type
+## Temporary roster until it exists as data (TODO item 10):
+## [name, creature types, model, scale, hp, attack, defense, speed, reflex,
+##  basic attack damage types, power, reach, cooldown]
 const SANDBOX_BEASTS := [
-	["Glutschwinge", ["dragon"], "Dragon_Evolved.gltf", 0.6],
-	["Felsbrecher", ["rock"], "Tribal.gltf", 0.55],
-	["Dornranke", ["plant"], "Cactoro.gltf", 0.5],
-	["Aschmotte", ["insect", "undead"], "Ghost_Skull.gltf", 0.55],
-	["Gezeitenschlund", ["aquatic"], "Fish.gltf", 0.5],
-	["Funkenwerk", ["construct"], "Alpaking_Evolved.gltf", 0.55],
+	[
+		"Glutschwinge",
+		["dragon"],
+		"Dragon_Evolved.gltf",
+		0.6,
+		110,
+		12,
+		10,
+		4.5,
+		0.5,
+		[D.SLASHING],
+		8.0,
+		2.0,
+		1.2
+	],
+	[
+		"Felsbrecher",
+		["rock"],
+		"Tribal.gltf",
+		0.55,
+		160,
+		10,
+		15,
+		3.2,
+		0.3,
+		[D.BLUDGEONING],
+		9.0,
+		2.2,
+		1.6
+	],
+	["Dornranke", ["plant"], "Cactoro.gltf", 0.5, 90, 11, 9, 4.0, 0.5, [D.PIERCING], 6.0, 7.0, 1.4],
+	[
+		"Aschmotte",
+		["insect", "undead"],
+		"Ghost_Skull.gltf",
+		0.55,
+		90,
+		10,
+		9,
+		5.0,
+		0.7,
+		[D.ACID],
+		6.0,
+		2.0,
+		0.9
+	],
+	[
+		"Gezeitenschlund",
+		["aquatic"],
+		"Fish.gltf",
+		0.5,
+		125,
+		11,
+		12,
+		4.0,
+		0.4,
+		[D.BLUDGEONING],
+		8.0,
+		2.2,
+		1.3
+	],
+	[
+		"Funkenwerk",
+		["construct"],
+		"Alpaking_Evolved.gltf",
+		0.55,
+		85,
+		12,
+		9,
+		4.2,
+		0.5,
+		[D.LIGHTNING],
+		6.0,
+		7.0,
+		1.5
+	],
 ]
 
-var _actors: Array[BeastActor] = []
-var _pause_left: Dictionary = {}  # BeastActor -> seconds until next wander target
-var _manual_control: Dictionary = {}  # BeastActor -> true while following a click order
+var _controller: BeastAIController
+var _blue_stance := 0
 
 @onready var _arena: Arena = $Arena
 @onready var _camera_rig: ArenaCamera = $ArenaCamera
+@onready var _status_label: Label = $HelpOverlay/StatusLabel
 
 
 func _ready() -> void:
+	_controller = BeastAIController.new()
+	_controller.arena_half_size = _arena.half_size
+	_controller.set_physics_process(false)  # start fighting once navigation is ready
+	_arena.add_child(_controller)
+	_controller.hit.connect(_on_hit)
+	_arena.navigation_ready.connect(func() -> void: _controller.set_physics_process(true))
 	_spawn_teams()
 
 
-func _physics_process(delta: float) -> void:
-	if not _arena.is_navigation_ready:
-		return
-	for actor in _actors:
-		if actor.is_moving():
-			continue
-		if _manual_control.get(actor, false):
-			_manual_control.erase(actor)
-			_pause_left[actor] = 4.0  # stay a moment where the player sent it
-			continue
-		_pause_left[actor] = _pause_left.get(actor, 0.0) - delta
-		if _pause_left[actor] <= 0.0:
-			actor.move_to(_random_point())
-			_pause_left[actor] = randf_range(WANDER_PAUSE_MIN, WANDER_PAUSE_MAX)
+func _process(_delta: float) -> void:
+	var alive := [0, 0]
+	for actor in _controller.get_actors():
+		if actor.state.is_alive():
+			alive[actor.state.team] += 1
+	var text := "Blue stance: %s" % _stance_label(_blue_stance)
+	if alive[0] == 0 or alive[1] == 0:
+		text += "    —    %s wins! (Enter: restart)" % ("Red" if alive[0] == 0 else "Blue")
+	_status_label.text = text
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("debug_move_order"):
+	if event.is_action_pressed("debug_restart"):
+		get_tree().reload_current_scene()
 		return
-	var point: Variant = _mouse_to_floor((event as InputEventMouse).position)
-	if point == null:
-		return
-	var offset_index := 0
-	for actor in _actors:
-		if actor.state.team != 0:
-			continue
-		actor.move_to(point + Vector3(offset_index * 1.5, 0, 0))
-		_manual_control[actor] = true
-		offset_index += 1
+	for i in STANCE_IDS.size():
+		if event.is_action_pressed("debug_stance_%d" % (i + 1)):
+			_set_blue_stance(i)
+			return
+	if event.is_action_pressed("debug_move_order"):
+		var point: Variant = _mouse_to_floor((event as InputEventMouse).position)
+		if point == null:
+			return
+		var offset_index := 0
+		for actor in _controller.get_actors():
+			if actor.state.team == 0 and actor.state.is_alive():
+				_controller.order_move(actor, point + Vector3(offset_index * 1.5, 0, 0))
+				offset_index += 1
+
+
+func _set_blue_stance(index: int) -> void:
+	_blue_stance = index
+	var stance := load("res://data/stances/%s.tres" % STANCE_IDS[index]) as StanceData
+	for actor in _controller.get_actors():
+		if actor.state.team == 0:
+			actor.state.set_stance(stance)
+
+
+func _stance_label(index: int) -> String:
+	return "F%d %s" % [index + 1, String(STANCE_IDS[index]).capitalize()]
+
+
+func _on_hit(_attacker: BeastActor, target: BeastActor, result: DamageCalculator.Result) -> void:
+	DamageNumber.spawn(_arena, target.global_position, result)
 
 
 func _spawn_teams() -> void:
@@ -72,7 +167,7 @@ func _spawn_teams() -> void:
 			_arena.add_child(actor)
 			actor.global_position = _arena.get_spawn_position(team, i, TEAM_SIZE)
 			actor.face_direction(_arena.get_spawn_facing(team))
-			_actors.append(actor)
+			_controller.register(actor)
 
 
 func _make_species(entry: Array) -> BeastSpeciesData:
@@ -85,13 +180,20 @@ func _make_species(entry: Array) -> BeastSpeciesData:
 		)
 	species.model_scene = load(MODEL_DIR + entry[2])
 	species.model_scale = entry[3]
-	species.move_speed = randf_range(3.0, 5.0)
+	species.max_hp = entry[4]
+	species.attack = entry[5]
+	species.defense = entry[6]
+	species.move_speed = entry[7]
+	species.reflex = entry[8]
+	var basic := AbilityData.new()
+	basic.id = StringName("%s_basic" % species.id)
+	basic.display_name = "Basic attack"
+	basic.damage_types.assign(entry[9])
+	basic.power = entry[10]
+	basic.reach = entry[11]
+	basic.cooldown = entry[12]
+	species.basic_attack = basic
 	return species
-
-
-func _random_point() -> Vector3:
-	var limit := _arena.half_size - 2.0
-	return Vector3(randf_range(-limit, limit), 0.0, randf_range(-limit, limit))
 
 
 ## Intersects the mouse ray with the floor plane (y = 0). Returns null if it misses.

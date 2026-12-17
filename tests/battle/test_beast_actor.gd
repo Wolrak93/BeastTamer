@@ -109,6 +109,14 @@ func test_moves_to_target_and_arrives() -> void:
 	assert_signal_emitted(actor, "arrived")
 
 
+func test_short_move_is_not_skipped() -> void:
+	await _wait_for_navigation()
+	var actor := _spawn(0, Vector3(0, 0, 0))
+	actor.move_to(Vector3(0.45, 0, 0))
+	await wait_until(func() -> bool: return not actor.is_moving(), 2.0)
+	assert_gt(actor.global_position.x, 0.25, "a step shorter than a body length still moves")
+
+
 func test_immobilized_beast_does_not_move() -> void:
 	await _wait_for_navigation()
 	var actor := _spawn(0, Vector3(-5, 0, 0))
@@ -125,6 +133,32 @@ func test_dead_beast_does_not_move() -> void:
 	actor.move_to(Vector3(5, 0, 0))
 	await wait_seconds(0.5)
 	assert_lt(actor.global_position.distance_to(Vector3(-5, 0, 0)), 0.2)
+
+
+func test_dash_moves_quickly_to_point() -> void:
+	await _wait_for_navigation()
+	var actor := _spawn(0, Vector3(0, 0, 0))
+	actor.dash_to(Vector3(3, 0, 0))
+	assert_true(actor.is_dashing())
+	await wait_seconds(0.6)
+	assert_false(actor.is_dashing())
+	assert_lt(actor.global_position.distance_to(Vector3(3, 0, 0)), 0.5)
+
+
+func test_death_stops_actor_and_disables_collision() -> void:
+	var actor := _spawn(0, Vector3(0, 0, 0))
+	actor.state.apply_damage(9999)
+	await wait_physics_frames(2)
+	assert_true(actor.is_dead_visual())
+	assert_eq(actor.collision_layer, 0)
+
+
+func test_label_shows_hp() -> void:
+	var actor := _spawn(0, Vector3.ZERO, Fx.species([], 10.0, 10.0, 80.0))
+	actor.state.apply_damage(30)
+	await wait_physics_frames(2)
+	var label := actor.get_node("NameLabel") as Label3D
+	assert_string_contains(label.text, "50")
 
 
 func test_state_cooldowns_tick_with_physics() -> void:

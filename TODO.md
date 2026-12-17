@@ -32,14 +32,15 @@ code works, GUT tests pass, `./scripts/lint.ps1` is clean, user has tested and a
 - [x] Manual check scene `battle/sandbox/actor_sandbox.tscn` (main scene for now): 2v2 wander, click to move
 
 ## 4. `feature/beast-ai`
-- [ ] Perception snapshot struct (positions, HP, threats, telegraphs, cooldowns)
-- [ ] Stance definitions as data (weights + modifiers per spec §3.1); stance feeds
+- [x] Perception snapshot struct (positions, HP, threats, telegraphs, cooldowns)
+- [x] Stance definitions as data (weights + modifiers per spec §3.1); stance feeds
       `BeastState.set_external_modifiers()` (moved here from combat-core)
-- [ ] Attach stance + target priority to each beast's runtime state (moved here from combat-core)
-- [ ] Utility AI: considerations → Intent (move_to / attack_basic / dodge / guard_ally / idle)
-- [ ] Target priority resolution incl. "assist partner"
-- [ ] Autonomous basic attacks + autonomous dodge (reflex × stance)
-- [ ] Tests: given snapshot + stance → expected intent (one case per stance at least)
+- [x] Attach stance + target priority to each beast's runtime state (moved here from combat-core)
+- [x] Beast AI: rules → Intent (move_to / attack / dodge / idle; guarding via Protect Partner stance)
+      — rule-based BeastBrain instead of a scored utility AI (see spec §5.2)
+- [x] Target priority resolution incl. "assist partner"
+- [x] Autonomous basic attacks + autonomous dodge (reflex × stance)
+- [x] Tests: given snapshot + stance → expected intent (one case per stance at least)
 
 ## 5. `feature/abilities`
 - [ ] Ability execution by shape: single melee, projectile, cone, circle AoE, dash, self

@@ -119,6 +119,25 @@ static func validate_species(species: BeastSpeciesData) -> Array[String]:
 	return errors
 
 
+static func validate_stance(stance: StanceData) -> Array[String]:
+	var errors: Array[String] = []
+	var label := "Stance '%s'" % stance.id
+	if stance.id == &"":
+		errors.append("Stance is missing an id")
+	for field in [
+		"attack_rate_multiplier",
+		"damage_dealt_multiplier",
+		"damage_taken_multiplier",
+		"keep_away_distance",
+		"guard_radius",
+	]:
+		if float(stance.get(field)) <= 0.0:
+			errors.append("%s: %s must be > 0" % [label, field])
+	if stance.dodge_chance_multiplier < 0.0:
+		errors.append("%s: dodge_chance_multiplier must not be negative" % label)
+	return errors
+
+
 static func _has_duplicates(values: Array) -> bool:
 	var seen := {}
 	for value in values:

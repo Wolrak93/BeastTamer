@@ -1,23 +1,29 @@
 class_name BeastActor
 extends CharacterBody3D
-## A beast in the 3D battle: wraps its BeastState (core) and handles movement, facing,
-## model and animation. Decisions come from outside (AI intents / orders), never from here.
+## A beast in the 3D battle: wraps its BeastState (core) and handles movement, dashing,
+## facing, model, animation and the name/HP label. Decisions come from outside
+## (BeastAIController / commanders), never from here.
 ##
 ## Call [method setup] before adding the actor to the tree.
 
 signal arrived
+signal died
 
 const LAYER_WORLD := 1
 const LAYER_BEASTS := 2
 const TEAM_COLORS: Array[Color] = [Color(0.2, 0.55, 1.0), Color(1.0, 0.3, 0.25)]
 const TURN_SPEED := 10.0
-## Horizontal distance at which a move target counts as reached. Checked on the XZ plane
-## because the baked navigation mesh sits slightly above the floor (voxel rounding).
-const ARRIVE_DISTANCE := 0.6
+## Horizontal distance at which a move target counts as reached. Must stay well below the
+## shortest step the AI asks for, else short repositioning moves are skipped. Checked on the
+## XZ plane because the baked navigation mesh sits slightly above the floor (voxel rounding).
+const ARRIVE_DISTANCE := 0.1
+const DASH_DURATION := 0.3
 ## Animation names tried in order (case-insensitive; exact match first, then partial).
 ## Covers Quaternius rigs: ground monsters (Idle/Walk/Run), flyers (Flying_Idle/Fast_Flying).
 const ANIM_IDLE: Array[String] = ["idle", "flying_idle"]
 const ANIM_MOVE: Array[String] = ["walk", "fast_flying", "run"]
+const ANIM_ATTACK: Array[String] = ["punch", "bite_front", "headbutt", "weapon"]
+const ANIM_DEATH: Array[String] = ["death"]
 ## glTF models face +Z, Godot nodes face -Z: turn imported models around.
 const MODEL_YAW_OFFSET := PI
 
@@ -25,8 +31,14 @@ var state: BeastState
 
 var _has_target := false
 var _target := Vector3.ZERO
+var _face_point: Variant = null  # Vector3 to look at while not moving, or null
+var _dash_velocity := Vector3.ZERO
+var _dash_time_left := 0.0
+var _dead := false
 var _animation_player: AnimationPlayer
 var _current_animation := ""
+var _action_time_left := 0.0  # a one-shot animation (attack) is playing
+var _shown_hp := -1
 
 @onready var _nav_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _model_root: Node3D = $Model
@@ -44,12 +56,16 @@ func _ready() -> void:
 	collision_mask = LAYER_WORLD | LAYER_BEASTS
 	_build_model()
 	_build_team_ring()
-	_name_label.text = state.species.display_name
+	_update_label()
 
 
 func _physics_process(delta: float) -> void:
 	state.tick(delta)
-	var move_velocity := _compute_move_velocity()
+	_update_label()
+	if not state.is_alive():
+		_handle_death()
+
+	var move_velocity := _compute_move_velocity(delta)
 	velocity.x = move_velocity.x
 	velocity.z = move_velocity.z
 	if is_on_floor():
@@ -58,12 +74,16 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= ProjectSettings.get_setting("physics/3d/default_gravity", 9.8) * delta
 	move_and_slide()
 
+	if _dead:
+		return
 	var flat := Vector3(move_velocity.x, 0.0, move_velocity.z)
 	if flat.length_squared() > 0.01:
 		face_direction(flat, delta)
-		_play_animation(ANIM_MOVE)
-	else:
-		_play_animation(ANIM_IDLE)
+	elif _face_point != null:
+		face_direction((_face_point as Vector3) - global_position, delta)
+	_action_time_left -= delta
+	if _action_time_left <= 0.0:
+		_play_state_animation(ANIM_MOVE if flat.length_squared() > 0.01 else ANIM_IDLE)
 
 
 ## Walk to [param target] using navigation. Overrides any previous target.
@@ -81,6 +101,35 @@ func is_moving() -> bool:
 	return _has_target
 
 
+## Quick straight-line dash to [param point] (dodging). Cancels the current move target.
+func dash_to(point: Vector3) -> void:
+	if _dead or state.is_immobilized():
+		return
+	_has_target = false
+	var offset := point - global_position
+	offset.y = 0.0
+	_dash_velocity = offset / DASH_DURATION
+	_dash_time_left = DASH_DURATION
+
+
+func is_dashing() -> bool:
+	return _dash_time_left > 0.0
+
+
+## Keep looking at [param point] while standing (null to stop).
+func set_face_point(point: Variant) -> void:
+	_face_point = point
+
+
+## Plays the attack animation once (if the model has one).
+func play_attack() -> void:
+	_play_one_shot(ANIM_ATTACK)
+
+
+func is_dead_visual() -> bool:
+	return _dead
+
+
 func get_team_color() -> Color:
 	return TEAM_COLORS[state.team % TEAM_COLORS.size()]
 
@@ -96,7 +145,25 @@ func face_direction(direction: Vector3, delta: float = 0.0) -> void:
 		rotation.y = lerp_angle(rotation.y, target_yaw, clampf(TURN_SPEED * delta, 0.0, 1.0))
 
 
-func _compute_move_velocity() -> Vector3:
+## Picks the first available animation for [param candidates] (case-insensitive):
+## an exact match for any candidate wins over partial matches ("Idle" before "Jump_Idle").
+## Returns "" if nothing matches.
+static func pick_animation(available: PackedStringArray, candidates: Array) -> String:
+	for candidate: String in candidates:
+		for anim_name in available:
+			if anim_name.to_lower() == candidate.to_lower():
+				return anim_name
+	for candidate: String in candidates:
+		for anim_name in available:
+			if anim_name.to_lower().contains(candidate.to_lower()):
+				return anim_name
+	return ""
+
+
+func _compute_move_velocity(delta: float) -> Vector3:
+	if _dash_time_left > 0.0:
+		_dash_time_left -= delta
+		return _dash_velocity
 	if not _has_target:
 		return Vector3.ZERO
 	if not state.is_alive() or state.is_immobilized():
@@ -113,6 +180,30 @@ func _compute_move_velocity() -> Vector3:
 	if direction.length_squared() < 0.0001:
 		return Vector3.ZERO
 	return direction.normalized() * state.species.move_speed
+
+
+func _handle_death() -> void:
+	if _dead:
+		return
+	_dead = true
+	_has_target = false
+	_dash_time_left = 0.0
+	_face_point = null
+	# Corpses no longer block other beasts.
+	collision_layer = 0
+	collision_mask = LAYER_WORLD
+	_team_ring.visible = false
+	_play_one_shot(ANIM_DEATH)
+	died.emit()
+
+
+func _update_label() -> void:
+	var hp := ceili(state.hp)
+	if hp == _shown_hp:
+		return
+	_shown_hp = hp
+	_name_label.text = "%s\n%d / %d" % [state.species.display_name, hp, ceili(state.max_hp)]
+	_name_label.modulate = Color(0.6, 0.6, 0.6) if hp <= 0 else Color.WHITE
 
 
 func _build_model() -> void:
@@ -173,23 +264,8 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 	return null
 
 
-## Picks the first available animation for [param candidates] (case-insensitive):
-## an exact match for any candidate wins over partial matches ("Idle" before "Jump_Idle").
-## Returns "" if nothing matches.
-static func pick_animation(available: PackedStringArray, candidates: Array) -> String:
-	for candidate: String in candidates:
-		for anim_name in available:
-			if anim_name.to_lower() == candidate.to_lower():
-				return anim_name
-	for candidate: String in candidates:
-		for anim_name in available:
-			if anim_name.to_lower().contains(candidate.to_lower()):
-				return anim_name
-	return ""
-
-
 ## Plays a looping state animation (idle / move) if the model has one.
-func _play_animation(candidates: Array[String]) -> void:
+func _play_state_animation(candidates: Array[String]) -> void:
 	if _animation_player == null:
 		return
 	var anim_name := pick_animation(_animation_player.get_animation_list(), candidates)
@@ -199,3 +275,18 @@ func _play_animation(candidates: Array[String]) -> void:
 	_animation_player.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
 	_current_animation = anim_name
 	_animation_player.play(anim_name, 0.2)
+
+
+## Plays an animation once; state animations resume when it is over.
+func _play_one_shot(candidates: Array[String]) -> void:
+	if _animation_player == null:
+		return
+	var anim_name := pick_animation(_animation_player.get_animation_list(), candidates)
+	if anim_name == "":
+		return
+	var animation := _animation_player.get_animation(anim_name)
+	animation.loop_mode = Animation.LOOP_NONE
+	_current_animation = anim_name
+	_animation_player.play(anim_name, 0.1)
+	_animation_player.seek(0.0, true)
+	_action_time_left = animation.length
