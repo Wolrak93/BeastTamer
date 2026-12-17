@@ -27,21 +27,21 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 15
 text = "F1 Balanced · F2 Keep Distance · F3 Seek Melee · F4 Evasive · F5 Reckless · F6 Protect Partner (blue team)
-Left click: move blue team · Arrows / Alt + mouse: rotate · Wheel: zoom · Enter: restart"
+T: auto specials on/off · Left click: move blue team · Arrows / Alt + mouse: rotate · Wheel: zoom · Enter: restart"
 
 [node name="StatusLabel" type="Label" parent="HelpOverlay"]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -300.0
+offset_left = -330.0
 offset_top = 12.0
-offset_right = 300.0
+offset_right = 330.0
 offset_bottom = 46.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 18
 text = "Blue stance: F1 Balanced"
 horizontal_alignment = 1
 

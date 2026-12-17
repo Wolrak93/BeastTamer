@@ -2,18 +2,27 @@ class_name BeastAIController
 extends Node
 ## Runs every registered beast's BeastBrain at a fixed decision rate and executes the
 ## resulting intents on its BeastActor: movement, basic attacks (damage via core rules),
-## dodges. Also carries out manual move orders, which suspend the AI until arrival.
+## dodges. Also carries out instant orders: move (AI paused until arrival) and special
+## abilities (AI paused until the ability resolved; executed by AbilityRunner).
 ##
-## Telegraphed attacks that beasts may dodge are passed in via [member threats].
+## Telegraphed attacks that beasts may dodge are listed in [member threats].
 
-## Emitted for every basic attack hit (attacker, target, DamageCalculator.Result).
-signal hit(attacker: BeastActor, target: BeastActor, result: DamageCalculator.Result)
+## Emitted for every hit, basic attack or special (evaded hits included).
+signal hit(
+	attacker: BeastActor,
+	target: BeastActor,
+	result: DamageCalculator.Result,
+	ability: AbilityData,
+)
 
 const TYPE_CONFIG_PATH := "res://data/type_config.tres"
+const COMBAT_CONFIG_PATH := "res://data/combat_config.tres"
 
 ## Seconds between decisions (~6.7 Hz).
 @export var decision_interval: float = 0.15
 @export var arena_half_size: float = 15.0
+## When false, brains do not run (beasts only follow orders). Used by tests.
+@export var autonomous: bool = true
 
 ## Active telegraphed attacks, kept up to date by the battle layer.
 var threats: Array[Perception.ThreatView] = []
@@ -23,6 +32,18 @@ var _brains: Dictionary = {}  # BeastActor -> BeastBrain
 var _manual_orders: Dictionary = {}  # BeastActor -> true while a move order runs
 var _time_to_decision := 0.0
 var _calculator := DamageCalculator.new(TypeChart.new(load(TYPE_CONFIG_PATH) as TypeConfig))
+var _config: CombatConfig = load(COMBAT_CONFIG_PATH)
+var _abilities: AbilityRunner
+
+
+func _init() -> void:
+	_abilities = AbilityRunner.new(self)
+	_abilities.name = "AbilityRunner"
+	_abilities.hit.connect(
+		func(a: BeastActor, t: BeastActor, r: DamageCalculator.Result, ab: AbilityData) -> void:
+			hit.emit(a, t, r, ab)
+	)
+	add_child(_abilities)
 
 
 ## Adds an actor. Pass [param rng_seed] >= 0 for deterministic dodge rolls.
@@ -40,6 +61,7 @@ func get_actors() -> Array[BeastActor]:
 func order_move(actor: BeastActor, point: Vector3) -> void:
 	if not actor.state.is_alive():
 		return
+	_abilities.cancel_order(actor)
 	_manual_orders[actor] = true
 	actor.set_face_point(null)
 	actor.move_to(point)
@@ -49,15 +71,43 @@ func has_manual_order(actor: BeastActor) -> bool:
 	return _manual_orders.has(actor)
 
 
+## Instant order: use special [param slot] (0-based) on [param target] (null for abilities
+## without a target). The beast walks into reach first. Returns false if not possible now.
+func order_ability(actor: BeastActor, slot: int, target: BeastActor = null) -> bool:
+	var specials := actor.state.species.specials
+	if slot < 0 or slot >= specials.size() or not actor.state.is_alive():
+		return false
+	if not _abilities.order(actor, specials[slot], target):
+		return false
+	_manual_orders.erase(actor)
+	return true
+
+
+## True while the actor follows a special ability order or winds it up.
+func has_ability_order(actor: BeastActor) -> bool:
+	return _abilities.is_busy(actor)
+
+
+## True while the actor winds up a special ability.
+func is_casting(actor: BeastActor) -> bool:
+	return _abilities.is_casting(actor)
+
+
+func get_calculator() -> DamageCalculator:
+	return _calculator
+
+
 func _physics_process(delta: float) -> void:
 	_time_to_decision -= delta
 	if _time_to_decision > 0.0:
 		return
 	_time_to_decision = decision_interval
+	if not autonomous:
+		return
 	for actor in _actors:
 		if not is_instance_valid(actor) or not actor.state.is_alive():
 			continue
-		if actor.is_dashing() or _manual_orders.has(actor):
+		if actor.is_dashing() or _manual_orders.has(actor) or _abilities.is_busy(actor):
 			continue
 		var brain: BeastBrain = _brains[actor]
 		_execute(actor, brain.decide(build_perception(actor)))
@@ -91,9 +141,8 @@ func _execute(actor: BeastActor, intent: Intent) -> void:
 		Intent.Kind.ATTACK:
 			_perform_attack(actor, intent.target)
 		Intent.Kind.DODGE:
-			actor.state.cooldowns.start(
-				BeastBrain.DODGE_COOLDOWN_KEY, BeastBrain.AUTO_DODGE_COOLDOWN
-			)
+			actor.state.cooldowns.start(BeastBrain.DODGE_COOLDOWN_KEY, _config.auto_dodge_cooldown)
+			actor.state.make_invulnerable(_config.dodge_invulnerability)
 			actor.dash_to(intent.position)
 
 
@@ -108,7 +157,7 @@ func _perform_attack(actor: BeastActor, target_state: BeastState) -> void:
 		return
 	var result := CombatRules.perform_basic_attack(actor.state, target_state, _calculator)
 	actor.play_attack()
-	hit.emit(actor, target, result)
+	hit.emit(actor, target, result, actor.state.species.basic_attack)
 
 
 func _actor_of(state: BeastState) -> BeastActor:

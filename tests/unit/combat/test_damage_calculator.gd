@@ -80,3 +80,16 @@ func test_full_shield_deals_zero() -> void:
 	defender.add_status(Effect.SHIELD, 5.0, 1.0)
 	var result := _calc.calculate(Fx.ability(&"a", [D.FIRE], 20.0), _beast(), defender)
 	assert_eq(result.amount, 0)
+
+
+func test_invulnerable_defender_evades() -> void:
+	var defender := _beast()
+	defender.make_invulnerable(0.3)
+	var result := _calc.calculate(Fx.ability(&"a", [D.FIRE], 10.0), _beast(), defender)
+	assert_true(result.evaded)
+	assert_eq(result.amount, 0)
+
+
+func test_normal_hit_is_not_evaded() -> void:
+	var result := _calc.calculate(Fx.ability(&"a", [D.FIRE], 10.0), _beast(), _beast())
+	assert_false(result.evaded)

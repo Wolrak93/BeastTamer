@@ -1,5 +1,5 @@
 extends GutTest
-## Tests for the BeastActor's HP bar (the only thing drawn above a beast).
+## Tests for what is drawn on a BeastActor besides its model: HP bar and status visuals.
 
 const Fx = preload("res://tests/helpers/fixtures.gd")
 const ACTOR_SCENE := preload("res://battle/beast_actor/beast_actor.tscn")
@@ -53,3 +53,19 @@ func test_hp_bar_hidden_when_dead() -> void:
 	actor.state.apply_damage(9999)
 	await wait_physics_frames(2)
 	assert_false((actor.get_node("HpBar") as HpBar3D).visible)
+
+
+func test_status_effects_are_shown_on_the_beast() -> void:
+	var actor := _spawn()
+	for effect: AbilityData.Effect in [
+		AbilityData.Effect.SHIELD,
+		AbilityData.Effect.BUFF,
+		AbilityData.Effect.IMMOBILIZE,
+		AbilityData.Effect.TAUNT,
+	]:
+		assert_false(actor.is_status_shown(effect))
+		actor.state.add_status(effect, 0.2, 0.3)
+		await wait_physics_frames(2)
+		assert_true(actor.is_status_shown(effect), "shown: %d" % effect)
+	await wait_seconds(0.3)
+	assert_false(actor.is_status_shown(AbilityData.Effect.SHIELD), "hidden when expired")

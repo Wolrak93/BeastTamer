@@ -112,3 +112,22 @@ func test_tick_also_advances_cooldowns() -> void:
 	b.cooldowns.start(&"strike", 1.0)
 	b.tick(1.0)
 	assert_true(b.cooldowns.is_ready(&"strike"))
+
+
+func test_invulnerability_lasts_for_its_duration() -> void:
+	var beast := Fx.beast()
+	assert_false(beast.is_invulnerable())
+	beast.make_invulnerable(0.3)
+	assert_true(beast.is_invulnerable())
+	beast.tick(0.2)
+	assert_true(beast.is_invulnerable())
+	beast.tick(0.2)
+	assert_false(beast.is_invulnerable())
+
+
+func test_invulnerability_keeps_longer_window() -> void:
+	var beast := Fx.beast()
+	beast.make_invulnerable(0.5)
+	beast.make_invulnerable(0.1)
+	beast.tick(0.3)
+	assert_true(beast.is_invulnerable())
