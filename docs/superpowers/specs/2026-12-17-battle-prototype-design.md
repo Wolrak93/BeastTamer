@@ -75,8 +75,10 @@ Consequence (accepted): immunity against either damage type of a dual-type attac
 ```
 damage = ability.power × (attacker.attack / defender.defense) × type_mult × stance_mult × other_mods
 ```
-`stance_mult` comes from the attacker's stance (dealt) and defender's stance (taken), see §3.1.
-Damage is rounded to the nearest integer, minimum 1 unless `type_mult == 0`.
+`stance_mult` comes from the attacker's stance (dealt) and defender's stance (taken), see §3.1;
+`other_mods` are status effects (Buff raises damage dealt, Shield lowers damage taken).
+Damage is rounded to the nearest integer, minimum 1 whenever the raw value is above 0.
+Immunity, a full shield or a non-damaging ability yield exactly 0.
 
 ## 3. Orders
 
@@ -161,8 +163,9 @@ res://
   `use_ability(beast, slot, target)`, `dodge_now(beast)`, `move_to(beast, position)`.
   Implemented by PlayerCommander (input) and EnemyCommander (AI trainer). Enables later PvP and
   headless AI-vs-AI balancing runs.
-- **BeastState** (`core/combat`): runtime HP, cooldowns, current stance, target priority, status effects
-  (immobilized, taunted, shielded). Emits no signals itself; BeastActor wraps it and emits signals.
+- **BeastState** (`core/combat`): runtime HP, cooldowns, status effects (immobilized, taunted, shielded,
+  buffed) and external damage modifiers (set by the active stance). Stance and target priority are
+  attached with the beast AI. Emits no signals itself; BeastActor wraps it and emits signals.
 - **Utility AI** (`core/ai`): runs at a decision tick (~5–10 Hz). Input: a perception snapshot (positions,
   HP, threats, telegraphs, cooldowns) + stance + target priority. Output: an `Intent`
   (move_to / attack_basic / dodge / guard_ally / idle). Pure function of its input → unit-testable.
@@ -174,7 +177,8 @@ res://
 ### 5.3 Data model (Resources)
 
 - `CreatureTypeData`: id, display_name, affinities[], resistances[], vulnerabilities[], immunities[] (DamageType lists).
-- `AbilityData`: id, display_name, damage_types[1..2], power, range, cooldown, wind_up (telegraph),
+- `AbilityData`: id, display_name, damage_types[1..2] (0 for non-damaging abilities), power, reach, cooldown, wind_up (telegraph),
+  area_size, projectile_speed,
   shape (single / projectile / cone / circle / dash / self), effect (none / immobilize / taunt / shield / buff), effect params.
 - `BeastSpeciesData`: id, display_name, creature_types[1..2], stats (max_hp, attack, defense, move_speed, reflex),
   basic_attack: AbilityData, specials[0..4]: AbilityData, model scene.

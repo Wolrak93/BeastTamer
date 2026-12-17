@@ -14,13 +14,13 @@ code works, GUT tests pass, `./scripts/lint.ps1` is clean, user has tested and a
       affinity applied once, neutral = 1.0, all 10 .tres load and match spec table
 
 ## 2. `feature/combat-core`
-- [ ] `AbilityData` Resource (damage types, power, range, cooldown, wind_up, shape, effect)
-- [ ] `BeastSpeciesData` Resource (creature types, stats, basic attack, specials ≤ 4)
-- [ ] `BeastState` (HP, alive, cooldowns, stance, target priority, status effects)
-- [ ] `CooldownTracker` (start, tick(delta), is_ready, remaining)
-- [ ] `DamageCalculator` (spec §2.4 incl. stance modifiers, rounding, min 1 unless immune)
-- [ ] `DataValidator` (spec §5.3 rules, clear error messages)
-- [ ] Tests for each
+- [x] `AbilityData` Resource (damage types, power, reach, cooldown, wind_up, shape, effect)
+- [x] `BeastSpeciesData` Resource (creature types, stats, basic attack, specials ≤ 4)
+- [x] `BeastState` (HP, alive, cooldowns, status effects, external damage modifiers)
+- [x] `CooldownTracker` (start, tick(delta), is_ready, remaining)
+- [x] `DamageCalculator` (spec §2.4 incl. dealt/taken modifiers, rounding, min 1 if raw > 0)
+- [x] `DataValidator` (spec §5.3 rules, clear error messages)
+- [x] Tests for each
 
 ## 3. `feature/arena-and-actors`
 - [ ] Pick + import CC0 models (Quaternius/Kenney), record in `assets/LICENSES.md`
@@ -31,7 +31,9 @@ code works, GUT tests pass, `./scripts/lint.ps1` is clean, user has tested and a
 
 ## 4. `feature/beast-ai`
 - [ ] Perception snapshot struct (positions, HP, threats, telegraphs, cooldowns)
-- [ ] Stance definitions as data (weights + modifiers per spec §3.1)
+- [ ] Stance definitions as data (weights + modifiers per spec §3.1); stance feeds
+      `BeastState.set_external_modifiers()` (moved here from combat-core)
+- [ ] Attach stance + target priority to each beast's runtime state (moved here from combat-core)
 - [ ] Utility AI: considerations → Intent (move_to / attack_basic / dodge / guard_ally / idle)
 - [ ] Target priority resolution incl. "assist partner"
 - [ ] Autonomous basic attacks + autonomous dodge (reflex × stance)
