@@ -11,8 +11,6 @@ extends RefCounted
 ## Specials are never chosen here — they fire only on player/commander orders.
 
 const DODGE_COOLDOWN_KEY := &"dodge"
-## Cooldown the battle layer starts after an autonomous dodge.
-const AUTO_DODGE_COOLDOWN := 3.0
 const MAX_DODGE_CHANCE := 0.95
 ## Extra meters beyond the threat radius a dodge aims for.
 const DODGE_MARGIN := 1.0

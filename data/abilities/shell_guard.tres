@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_dmm0o"]
+
+[resource]
+script = ExtResource("1_dmm0o")
+id = &"shell_guard"
+display_name = "Shell Guard"
+cooldown = 14.0
+shape = 5
+reach = 0.0
+effect = 3
+effect_duration = 4.0
+effect_magnitude = 0.5

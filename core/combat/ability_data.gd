@@ -9,7 +9,7 @@ extends Resource
 enum Shape {
 	SINGLE,  ## one target in [member reach] (melee or instant)
 	PROJECTILE,  ## travels at [member projectile_speed] up to [member reach]
-	CONE,  ## cone of length [member area_size] in front of the user
+	CONE,  ## cone of length [member area_size] and width [member cone_angle] towards the target
 	CIRCLE,  ## circle of radius [member area_size] around the target point / user
 	DASH,  ## user dashes up to [member reach]; damages what it passes through if power > 0
 	SELF,  ## affects only the user
@@ -37,6 +37,8 @@ enum Effect {
 @export var reach: float = 2.0
 ## Cone length or circle radius in meters.
 @export var area_size: float = 0.0
+## Total cone width in degrees (CONE only).
+@export var cone_angle: float = 60.0
 @export var projectile_speed: float = 0.0
 @export var effect: Effect = Effect.NONE
 @export var effect_duration: float = 0.0

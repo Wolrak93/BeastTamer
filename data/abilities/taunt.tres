@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_pfkuu"]
+
+[resource]
+script = ExtResource("1_pfkuu")
+id = &"taunt"
+display_name = "Taunt"
+cooldown = 12.0
+shape = 3
+reach = 0.0
+area_size = 6.0
+effect = 2
+effect_duration = 4.0

@@ -23,6 +23,7 @@ var _statuses: Dictionary = {}
 # Set from outside, e.g. by the active stance (Reckless: dealt 1.2 / taken 1.15).
 var _external_dealt := 1.0
 var _external_taken := 1.0
+var _invulnerable_time := 0.0
 
 
 func _init(species_data: BeastSpeciesData, team_id: int) -> void:
@@ -54,6 +55,7 @@ func apply_damage(amount: int) -> int:
 ## Advances cooldowns and status effect timers.
 func tick(delta: float) -> void:
 	cooldowns.tick(delta)
+	_invulnerable_time = maxf(_invulnerable_time - delta, 0.0)
 	for effect in _statuses.keys():
 		var status: Dictionary = _statuses[effect]
 		status.remaining -= delta
@@ -87,6 +89,15 @@ func get_taunt_source() -> BeastState:
 	if not has_status(Effect.TAUNT):
 		return null
 	return _statuses[Effect.TAUNT].source
+
+
+## Makes the beast unhittable for [param duration] seconds (dodge dash). Keeps a longer window.
+func make_invulnerable(duration: float) -> void:
+	_invulnerable_time = maxf(_invulnerable_time, duration)
+
+
+func is_invulnerable() -> bool:
+	return _invulnerable_time > 0.0
 
 
 func set_external_modifiers(damage_dealt: float, damage_taken: float) -> void:

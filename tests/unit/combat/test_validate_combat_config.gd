@@ -1,0 +1,18 @@
+extends GutTest
+## Tests for DataValidator.validate_combat_config.
+
+
+func test_defaults_are_valid() -> void:
+	assert_eq(DataValidator.validate_combat_config(CombatConfig.new()), [] as Array[String])
+
+
+func test_rejects_non_positive_dodge_cooldown() -> void:
+	var config := CombatConfig.new()
+	config.auto_dodge_cooldown = 0.0
+	assert_eq(DataValidator.validate_combat_config(config).size(), 1)
+
+
+func test_rejects_negative_invulnerability() -> void:
+	var config := CombatConfig.new()
+	config.dodge_invulnerability = -0.1
+	assert_eq(DataValidator.validate_combat_config(config).size(), 1)

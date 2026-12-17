@@ -32,11 +32,22 @@ static func validate_ability(ability: AbilityData) -> Array[String]:
 		errors.append("%s: reach must be > 0 for this shape" % label)
 	if ability.shape in [Shape.CONE, Shape.CIRCLE] and ability.area_size <= 0.0:
 		errors.append("%s: area_size must be > 0 for cone/circle" % label)
+	if ability.shape == Shape.CONE and (ability.cone_angle <= 0.0 or ability.cone_angle > 360.0):
+		errors.append("%s: cone_angle must be in (0, 360]" % label)
 	if ability.shape == Shape.PROJECTILE and ability.projectile_speed <= 0.0:
 		errors.append("%s: projectile_speed must be > 0 for projectiles" % label)
 
 	if ability.effect != Effect.NONE and ability.effect_duration <= 0.0:
 		errors.append("%s: effect_duration must be > 0 when an effect is set" % label)
+	return errors
+
+
+static func validate_combat_config(config: CombatConfig) -> Array[String]:
+	var errors: Array[String] = []
+	if config.dodge_invulnerability < 0.0:
+		errors.append("CombatConfig: dodge_invulnerability must not be negative")
+	if config.auto_dodge_cooldown <= 0.0:
+		errors.append("CombatConfig: auto_dodge_cooldown must be > 0")
 	return errors
 
 

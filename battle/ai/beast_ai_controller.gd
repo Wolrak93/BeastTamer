@@ -10,6 +10,7 @@ extends Node
 signal hit(attacker: BeastActor, target: BeastActor, result: DamageCalculator.Result)
 
 const TYPE_CONFIG_PATH := "res://data/type_config.tres"
+const COMBAT_CONFIG_PATH := "res://data/combat_config.tres"
 
 ## Seconds between decisions (~6.7 Hz).
 @export var decision_interval: float = 0.15
@@ -23,6 +24,7 @@ var _brains: Dictionary = {}  # BeastActor -> BeastBrain
 var _manual_orders: Dictionary = {}  # BeastActor -> true while a move order runs
 var _time_to_decision := 0.0
 var _calculator := DamageCalculator.new(TypeChart.new(load(TYPE_CONFIG_PATH) as TypeConfig))
+var _config: CombatConfig = load(COMBAT_CONFIG_PATH)
 
 
 ## Adds an actor. Pass [param rng_seed] >= 0 for deterministic dodge rolls.
@@ -91,9 +93,8 @@ func _execute(actor: BeastActor, intent: Intent) -> void:
 		Intent.Kind.ATTACK:
 			_perform_attack(actor, intent.target)
 		Intent.Kind.DODGE:
-			actor.state.cooldowns.start(
-				BeastBrain.DODGE_COOLDOWN_KEY, BeastBrain.AUTO_DODGE_COOLDOWN
-			)
+			actor.state.cooldowns.start(BeastBrain.DODGE_COOLDOWN_KEY, _config.auto_dodge_cooldown)
+			actor.state.make_invulnerable(_config.dodge_invulnerability)
 			actor.dash_to(intent.position)
 
 

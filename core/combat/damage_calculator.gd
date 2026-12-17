@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ##   raw = power * (attacker.attack / defender.defense) * type_multiplier
 ##         * attacker damage-dealt multiplier * defender damage-taken multiplier
-##   amount = 0 if raw <= 0, else max(1, round(raw))
+##   amount = 0 if raw <= 0, else max(1, round(raw)); 0 and evaded if the defender is invulnerable
 
 
 ## Outcome of one hit. [member type_multiplier] lets the UI show "super effective" etc.
@@ -12,6 +12,8 @@ class Result:
 	extends RefCounted
 	var amount: int = 0
 	var type_multiplier: float = 1.0
+	## The defender dodged (invulnerable): no damage, no effect.
+	var evaded: bool = false
 
 
 var _type_chart: TypeChart
@@ -26,6 +28,9 @@ func calculate(ability: AbilityData, attacker: BeastState, defender: BeastState)
 	result.type_multiplier = _type_chart.get_multiplier(
 		ability.damage_types, attacker.species.creature_types, defender.species.creature_types
 	)
+	if defender.is_invulnerable():
+		result.evaded = true
+		return result
 	if not ability.is_damaging():
 		return result
 

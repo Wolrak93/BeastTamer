@@ -15,7 +15,8 @@ class BeastView:
 		position = world_position
 
 
-## A telegraphed attack area that will resolve soon.
+## A telegraphed attack area that will resolve soon: a circle, or a cone from [member center]
+## towards [member direction] when [member angle_deg] < 360.
 class ThreatView:
 	extends RefCounted
 	var id: int
@@ -23,18 +24,30 @@ class ThreatView:
 	var radius: float
 	var time_left: float
 	var source_team: int
+	var direction: Vector3
+	var angle_deg: float
 
 	func _init(
-		threat_id: int, area_center: Vector3, area_radius: float, seconds_left: float, team: int
+		threat_id: int,
+		area_center: Vector3,
+		area_radius: float,
+		seconds_left: float,
+		team: int,
+		cone_direction: Vector3 = Vector3.ZERO,
+		cone_angle_deg: float = 360.0,
 	) -> void:
 		id = threat_id
 		center = area_center
 		radius = area_radius
 		time_left = seconds_left
 		source_team = team
+		direction = cone_direction
+		angle_deg = cone_angle_deg
 
 	func covers(point: Vector3) -> bool:
-		return Vector2(point.x - center.x, point.z - center.z).length() <= radius
+		if angle_deg >= 360.0:
+			return AreaGeometry.in_circle(center, radius, point)
+		return AreaGeometry.in_cone(center, direction, radius, angle_deg, point)
 
 
 var me: BeastView

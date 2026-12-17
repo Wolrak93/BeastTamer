@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_5kxkp"]
+
+[resource]
+script = ExtResource("1_5kxkp")
+id = &"fire_breath"
+display_name = "Fire Breath"
+damage_types = Array[int]([3])
+power = 14.0
+cooldown = 10.0
+wind_up = 0.9
+shape = 2
+reach = 0.0
+area_size = 5.0

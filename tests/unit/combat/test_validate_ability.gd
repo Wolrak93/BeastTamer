@@ -87,3 +87,21 @@ func test_effect_needs_duration() -> void:
 	a.effect = Effect.IMMOBILIZE
 	a.effect_duration = 0.0
 	_assert_error(DataValidator.validate_ability(a), "effect_duration")
+
+
+func test_cone_needs_valid_angle() -> void:
+	var cone := Fx.ability()
+	cone.shape = Shape.CONE
+	cone.area_size = 5.0
+	cone.cone_angle = 0.0
+	_assert_error(DataValidator.validate_ability(cone), "cone_angle")
+	cone.cone_angle = 400.0
+	_assert_error(DataValidator.validate_ability(cone), "cone_angle")
+
+
+func test_cone_with_valid_angle_passes() -> void:
+	var cone := Fx.ability()
+	cone.shape = Shape.CONE
+	cone.area_size = 5.0
+	cone.cone_angle = 60.0
+	assert_eq(DataValidator.validate_ability(cone), [] as Array[String])
