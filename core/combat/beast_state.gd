@@ -1,6 +1,7 @@
 class_name BeastState
 extends RefCounted
-## Runtime state of one beast in battle: HP, cooldowns, status effects, damage modifiers.
+## Runtime state of one beast in battle: HP, cooldowns, status effects, damage modifiers,
+## and the persistent orders it follows (stance, target priority).
 ## Pure logic; the battle layer (BeastActor) wraps it and emits signals.
 
 const Effect = AbilityData.Effect
@@ -10,6 +11,12 @@ var team: int
 var max_hp: float
 var hp: float
 var cooldowns := CooldownTracker.new()
+## Active stance (persistent order). Change it via [method set_stance].
+var stance: StanceData = StanceData.new()
+## Persistent targeting order.
+var target_priority := TargetPriority.new()
+## Enemy this beast is currently fighting (set by its brain; read by allies and guards).
+var current_target: BeastState
 
 # Effect -> { "remaining": float, "magnitude": float, "source": BeastState }
 var _statuses: Dictionary = {}
@@ -27,6 +34,12 @@ func _init(species_data: BeastSpeciesData, team_id: int) -> void:
 
 func is_alive() -> bool:
 	return hp > 0.0
+
+
+## Switches the stance and applies its damage modifiers.
+func set_stance(new_stance: StanceData) -> void:
+	stance = new_stance
+	set_external_modifiers(new_stance.damage_dealt_multiplier, new_stance.damage_taken_multiplier)
 
 
 ## Reduces HP and returns the damage actually applied (capped at remaining HP).

@@ -63,3 +63,29 @@ static func beast(species_data: BeastSpeciesData = null, team: int = 0) -> Beast
 	if species_data == null:
 		species_data = species()
 	return BeastState.new(species_data, team)
+
+
+## A beast whose basic attack reaches [param reach] meters (2 = melee, 7 = ranged).
+static func beast_with_reach(reach: float, team: int = 0, reflex: float = 0.5) -> BeastState:
+	var s := species()
+	s.basic_attack.reach = reach
+	s.reflex = reflex
+	return BeastState.new(s, team)
+
+
+## Builds a Perception for [param me] at [param my_pos].
+## [param allies] / [param enemies]: arrays of [BeastState, Vector3] pairs.
+static func perception(
+	me: BeastState, my_pos: Vector3, allies: Array = [], enemies: Array = []
+) -> Perception:
+	var p := Perception.new()
+	p.me = Perception.BeastView.new(me, my_pos)
+	for pair: Array in allies:
+		p.allies.append(Perception.BeastView.new(pair[0], pair[1]))
+	for pair: Array in enemies:
+		p.enemies.append(Perception.BeastView.new(pair[0], pair[1]))
+	return p
+
+
+static func stance(id: StringName) -> StanceData:
+	return load("res://data/stances/%s.tres" % id) as StanceData

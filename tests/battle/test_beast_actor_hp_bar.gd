@@ -1,0 +1,55 @@
+extends GutTest
+## Tests for the BeastActor's HP bar (the only thing drawn above a beast).
+
+const Fx = preload("res://tests/helpers/fixtures.gd")
+const ACTOR_SCENE := preload("res://battle/beast_actor/beast_actor.tscn")
+const CACTORO := "res://assets/models/quaternius_ultimate_monsters/Cactoro.gltf"
+
+var _world: Node3D
+
+
+func before_each() -> void:
+	_world = Node3D.new()
+	add_child_autofree(_world)
+
+
+func _spawn(
+	team: int = 0, at: Vector3 = Vector3.ZERO, species: BeastSpeciesData = null
+) -> BeastActor:
+	var actor: BeastActor = ACTOR_SCENE.instantiate()
+	actor.setup(species if species else Fx.species(), team)
+	_world.add_child(actor)
+	actor.position = at
+	return actor
+
+
+func test_shows_no_text_above_beast() -> void:
+	var actor := _spawn()
+	assert_eq(actor.find_children("*", "Label3D", true, false).size(), 0)
+
+
+func test_hp_bar_shows_hp_fraction() -> void:
+	var actor := _spawn(0, Vector3.ZERO, Fx.species([], 10.0, 10.0, 80.0))
+	var bar := actor.get_node("HpBar") as HpBar3D
+	assert_almost_eq(bar.fill, 1.0, 0.001)
+	actor.state.apply_damage(30)
+	await wait_physics_frames(2)
+	assert_almost_eq(bar.fill, 0.625, 0.001)
+
+
+func test_hp_bar_sits_above_model() -> void:
+	var species := Fx.species()
+	species.model_scene = load(CACTORO)
+	species.model_scale = 0.5
+	var actor := _spawn(0, Vector3.ZERO, species)
+	var top := MeshBounds.of(actor.get_node("Model")).end.y
+	var bar := actor.get_node("HpBar") as HpBar3D
+	assert_gt(bar.position.y, top)
+	assert_lt(bar.position.y, top + 0.6)
+
+
+func test_hp_bar_hidden_when_dead() -> void:
+	var actor := _spawn()
+	actor.state.apply_damage(9999)
+	await wait_physics_frames(2)
+	assert_false((actor.get_node("HpBar") as HpBar3D).visible)
