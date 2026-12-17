@@ -14,7 +14,7 @@ Design spec: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md`
 
 * [x] Type system — damage types, creature types, type chart
 * [x] Combat core — ability/species data, beast state, damage calculation, cooldowns, data validation
-* [ ] Arena & actors — arena scene, CC0 models, beast movement/navigation, camera
+* [x] Arena & actors — arena scene, CC0 models, beast movement/navigation, camera
 * [ ] Beast AI — utility AI driven by stances and target priority, basic attacks
 * [ ] Abilities — melee, projectile, telegraphed AoE, dash, buff/taunt/immobilize
 * [ ] Player commander — input map, selection, specials, right-click orders, radial menu, "Dodge now!"
