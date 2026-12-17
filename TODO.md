@@ -1,0 +1,74 @@
+# TODO — Cycle 1: Battle prototype
+
+Spec: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md`
+Workflow: one `feature/<name>` branch per item, branched from `development`. Each item is done when:
+code works, GUT tests pass, `./scripts/lint.ps1` is clean, user has tested and approved, branch merged.
+
+## 1. `feature/type-system`
+- [ ] `core/types/damage_type.gd` — `DamageType` enum (12 types) + display names
+- [ ] `core/types/creature_type_data.gd` — Resource: id, display_name, affinities/resistances/vulnerabilities/immunities
+- [ ] `core/types/type_config.gd` — Resource: vulnerable/resist/immune/affinity multipliers, clamp min/max
+- [ ] `core/types/type_chart.gd` — `get_multiplier(attack_types, attacker_creature_types, defender_creature_types) -> float`
+- [ ] `data/creature_types/*.tres` — the 10 creature types from spec §2.2; `data/type_config.tres`
+- [ ] Tests: single type, dual attack type × dual creature type multiplication, immunity → 0, clamp,
+      affinity applied once, neutral = 1.0, all 10 .tres load and match spec table
+
+## 2. `feature/combat-core`
+- [ ] `AbilityData` Resource (damage types, power, range, cooldown, wind_up, shape, effect)
+- [ ] `BeastSpeciesData` Resource (creature types, stats, basic attack, specials ≤ 4)
+- [ ] `BeastState` (HP, alive, cooldowns, stance, target priority, status effects)
+- [ ] `CooldownTracker` (start, tick(delta), is_ready, remaining)
+- [ ] `DamageCalculator` (spec §2.4 incl. stance modifiers, rounding, min 1 unless immune)
+- [ ] `DataValidator` (spec §5.3 rules, clear error messages)
+- [ ] Tests for each
+
+## 3. `feature/arena-and-actors`
+- [ ] Pick + import CC0 models (Quaternius/Kenney), record in `assets/LICENSES.md`
+- [ ] Arena scene: floor, bounds, lighting, NavigationRegion3D
+- [ ] `BeastActor` scene: CharacterBody3D + NavigationAgent3D + model + AnimationPlayer hookup, wraps BeastState
+- [ ] Arena camera: overview, orbit (`Alt`+drag / arrows), zoom (wheel)
+- [ ] Manual check: two actors walk to clicked/scripted positions
+
+## 4. `feature/beast-ai`
+- [ ] Perception snapshot struct (positions, HP, threats, telegraphs, cooldowns)
+- [ ] Stance definitions as data (weights + modifiers per spec §3.1)
+- [ ] Utility AI: considerations → Intent (move_to / attack_basic / dodge / guard_ally / idle)
+- [ ] Target priority resolution incl. "assist partner"
+- [ ] Autonomous basic attacks + autonomous dodge (reflex × stance)
+- [ ] Tests: given snapshot + stance → expected intent (one case per stance at least)
+
+## 5. `feature/abilities`
+- [ ] Ability execution by shape: single melee, projectile, cone, circle AoE, dash, self
+- [ ] Telegraph indicators (wind-up, ground decal) for big attacks
+- [ ] Effects: immobilize, taunt, shield, buff
+- [ ] Dodge dash with brief invulnerability
+- [ ] Tests for effect logic in core; manual check of visuals
+
+## 6. `feature/player-commander`
+- [ ] Commander interface in `core/orders` (spec §5.2)
+- [ ] InputMap actions per spec §4
+- [ ] Beast selection (`1`/`2`/`Tab`), specials `Q`/`W`/`E`/`R` on hovered target
+- [ ] Right-click: enemy → top target priority, ground → move order
+- [ ] Stance radial menu (hold middle mouse)
+- [ ] "Dodge now!" (`Shift`) with cooldown
+
+## 7. `feature/focus`
+- [ ] Focus meter logic in core (drain on unscaled time, recharge, auto-off) + tests
+- [ ] `Space` tap toggles `Engine.time_scale` 1.0 ↔ 0.3
+
+## 8. `feature/enemy-commander`
+- [ ] AI trainer using the Commander interface: picks stances, target priority, fires specials sensibly
+- [ ] Difficulty knob (reaction delay, decision quality) as data
+
+## 9. `feature/battle-flow-hud`
+- [ ] BattleManager: spawn teams (N per side), start countdown, win/lose detection, restart
+- [ ] HUD: HP bars, cooldowns per special, active stance, target markers, Focus meter, battle result
+
+## 10. `feature/roster`
+- [ ] 6 beasts + their abilities as `.tres` (spec §6), validated by DataValidator
+- [ ] Headless AI-vs-AI smoke test (battle completes, no errors) + simple win-rate stats per beast
+- [ ] First balancing pass
+
+## Cycle end
+- [ ] Full playtest + balance pass in `development`
+- [ ] Merge `development` → `master`, tag `v0.1`
