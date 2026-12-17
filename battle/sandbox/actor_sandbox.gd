@@ -1,16 +1,13 @@
 extends Node3D
-## Manual check scene: 2 vs 2 beasts fighting autonomously (Cycle 1, items 3-4).
-## Not part of the real battle flow; replaced by the battle scene in later items.
+## Manual check scene: 2 vs 2. The player commands the blue team (PlayerCommander);
+## the red team fights on its own. Not part of the real battle flow; replaced by the
+## battle scene in later items.
 ##
-## Debug controls: left click = move order for the blue team, F1-F6 = blue team stance,
-## T = beasts use their specials on their own (until the player commander exists),
-## Enter = restart.
+## Debug controls: T = red team uses its specials on its own (until the enemy commander
+## exists), Enter = restart.
 
 const ACTOR_SCENE := preload("res://battle/beast_actor/beast_actor.tscn")
 const MODEL_DIR := "res://assets/models/quaternius_ultimate_monsters/"
-const STANCE_IDS: Array[StringName] = [
-	&"balanced", &"keep_distance", &"seek_melee", &"evasive", &"reckless", &"protect_partner"
-]
 const D = DamageType.Type
 ## Beast names per team (index = team). Each team: one melee + one ranged beast.
 ## Team size follows from these lists; edit them to try other line-ups.
@@ -24,7 +21,10 @@ const SPECIALS := {
 	"Gezeitenschlund": ["frost_wave", "tidal_slam", "shell_guard"],
 	"Funkenwerk": ["arc_bolt", "shock_field", "overcharge"],
 }
-## Auto specials: every interval, each idle beast uses a random ready special with this chance.
+## The player's team; every other team is AI-only.
+const PLAYER_TEAM := 0
+## Auto specials (red team): every interval, each idle beast uses a random ready special
+## with this chance.
 const AUTO_SPECIAL_INTERVAL := 1.5
 const AUTO_SPECIAL_CHANCE := 0.3
 ## Temporary roster until it exists as data (TODO item 10):
@@ -110,7 +110,7 @@ const SANDBOX_BEASTS := [
 ]
 
 var _controller: BeastAIController
-var _blue_stance := 0
+var _player: PlayerCommander
 var _auto_specials := true
 var _auto_special_timer := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -118,6 +118,7 @@ var _rng := RandomNumberGenerator.new()
 @onready var _arena: Arena = $Arena
 @onready var _camera_rig: ArenaCamera = $ArenaCamera
 @onready var _status_label: Label = $HelpOverlay/StatusLabel
+@onready var _hud: BattleHud = $BattleHud
 
 
 func _ready() -> void:
@@ -128,7 +129,14 @@ func _ready() -> void:
 	_controller.hit.connect(_on_hit)
 	_arena.navigation_ready.connect(func() -> void: _controller.set_physics_process(true))
 	_spawn_teams()
-	$BattleHud.setup(_controller.get_actors())
+	_hud.setup(_controller.get_actors())
+	_player = PlayerCommander.new()
+	_player.name = "PlayerCommander"
+	add_child(_player)
+	_player.selection_changed.connect(_hud.set_selected)
+	_player.special_rejected.connect(_hud.get_ability_bar().flash)
+	_player.dodge_rejected.connect(_hud.get_ability_bar().flash_dodge)
+	_player.setup(_controller, _camera_rig.get_camera(), PLAYER_TEAM)
 
 
 func _process(delta: float) -> void:
@@ -141,12 +149,9 @@ func _process(delta: float) -> void:
 	for actor in _controller.get_actors():
 		if actor.state.is_alive():
 			alive[actor.state.team] += 1
-	var text := (
-		"Blue stance: %s    ·    Auto specials: %s (T)"
-		% [_stance_label(_blue_stance), "ON" if _auto_specials else "OFF"]
-	)
+	var text := "Red auto specials: %s (T)" % ("ON" if _auto_specials else "OFF")
 	if alive[0] == 0 or alive[1] == 0:
-		text += "    —    %s wins! (Enter: restart)" % ("Red" if alive[0] == 0 else "Blue")
+		text = "%s wins!  (Enter: restart)" % ("Red" if alive[0] == 0 else "Blue")
 	_status_label.text = text
 
 
@@ -156,32 +161,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("debug_auto_specials"):
 		_auto_specials = not _auto_specials
-		return
-	for i in STANCE_IDS.size():
-		if event.is_action_pressed("debug_stance_%d" % (i + 1)):
-			_set_blue_stance(i)
-			return
-	if event.is_action_pressed("debug_move_order"):
-		var point: Variant = _mouse_to_floor((event as InputEventMouse).position)
-		if point == null:
-			return
-		var offset_index := 0
-		for actor in _controller.get_actors():
-			if actor.state.team == 0 and actor.state.is_alive():
-				_controller.order_move(actor, point + Vector3(offset_index * 1.5, 0, 0))
-				offset_index += 1
-
-
-func _set_blue_stance(index: int) -> void:
-	_blue_stance = index
-	var stance := load("res://data/stances/%s.tres" % STANCE_IDS[index]) as StanceData
-	for actor in _controller.get_actors():
-		if actor.state.team == 0:
-			actor.state.set_stance(stance)
-
-
-func _stance_label(index: int) -> String:
-	return "F%d %s" % [index + 1, String(STANCE_IDS[index]).capitalize()]
 
 
 func _on_hit(
@@ -241,10 +220,12 @@ func _make_species(entry: Array) -> BeastSpeciesData:
 	return species
 
 
-## Debug stand-in for the commanders: idle beasts randomly use a ready special on their
-## current target (or the nearest enemy).
+## Debug stand-in for the enemy commander: idle red beasts randomly use a ready special on
+## their current target (or the nearest enemy).
 func _use_random_specials() -> void:
 	for actor in _controller.get_actors():
+		if actor.state.team == PLAYER_TEAM:
+			continue
 		if not actor.state.is_alive() or _controller.has_ability_order(actor):
 			continue
 		if _rng.randf() > AUTO_SPECIAL_CHANCE:
@@ -284,11 +265,3 @@ func _target_for(actor: BeastActor) -> BeastActor:
 			best_distance = distance
 			best = other
 	return best
-
-
-## Intersects the mouse ray with the floor plane (y = 0). Returns null if it misses.
-func _mouse_to_floor(screen_position: Vector2) -> Variant:
-	var camera := _camera_rig.get_camera()
-	var origin := camera.project_ray_origin(screen_position)
-	var direction := camera.project_ray_normal(screen_position)
-	return Plane(Vector3.UP, 0.0).intersects_ray(origin, direction)

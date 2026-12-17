@@ -69,3 +69,25 @@ func test_status_effects_are_shown_on_the_beast() -> void:
 		assert_true(actor.is_status_shown(effect), "shown: %d" % effect)
 	await wait_seconds(0.3)
 	assert_false(actor.is_status_shown(AbilityData.Effect.SHIELD), "hidden when expired")
+
+
+func test_selection_and_hover_markers() -> void:
+	var actor := _spawn()
+	assert_false(actor.is_selected())
+	assert_false(actor.is_hovered())
+	actor.set_selected(true)
+	actor.set_hovered(true)
+	assert_true(actor.is_selected())
+	assert_true(actor.is_hovered())
+	assert_true((actor.get_node("SelectionRing") as Node3D).visible)
+	assert_true((actor.get_node("HoverRing") as Node3D).visible)
+	actor.set_selected(false)
+	assert_false((actor.get_node("SelectionRing") as Node3D).visible)
+
+
+func test_markers_hidden_when_dead() -> void:
+	var actor := _spawn()
+	actor.set_selected(true)
+	actor.state.apply_damage(9999)
+	await wait_physics_frames(2)
+	assert_false((actor.get_node("SelectionRing") as Node3D).visible)

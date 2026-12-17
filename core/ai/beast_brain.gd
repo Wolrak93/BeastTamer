@@ -11,6 +11,8 @@ extends RefCounted
 ## Specials are never chosen here — they fire only on player/commander orders.
 
 const DODGE_COOLDOWN_KEY := &"dodge"
+## Cooldown key of the commander's "Dodge now!" order (separate from autonomous dodges).
+const DODGE_NOW_COOLDOWN_KEY := &"dodge_now"
 const MAX_DODGE_CHANCE := 0.95
 ## Extra meters beyond the threat radius a dodge aims for.
 const DODGE_MARGIN := 1.0
@@ -87,11 +89,32 @@ func _decide_dodge(p: Perception) -> Intent:
 			var away := _flat(p.me.position - threat.center)
 			if away.length_squared() < 0.0001:
 				away = Vector3.RIGHT
-			var point := _escape_point(
-				p, threat.center, away.normalized(), threat.radius + DODGE_MARGIN, threat.radius
-			)
-			return Intent.dodge(point)
+			return Intent.dodge(_escape_threat_point(p, threat))
 	return null
+
+
+## Where a "Dodge now!" order dashes: out of an enemy telegraph covering the beast, else
+## [param distance] meters away from the nearest living enemy (sidestepping walls).
+static func manual_dodge_point(p: Perception, distance: float) -> Vector3:
+	for threat in p.threats:
+		if threat.source_team != p.me.state.team and threat.covers(p.me.position):
+			return _escape_threat_point(p, threat)
+	var enemy := p.nearest_living_enemy()
+	var away := Vector3.RIGHT
+	if enemy != null:
+		away = _flat(p.me.position - enemy.position)
+		if away.length_squared() < 0.0001:
+			away = Vector3.RIGHT
+	return escape_point(p, p.me.position, away.normalized(), distance, distance * 0.5)
+
+
+static func _escape_threat_point(p: Perception, threat: Perception.ThreatView) -> Vector3:
+	var away := _flat(p.me.position - threat.center)
+	if away.length_squared() < 0.0001:
+		away = Vector3.RIGHT
+	return escape_point(
+		p, threat.center, away.normalized(), threat.radius + DODGE_MARGIN, threat.radius
+	)
 
 
 # --- targeting ---------------------------------------------------------------------
@@ -161,7 +184,7 @@ func _position_for(p: Perception, target: Perception.BeastView, distance: float)
 	var from_target := _flat(p.me.position - target.position)
 	if from_target.length_squared() < 0.0001:
 		from_target = Vector3.BACK
-	var point := _escape_point(p, target.position, from_target.normalized(), desired, min_distance)
+	var point := escape_point(p, target.position, from_target.normalized(), desired, min_distance)
 	if stance.movement_mode == StanceData.MovementMode.GUARD:
 		point = _within_guard_radius(p, point)
 	return Intent.move_to(point, target.state)
@@ -180,7 +203,7 @@ func _within_guard_radius(p: Perception, point: Vector3) -> Vector3:
 
 ## Point at [param distance] from [param origin] in [param direction], kept inside the arena.
 ## If the wall cuts it short of [param min_distance], tries rotated directions (sidestep).
-func _escape_point(
+static func escape_point(
 	p: Perception, origin: Vector3, direction: Vector3, distance: float, min_distance: float
 ) -> Vector3:
 	var best := p.clamp_to_arena(origin + direction * distance)

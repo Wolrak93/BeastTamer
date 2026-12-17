@@ -94,6 +94,13 @@ func cancel_order(actor: BeastActor) -> void:
 	_orders.erase(actor)
 
 
+## Drops the order and interrupts a wind-up (the cooldown stays spent).
+func interrupt(actor: BeastActor) -> void:
+	_orders.erase(actor)
+	if _casts.has(actor):
+		_end_cast(actor, _casts[actor], false)
+
+
 func _physics_process(delta: float) -> void:
 	for actor: BeastActor in _orders.keys():
 		_advance_order(actor, _orders[actor])
