@@ -110,6 +110,7 @@ func _ready() -> void:
 	_controller.hit.connect(_on_hit)
 	_arena.navigation_ready.connect(func() -> void: _controller.set_physics_process(true))
 	_spawn_teams()
+	$BattleHud.setup(_controller.get_actors())
 
 
 func _process(_delta: float) -> void:

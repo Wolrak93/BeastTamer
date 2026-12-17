@@ -153,14 +153,6 @@ func test_death_stops_actor_and_disables_collision() -> void:
 	assert_eq(actor.collision_layer, 0)
 
 
-func test_label_shows_hp() -> void:
-	var actor := _spawn(0, Vector3.ZERO, Fx.species([], 10.0, 10.0, 80.0))
-	actor.state.apply_damage(30)
-	await wait_physics_frames(2)
-	var label := actor.get_node("NameLabel") as Label3D
-	assert_string_contains(label.text, "50")
-
-
 func test_state_cooldowns_tick_with_physics() -> void:
 	var actor := _spawn()
 	actor.state.cooldowns.start(&"x", 0.2)

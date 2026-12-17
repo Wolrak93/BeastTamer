@@ -1,7 +1,7 @@
 class_name BeastActor
 extends CharacterBody3D
 ## A beast in the 3D battle: wraps its BeastState (core) and handles movement, dashing,
-## facing, model, animation and the name/HP label. Decisions come from outside
+## facing, model, animation and the HP bar. Decisions come from outside
 ## (BeastAIController / commanders), never from here.
 ##
 ## Call [method setup] before adding the actor to the tree.
@@ -18,6 +18,8 @@ const TURN_SPEED := 10.0
 ## XZ plane because the baked navigation mesh sits slightly above the floor (voxel rounding).
 const ARRIVE_DISTANCE := 0.1
 const DASH_DURATION := 0.3
+## Gap between the top of the model and the HP bar.
+const HP_BAR_GAP := 0.3
 ## Animation names tried in order (case-insensitive; exact match first, then partial).
 ## Covers Quaternius rigs: ground monsters (Idle/Walk/Run), flyers (Flying_Idle/Fast_Flying).
 const ANIM_IDLE: Array[String] = ["idle", "flying_idle"]
@@ -38,12 +40,11 @@ var _dead := false
 var _animation_player: AnimationPlayer
 var _current_animation := ""
 var _action_time_left := 0.0  # a one-shot animation (attack) is playing
-var _shown_hp := -1
+var _hp_bar: HpBar3D
 
 @onready var _nav_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _model_root: Node3D = $Model
 @onready var _team_ring: MeshInstance3D = $TeamRing
-@onready var _name_label: Label3D = $NameLabel
 
 
 func setup(species: BeastSpeciesData, team: int) -> void:
@@ -56,12 +57,12 @@ func _ready() -> void:
 	collision_mask = LAYER_WORLD | LAYER_BEASTS
 	_build_model()
 	_build_team_ring()
-	_update_label()
+	_build_hp_bar()
 
 
 func _physics_process(delta: float) -> void:
 	state.tick(delta)
-	_update_label()
+	_hp_bar.fill = state.hp / state.max_hp
 	if not state.is_alive():
 		_handle_death()
 
@@ -193,17 +194,19 @@ func _handle_death() -> void:
 	collision_layer = 0
 	collision_mask = LAYER_WORLD
 	_team_ring.visible = false
+	_hp_bar.visible = false
 	_play_one_shot(ANIM_DEATH)
 	died.emit()
 
 
-func _update_label() -> void:
-	var hp := ceili(state.hp)
-	if hp == _shown_hp:
-		return
-	_shown_hp = hp
-	_name_label.text = "%s\n%d / %d" % [state.species.display_name, hp, ceili(state.max_hp)]
-	_name_label.modulate = Color(0.6, 0.6, 0.6) if hp <= 0 else Color.WHITE
+## Thin HP bar just above the model's head (model heights differ a lot).
+func _build_hp_bar() -> void:
+	_hp_bar = HpBar3D.new()
+	_hp_bar.name = "HpBar"
+	_hp_bar.set_color(get_team_color())
+	var model_top := MeshBounds.of(_model_root).end.y
+	_hp_bar.position.y = model_top + HP_BAR_GAP
+	add_child(_hp_bar)
 
 
 func _build_model() -> void:
