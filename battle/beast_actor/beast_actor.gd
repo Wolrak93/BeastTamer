@@ -12,6 +12,8 @@ signal died
 const LAYER_WORLD := 1
 const LAYER_BEASTS := 2
 const TEAM_COLORS: Array[Color] = [Color(0.2, 0.55, 1.0), Color(1.0, 0.3, 0.25)]
+const SELECTION_COLOR := Color(1, 1, 1)
+const HOVER_COLOR := Color(1.0, 0.85, 0.2)
 const TURN_SPEED := 10.0
 ## Horizontal distance at which a move target counts as reached. Must stay well below the
 ## shortest step the AI asks for, else short repositioning moves are skipped. Checked on the
@@ -43,6 +45,10 @@ var _animation_player: AnimationPlayer
 var _current_animation := ""
 var _action_time_left := 0.0  # a one-shot animation (attack) is playing
 var _hp_bar: HpBar3D
+var _selection_ring: MeshInstance3D
+var _hover_ring: MeshInstance3D
+var _selected := false
+var _hovered := false
 var _status_fx: Dictionary = {}  # AbilityData.Effect -> Node3D
 
 @onready var _nav_agent: NavigationAgent3D = $NavigationAgent3D
@@ -60,6 +66,7 @@ func _ready() -> void:
 	collision_mask = LAYER_WORLD | LAYER_BEASTS
 	_build_model()
 	_build_team_ring()
+	_build_markers()
 	_build_hp_bar()
 	_build_status_fx()
 
@@ -199,6 +206,8 @@ func _handle_death() -> void:
 	collision_layer = 0
 	collision_mask = LAYER_WORLD
 	_team_ring.visible = false
+	_selection_ring.visible = false
+	_hover_ring.visible = false
 	_hp_bar.visible = false
 	_play_one_shot(ANIM_DEATH)
 	died.emit()
@@ -233,8 +242,8 @@ func _build_status_fx() -> void:
 	_add_fx(root, AbilityData.Effect.SHIELD, shield)
 
 	var aura := TorusMesh.new()
-	aura.inner_radius = 0.85
-	aura.outer_radius = 0.97
+	aura.inner_radius = 0.82
+	aura.outer_radius = 0.92
 	var buff := _make_fx(aura, Color(1.0, 0.55, 0.1, 0.9), 2.0)
 	buff.position.y = 0.06
 	_add_fx(root, AbilityData.Effect.BUFF, buff)
@@ -335,6 +344,49 @@ func _build_team_ring() -> void:
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	ring.material = material
 	_team_ring.mesh = ring
+
+
+## The beast the player currently commands (white ring).
+func set_selected(value: bool) -> void:
+	_selected = value
+	_selection_ring.visible = value and not _dead
+
+
+func is_selected() -> bool:
+	return _selected
+
+
+## The beast under the mouse cursor (yellow ring).
+func set_hovered(value: bool) -> void:
+	_hovered = value
+	_hover_ring.visible = value and not _dead
+
+
+func is_hovered() -> bool:
+	return _hovered
+
+
+func _build_markers() -> void:
+	_selection_ring = _make_ring("SelectionRing", 0.95, 1.08, SELECTION_COLOR)
+	_hover_ring = _make_ring("HoverRing", 1.12, 1.2, HOVER_COLOR)
+
+
+func _make_ring(node_name: String, inner: float, outer: float, color: Color) -> MeshInstance3D:
+	var ring := TorusMesh.new()
+	ring.inner_radius = inner
+	ring.outer_radius = outer
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring.material = material
+	var node := MeshInstance3D.new()
+	node.name = node_name
+	node.mesh = ring
+	node.position.y = 0.04
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.visible = false
+	add_child(node)
+	return node
 
 
 func _find_animation_player(node: Node) -> AnimationPlayer:

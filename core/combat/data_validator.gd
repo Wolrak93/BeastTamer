@@ -48,6 +48,10 @@ static func validate_combat_config(config: CombatConfig) -> Array[String]:
 		errors.append("CombatConfig: dodge_invulnerability must not be negative")
 	if config.auto_dodge_cooldown <= 0.0:
 		errors.append("CombatConfig: auto_dodge_cooldown must be > 0")
+	if config.dodge_now_cooldown <= 0.0:
+		errors.append("CombatConfig: dodge_now_cooldown must be > 0")
+	if config.dodge_distance <= 0.0:
+		errors.append("CombatConfig: dodge_distance must be > 0")
 	return errors
 
 

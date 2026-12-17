@@ -16,3 +16,10 @@ func test_rejects_negative_invulnerability() -> void:
 	var config := CombatConfig.new()
 	config.dodge_invulnerability = -0.1
 	assert_eq(DataValidator.validate_combat_config(config).size(), 1)
+
+
+func test_rejects_non_positive_dodge_now_values() -> void:
+	var config := CombatConfig.new()
+	config.dodge_now_cooldown = 0.0
+	config.dodge_distance = 0.0
+	assert_eq(DataValidator.validate_combat_config(config).size(), 2)

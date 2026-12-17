@@ -71,6 +71,32 @@ func has_manual_order(actor: BeastActor) -> bool:
 	return _manual_orders.has(actor)
 
 
+## Ends a move order early; the brain takes over again.
+func clear_manual_order(actor: BeastActor) -> void:
+	_manual_orders.erase(actor)
+
+
+## Instant order "Dodge now!": dash out of a telegraph or away from the nearest enemy,
+## briefly invulnerable. Interrupts the beast's own wind-up. Has its own cooldown.
+func order_dodge(actor: BeastActor) -> bool:
+	var state := actor.state
+	if not state.is_alive() or state.is_immobilized() or actor.is_dashing():
+		return false
+	if not state.cooldowns.is_ready(BeastBrain.DODGE_NOW_COOLDOWN_KEY):
+		return false
+	var point := BeastBrain.manual_dodge_point(build_perception(actor), _config.dodge_distance)
+	_abilities.interrupt(actor)
+	_manual_orders.erase(actor)
+	state.cooldowns.start(BeastBrain.DODGE_NOW_COOLDOWN_KEY, _config.dodge_now_cooldown)
+	state.make_invulnerable(_config.dodge_invulnerability)
+	actor.dash_to(point)
+	return true
+
+
+func get_config() -> CombatConfig:
+	return _config
+
+
 ## Instant order: use special [param slot] (0-based) on [param target] (null for abilities
 ## without a target). The beast walks into reach first. Returns false if not possible now.
 func order_ability(actor: BeastActor, slot: int, target: BeastActor = null) -> bool:
@@ -147,7 +173,7 @@ func _execute(actor: BeastActor, intent: Intent) -> void:
 
 
 func _perform_attack(actor: BeastActor, target_state: BeastState) -> void:
-	var target := _actor_of(target_state)
+	var target := actor_of(target_state)
 	if target == null:
 		return
 	actor.stop()
@@ -160,7 +186,8 @@ func _perform_attack(actor: BeastActor, target_state: BeastState) -> void:
 	hit.emit(actor, target, result, actor.state.species.basic_attack)
 
 
-func _actor_of(state: BeastState) -> BeastActor:
+## The registered actor of [param state], or null.
+func actor_of(state: BeastState) -> BeastActor:
 	for actor in _actors:
 		if is_instance_valid(actor) and actor.state == state:
 			return actor
@@ -168,7 +195,7 @@ func _actor_of(state: BeastState) -> BeastActor:
 
 
 func _position_of(state: BeastState) -> Variant:
-	var actor := _actor_of(state) if state != null else null
+	var actor := actor_of(state) if state != null else null
 	return actor.global_position if actor != null else null
 
 
