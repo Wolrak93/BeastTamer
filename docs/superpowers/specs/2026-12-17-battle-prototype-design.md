@@ -114,7 +114,21 @@ Stances select the beast AI's movement mode and set a few modifiers (values in d
 
 Big attacks (AoE, cones, heavy hits) show a ground indicator before resolving (wind-up, initial 0.6–1.2 s).
 Beasts may dodge autonomously (chance from `reflex` stat × stance factor; autonomous dodge cooldown ~3 s).
-A dodge is a short dash with a brief invulnerability window.
+A dodge is a short dash with a brief invulnerability window. Both the window (initial 0.35 s) and the
+autonomous dodge cooldown live in `data/combat_config.tres` (`CombatConfig`).
+
+Ability shapes (implemented in `AbilityRules` / `AbilityRunner`):
+- **SINGLE / PROJECTILE / DASH** need an enemy target within `reach`; the beast walks into reach first.
+  A SINGLE hit still lands if the target moved up to 1 m beyond reach during the wind-up.
+  Projectiles fly straight at the target's position at release and hit the first enemy on their path.
+  A dash runs through its target (up to `reach`) and hits every enemy along the way.
+- **CONE**: from the caster towards the target, `area_size` long and `cone_angle` wide.
+- **CIRCLE**: radius `area_size` around the target (`reach` > 0) or around the caster (`reach` 0, no target).
+- **SELF**: the effect applies to the caster.
+- Area attacks (CONE / CIRCLE) with a wind-up show a ground telegraph in the caster's team colour and
+  register a threat the beasts' AI can dodge. Areas are fixed when the wind-up starts. No friendly fire.
+- Effects apply to everything hit (taunt source = caster); an evading (invulnerable) beast takes neither
+  damage nor effect.
 
 ## 4. Controls (PC, mouse + keyboard)
 
@@ -187,7 +201,7 @@ res://
 
 - `CreatureTypeData`: id, display_name, affinities[], resistances[], vulnerabilities[], immunities[] (DamageType lists).
 - `AbilityData`: id, display_name, damage_types[1..2] (0 for non-damaging abilities), power, reach, cooldown, wind_up (telegraph),
-  area_size, projectile_speed,
+  area_size, cone_angle, projectile_speed,
   shape (single / projectile / cone / circle / dash / self), effect (none / immobilize / taunt / shield / buff), effect params.
 - `BeastSpeciesData`: id, display_name, creature_types[1..2], stats (max_hp, attack, defense, move_speed, reflex),
   basic_attack: AbilityData, specials[0..4]: AbilityData, model scene.

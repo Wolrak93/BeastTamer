@@ -1,13 +1,15 @@
 class_name DamageNumber
 extends Label3D
 ## Floating damage number that rises and fades. Color shows type effectiveness:
-## orange = effective (> 1), white = neutral, grey = resisted (< 1), "Immune" at 0.
+## orange = effective (> 1), white = neutral, grey = resisted (< 1), "Immune" at 0,
+## light blue "Dodge" for evaded hits.
 
 const LIFETIME := 0.9
 const RISE := 1.2
 const COLOR_EFFECTIVE := Color(1.0, 0.6, 0.15)
 const COLOR_NEUTRAL := Color(1, 1, 1)
 const COLOR_RESISTED := Color(0.65, 0.65, 0.7)
+const COLOR_DODGE := Color(0.6, 0.9, 1.0)
 ## Constant on-screen size: about 18 px (normal) / 22 px (effective) at the arena camera's FOV.
 const PIXEL_SIZE := 0.0008
 const FONT_SIZE := 32
@@ -26,7 +28,10 @@ static func spawn(parent: Node, world_position: Vector3, result: DamageCalculato
 	number.pixel_size = PIXEL_SIZE
 	number.font_size = FONT_SIZE
 	number.outline_size = 8
-	if result.type_multiplier == 0.0:
+	if result.evaded:
+		number.text = "Dodge"
+		number.modulate = COLOR_DODGE
+	elif result.type_multiplier == 0.0:
 		number.text = "Immune"
 		number.modulate = COLOR_RESISTED
 	else:

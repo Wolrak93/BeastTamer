@@ -43,11 +43,12 @@ code works, GUT tests pass, `./scripts/lint.ps1` is clean, user has tested and a
 - [x] Tests: given snapshot + stance → expected intent (one case per stance at least)
 
 ## 5. `feature/abilities`
-- [ ] Ability execution by shape: single melee, projectile, cone, circle AoE, dash, self
-- [ ] Telegraph indicators (wind-up, ground decal) for big attacks
-- [ ] Effects: immobilize, taunt, shield, buff
-- [ ] Dodge dash with brief invulnerability
-- [ ] Tests for effect logic in core; manual check of visuals
+- [x] Ability execution by shape: single melee, projectile, cone, circle AoE, dash, self
+- [x] Telegraph indicators (wind-up, ground decal) for big attacks
+- [x] Effects: immobilize, taunt, shield, buff
+- [x] Dodge dash with brief invulnerability
+- [x] Tests for effect logic in core; manual check of visuals
+- [x] Roster specials as data (`data/abilities/`, initial values; balancing in item 10)
 
 ## 6. `feature/player-commander`
 - [ ] Commander interface in `core/orders` (spec §5.2)

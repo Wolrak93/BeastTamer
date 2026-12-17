@@ -52,3 +52,10 @@ func test_frees_itself_after_lifetime() -> void:
 	DamageNumber.spawn(_parent, Vector3.ZERO, _result(7, 1.0))
 	await wait_seconds(DamageNumber.LIFETIME + 0.2)
 	assert_eq(_parent.get_child_count(), 0)
+
+
+func test_shows_dodge_for_evaded_hit() -> void:
+	var result := _result(0, 1.0)
+	result.evaded = true
+	DamageNumber.spawn(_parent, Vector3.ZERO, result)
+	assert_eq(_spawned().text, "Dodge")

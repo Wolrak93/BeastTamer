@@ -20,6 +20,8 @@ const ARRIVE_DISTANCE := 0.1
 const DASH_DURATION := 0.3
 ## Gap between the top of the model and the HP bar.
 const HP_BAR_GAP := 0.3
+## Spin speed of the taunt marker (radians per second).
+const TAUNT_SPIN := 3.0
 ## Animation names tried in order (case-insensitive; exact match first, then partial).
 ## Covers Quaternius rigs: ground monsters (Idle/Walk/Run), flyers (Flying_Idle/Fast_Flying).
 const ANIM_IDLE: Array[String] = ["idle", "flying_idle"]
@@ -41,6 +43,7 @@ var _animation_player: AnimationPlayer
 var _current_animation := ""
 var _action_time_left := 0.0  # a one-shot animation (attack) is playing
 var _hp_bar: HpBar3D
+var _status_fx: Dictionary = {}  # AbilityData.Effect -> Node3D
 
 @onready var _nav_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _model_root: Node3D = $Model
@@ -58,11 +61,13 @@ func _ready() -> void:
 	_build_model()
 	_build_team_ring()
 	_build_hp_bar()
+	_build_status_fx()
 
 
 func _physics_process(delta: float) -> void:
 	state.tick(delta)
 	_hp_bar.fill = state.hp / state.max_hp
+	_update_status_fx(delta)
 	if not state.is_alive():
 		_handle_death()
 
@@ -200,6 +205,81 @@ func _handle_death() -> void:
 
 
 ## Thin HP bar just above the model's head (model heights differ a lot).
+## Whether the visual for a status effect (shield, buff, immobilize, taunt) is shown.
+func is_status_shown(effect: AbilityData.Effect) -> bool:
+	return _status_fx.has(effect) and (_status_fx[effect] as Node3D).visible
+
+
+func _update_status_fx(delta: float) -> void:
+	for effect: AbilityData.Effect in _status_fx:
+		(_status_fx[effect] as Node3D).visible = not _dead and state.has_status(effect)
+	var taunt: Node3D = _status_fx[AbilityData.Effect.TAUNT]
+	if taunt.visible:
+		taunt.rotate_y(TAUNT_SPIN * delta)
+
+
+## Simple shapes per status: shield bubble, buff ring, root ring, taunt marker.
+func _build_status_fx() -> void:
+	var height := maxf(MeshBounds.of(_model_root).end.y, 1.0)
+	var root := Node3D.new()
+	root.name = "StatusFx"
+	add_child(root)
+
+	var bubble := SphereMesh.new()
+	bubble.radius = maxf(height * 0.6, 0.9)
+	bubble.height = bubble.radius * 2.0
+	var shield := _make_fx(bubble, Color(0.4, 0.8, 1.0, 0.22), 0.3)
+	shield.position.y = height * 0.5
+	_add_fx(root, AbilityData.Effect.SHIELD, shield)
+
+	var aura := TorusMesh.new()
+	aura.inner_radius = 0.85
+	aura.outer_radius = 0.97
+	var buff := _make_fx(aura, Color(1.0, 0.55, 0.1, 0.9), 2.0)
+	buff.position.y = 0.06
+	_add_fx(root, AbilityData.Effect.BUFF, buff)
+
+	var roots := TorusMesh.new()
+	roots.inner_radius = 0.35
+	roots.outer_radius = 0.7
+	roots.rings = 6
+	roots.ring_segments = 5
+	var immobilize := _make_fx(roots, Color(0.35, 0.45, 0.15, 0.95), 0.0)
+	immobilize.position.y = 0.12
+	_add_fx(root, AbilityData.Effect.IMMOBILIZE, immobilize)
+
+	var diamond := SphereMesh.new()
+	diamond.radius = 0.14
+	diamond.height = 0.4
+	diamond.radial_segments = 4
+	diamond.rings = 1
+	var taunt := _make_fx(diamond, Color(1.0, 0.25, 0.7, 1.0), 1.5)
+	taunt.position.y = _hp_bar.position.y + 0.4
+	_add_fx(root, AbilityData.Effect.TAUNT, taunt)
+
+
+func _add_fx(root: Node3D, effect: AbilityData.Effect, node: Node3D) -> void:
+	node.visible = false
+	root.add_child(node)
+	_status_fx[effect] = node
+
+
+func _make_fx(mesh: PrimitiveMesh, color: Color, glow: float) -> MeshInstance3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	if color.a < 1.0:
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if glow > 0.0:
+		material.emission_enabled = true
+		material.emission = Color(color, 1.0)
+		material.emission_energy_multiplier = glow
+	mesh.material = material
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+
 func _build_hp_bar() -> void:
 	_hp_bar = HpBar3D.new()
 	_hp_bar.name = "HpBar"
