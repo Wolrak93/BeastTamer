@@ -84,3 +84,21 @@ func test_portrait_falls_back_to_initial_without_model() -> void:
 	var card := _hud([_actor(0)]).get_cards(0)[0]
 	assert_false(card.portrait.has_model())
 	assert_eq(card.portrait.get_initial(), "T")
+
+
+func test_selected_beast_card_is_highlighted() -> void:
+	var first := _actor(0)
+	var second := _actor(0)
+	var hud := _hud([first, second])
+	hud.set_selected(second)
+	assert_false(hud.get_cards(0)[0].is_highlighted())
+	assert_true(hud.get_cards(0)[1].is_highlighted())
+
+
+func test_card_shows_stance() -> void:
+	var actor := _actor(0)
+	var card := _hud([actor]).get_cards(0)[0]
+	assert_eq(card.get_stance_text(), "Balanced")
+	actor.state.set_stance(Fx.stance(&"keep_distance"))
+	await wait_process_frames(2)
+	assert_eq(card.get_stance_text(), "Keep Distance")

@@ -1,6 +1,7 @@
 class_name BeastCard
 extends PanelContainer
-## HUD card for one beast: portrait, name, HP bar and HP numbers. Greyed out when dead.
+## HUD card for one beast: portrait, name, HP bar, HP numbers and stance. Greyed out when
+## dead; highlighted while it is the player's selected beast.
 ## Mirrored cards (right screen edge) put the portrait on the outside right.
 
 const PORTRAIT_SIZE := 64
@@ -8,6 +9,8 @@ const INFO_WIDTH := 140
 const BACKGROUND := Color(0.08, 0.09, 0.11, 0.8)
 const BAR_BACKGROUND := Color(0.0, 0.0, 0.0, 0.6)
 const DEAD_MODULATE := Color(1, 1, 1, 0.4)
+const HIGHLIGHT_BACKGROUND := Color(0.2, 0.22, 0.27, 0.9)
+const STANCE_COLOR := Color(0.75, 0.78, 0.85)
 
 var actor: BeastActor
 var mirrored := false
@@ -16,6 +19,10 @@ var portrait: BeastPortrait
 var _name_label: Label
 var _hp_bar: ProgressBar
 var _hp_label: Label
+var _stance_label: Label
+var _normal_style: StyleBoxFlat
+var _highlight_style: StyleBoxFlat
+var _highlighted := false
 var _shown_hp := -1.0
 var _shown_dead := false
 
@@ -24,7 +31,9 @@ func setup(beast_actor: BeastActor, mirror: bool) -> void:
 	actor = beast_actor
 	mirrored = mirror
 	var team_color := actor.get_team_color()
-	add_theme_stylebox_override("panel", _make_panel_style(team_color))
+	_normal_style = _make_panel_style(team_color, BACKGROUND, 0)
+	_highlight_style = _make_panel_style(team_color, HIGHLIGHT_BACKGROUND, 2)
+	add_theme_stylebox_override("panel", _normal_style)
 
 	portrait = BeastPortrait.new()
 	portrait.custom_minimum_size = Vector2.ONE * PORTRAIT_SIZE
@@ -37,9 +46,12 @@ func setup(beast_actor: BeastActor, mirror: bool) -> void:
 	_name_label = _make_label(actor.state.species.display_name, 17)
 	_hp_bar = _make_hp_bar(team_color)
 	_hp_label = _make_label("", 13)
+	_stance_label = _make_label("", 12)
+	_stance_label.add_theme_color_override("font_color", STANCE_COLOR)
 	info.add_child(_name_label)
 	info.add_child(_hp_bar)
 	info.add_child(_hp_label)
+	info.add_child(_stance_label)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -65,6 +77,19 @@ func is_shown_dead() -> bool:
 	return _shown_dead
 
 
+func get_stance_text() -> String:
+	return _stance_label.text
+
+
+func set_highlighted(value: bool) -> void:
+	_highlighted = value
+	add_theme_stylebox_override("panel", _highlight_style if value else _normal_style)
+
+
+func is_highlighted() -> bool:
+	return _highlighted
+
+
 func _process(_delta: float) -> void:
 	_refresh()
 
@@ -72,6 +97,7 @@ func _process(_delta: float) -> void:
 func _refresh() -> void:
 	if actor == null or not is_instance_valid(actor):
 		return
+	_stance_label.text = actor.state.stance.display_name
 	var hp := actor.state.hp
 	if hp == _shown_hp:
 		return
@@ -107,10 +133,12 @@ func _make_hp_bar(color: Color) -> ProgressBar:
 	return bar
 
 
-func _make_panel_style(team_color: Color) -> StyleBoxFlat:
-	var style := _make_flat(BACKGROUND, 8)
+## Thick team-coloured edge on the screen side; [param outline] px white frame elsewhere.
+func _make_panel_style(team_color: Color, background: Color, outline: int) -> StyleBoxFlat:
+	var style := _make_flat(background, 8)
 	style.set_content_margin_all(8)
-	style.border_color = team_color
+	style.border_color = team_color if outline == 0 else Color.WHITE
+	style.set_border_width_all(outline)
 	if mirrored:
 		style.border_width_right = 4
 	else:

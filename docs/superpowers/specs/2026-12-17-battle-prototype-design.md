@@ -136,13 +136,13 @@ All bindings defined as Godot InputMap actions (rebinding/controller later).
 
 | Input | Action |
 |---|---|
-| `1` / `2`, `Tab` | select own beast / cycle |
-| `Q` `W` `E` `R` | special 1–4 of selected beast; target = beast under cursor (or current target) |
+| `1` / `2`, `Tab`, left-click own beast | select own beast / cycle |
+| `Q` `W` `E` `R` | special 1–4 of selected beast; target = enemy under cursor, else current target, else nearest enemy |
 | hold middle mouse | stance radial menu for selected beast |
 | right-click enemy | set as top target priority |
 | right-click ground | move order |
 | `Space` (tap) | toggle **Focus** slow-motion on/off |
-| `Shift` | Dodge now! |
+| `Shift` | Dodge now! (out of an enemy telegraph, else away from the nearest enemy; interrupts own wind-up) |
 | camera | arena overview; orbit with `Alt` + mouse drag or arrow keys, zoom with mouse wheel |
 
 ### 4.1 Focus slow-motion

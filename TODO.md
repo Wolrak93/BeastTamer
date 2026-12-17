@@ -51,12 +51,13 @@ code works, GUT tests pass, `./scripts/lint.ps1` is clean, user has tested and a
 - [x] Roster specials as data (`data/abilities/`, initial values; balancing in item 10)
 
 ## 6. `feature/player-commander`
-- [ ] Commander interface in `core/orders` (spec §5.2)
-- [ ] InputMap actions per spec §4
-- [ ] Beast selection (`1`/`2`/`Tab`), specials `Q`/`W`/`E`/`R` on hovered target
-- [ ] Right-click: enemy → top target priority, ground → move order
-- [ ] Stance radial menu (hold middle mouse)
-- [ ] "Dodge now!" (`Shift`) with cooldown
+- [x] Commander interface in `core/orders` (spec §5.2)
+- [x] InputMap actions per spec §4
+- [x] Beast selection (`1`/`2`/`Tab`), specials `Q`/`W`/`E`/`R` on hovered target
+- [x] Right-click: enemy → top target priority, ground → move order
+- [x] Stance radial menu (hold middle mouse)
+- [x] "Dodge now!" (`Shift`) with cooldown
+- [x] Ability bar (selected beast's specials + dodge with cooldowns), selected card highlight, stance on cards
 
 ## 7. `feature/focus`
 - [ ] Focus meter logic in core (drain on unscaled time, recharge, auto-off) + tests
