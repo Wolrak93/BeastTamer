@@ -89,6 +89,8 @@ static func validate_species(species: BeastSpeciesData) -> Array[String]:
 			errors.append("%s: %s must be > 0" % [label, stat])
 	if species.reflex < 0.0 or species.reflex > 1.0:
 		errors.append("%s: reflex must be between 0 and 1" % label)
+	if species.model_scale <= 0.0:
+		errors.append("%s: model_scale must be > 0" % label)
 
 	var ability_ids: Array[StringName] = []
 	if species.basic_attack == null:

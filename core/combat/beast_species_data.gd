@@ -26,3 +26,5 @@ const MAX_SPECIALS := 4
 
 @export_group("Presentation")
 @export var model_scene: PackedScene
+## Uniform scale applied to the model (CC0 monster models are ~3-4 units tall).
+@export var model_scale: float = 1.0

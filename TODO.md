@@ -23,8 +23,8 @@ code works, GUT tests pass, `./scripts/lint.ps1` is clean, user has tested and a
 - [x] Tests for each
 
 ## 3. `feature/arena-and-actors`
-- [ ] Pick + import CC0 models (Quaternius "Ultimate Monsters", glTF), record in `assets/LICENSES.md`
-      — waiting for manual download by user (site has no scriptable download link)
+- [x] Pick + import CC0 models (Quaternius "Ultimate Monsters", glTF), record in `assets/LICENSES.md`
+      — 6 models chosen by user; `model_scale` per species, looping idle/move animations
 - [x] Arena scene: floor, bounds, lighting, NavigationRegion3D (runtime bake, `navigation_ready`)
 - [x] `BeastActor` scene: CharacterBody3D + NavigationAgent3D + model slot (placeholder fallback)
       + AnimationPlayer hookup (idle/walk by name), wraps BeastState

@@ -5,14 +5,19 @@ extends Node3D
 ## the blue team (team 0) there. Replaced by the real battle scene in later items.
 
 const ACTOR_SCENE := preload("res://battle/beast_actor/beast_actor.tscn")
-const TEAM_SIZE := 2
+const TEAM_SIZE := 3
 const WANDER_PAUSE_MIN := 1.0
 const WANDER_PAUSE_MAX := 3.0
+const MODEL_DIR := "res://assets/models/quaternius_ultimate_monsters/"
+## [display name, creature type ids, model file, model scale] — temporary until the roster
+## exists as data (TODO item 10).
 const SANDBOX_BEASTS := [
-	["Glutschwinge", "dragon"],
-	["Felsbrecher", "rock"],
-	["Dornranke", "plant"],
-	["Funkenwerk", "construct"],
+	["Glutschwinge", ["dragon"], "Dragon_Evolved.gltf", 0.6],
+	["Felsbrecher", ["rock"], "Tribal.gltf", 0.55],
+	["Dornranke", ["plant"], "Cactoro.gltf", 0.5],
+	["Aschmotte", ["insect", "undead"], "Ghost_Skull.gltf", 0.55],
+	["Gezeitenschlund", ["aquatic"], "Fish.gltf", 0.5],
+	["Funkenwerk", ["construct"], "Alpaking_Evolved.gltf", 0.55],
 ]
 
 var _actors: Array[BeastActor] = []
@@ -63,20 +68,23 @@ func _spawn_teams() -> void:
 		for i in TEAM_SIZE:
 			var entry: Array = SANDBOX_BEASTS[team * TEAM_SIZE + i]
 			var actor: BeastActor = ACTOR_SCENE.instantiate()
-			actor.setup(_make_species(entry[0], entry[1]), team)
+			actor.setup(_make_species(entry), team)
 			_arena.add_child(actor)
 			actor.global_position = _arena.get_spawn_position(team, i, TEAM_SIZE)
 			actor.face_direction(_arena.get_spawn_facing(team))
 			_actors.append(actor)
 
 
-func _make_species(display_name: String, creature_type_id: String) -> BeastSpeciesData:
+func _make_species(entry: Array) -> BeastSpeciesData:
 	var species := BeastSpeciesData.new()
-	species.id = StringName(display_name.to_lower())
-	species.display_name = display_name
-	species.creature_types.append(
-		load("res://data/creature_types/%s.tres" % creature_type_id) as CreatureTypeData
-	)
+	species.display_name = entry[0]
+	species.id = StringName(species.display_name.to_lower())
+	for type_id: String in entry[1]:
+		species.creature_types.append(
+			load("res://data/creature_types/%s.tres" % type_id) as CreatureTypeData
+		)
+	species.model_scene = load(MODEL_DIR + entry[2])
+	species.model_scale = entry[3]
 	species.move_speed = randf_range(3.0, 5.0)
 	return species
 

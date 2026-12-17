@@ -14,9 +14,12 @@ const TURN_SPEED := 10.0
 ## Horizontal distance at which a move target counts as reached. Checked on the XZ plane
 ## because the baked navigation mesh sits slightly above the floor (voxel rounding).
 const ARRIVE_DISTANCE := 0.6
-## Animation name fragments tried in order (case-insensitive); fits common CC0 rigs.
-const ANIM_IDLE: Array[String] = ["idle"]
-const ANIM_MOVE: Array[String] = ["walk", "run"]
+## Animation names tried in order (case-insensitive; exact match first, then partial).
+## Covers Quaternius rigs: ground monsters (Idle/Walk/Run), flyers (Flying_Idle/Fast_Flying).
+const ANIM_IDLE: Array[String] = ["idle", "flying_idle"]
+const ANIM_MOVE: Array[String] = ["walk", "fast_flying", "run"]
+## glTF models face +Z, Godot nodes face -Z: turn imported models around.
+const MODEL_YAW_OFFSET := PI
 
 var state: BeastState
 
@@ -114,7 +117,9 @@ func _compute_move_velocity() -> Vector3:
 
 func _build_model() -> void:
 	if state.species.model_scene != null:
-		var model := state.species.model_scene.instantiate()
+		var model := state.species.model_scene.instantiate() as Node3D
+		model.scale = Vector3.ONE * state.species.model_scale
+		model.rotation.y = MODEL_YAW_OFFSET
 		_model_root.add_child(model)
 		_animation_player = _find_animation_player(model)
 	else:
@@ -168,13 +173,29 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 	return null
 
 
-func _play_animation(fragments: Array[String]) -> void:
+## Picks the first available animation for [param candidates] (case-insensitive):
+## an exact match for any candidate wins over partial matches ("Idle" before "Jump_Idle").
+## Returns "" if nothing matches.
+static func pick_animation(available: PackedStringArray, candidates: Array) -> String:
+	for candidate: String in candidates:
+		for anim_name in available:
+			if anim_name.to_lower() == candidate.to_lower():
+				return anim_name
+	for candidate: String in candidates:
+		for anim_name in available:
+			if anim_name.to_lower().contains(candidate.to_lower()):
+				return anim_name
+	return ""
+
+
+## Plays a looping state animation (idle / move) if the model has one.
+func _play_animation(candidates: Array[String]) -> void:
 	if _animation_player == null:
 		return
-	for fragment in fragments:
-		for anim_name in _animation_player.get_animation_list():
-			if anim_name.to_lower().contains(fragment):
-				if anim_name != _current_animation:
-					_current_animation = anim_name
-					_animation_player.play(anim_name, 0.2)
-				return
+	var anim_name := pick_animation(_animation_player.get_animation_list(), candidates)
+	if anim_name == "" or anim_name == _current_animation:
+		return
+	# Imported glTF animations play once by default; state animations must loop.
+	_animation_player.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
+	_current_animation = anim_name
+	_animation_player.play(anim_name, 0.2)

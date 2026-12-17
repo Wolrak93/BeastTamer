@@ -4,6 +4,7 @@ extends GutTest
 const Fx = preload("res://tests/helpers/fixtures.gd")
 const ARENA_SCENE := preload("res://battle/arena/arena.tscn")
 const ACTOR_SCENE := preload("res://battle/beast_actor/beast_actor.tscn")
+const CACTORO := "res://assets/models/quaternius_ultimate_monsters/Cactoro.gltf"
 
 var _arena: Arena
 
@@ -52,6 +53,44 @@ func test_uses_species_model_when_given() -> void:
 	var actor := _spawn(0, Vector3.ZERO, species)
 	assert_not_null(actor.get_node_or_null("Model/FancyModel"))
 	assert_null(actor.get_node_or_null("Model/Placeholder"))
+
+
+func test_model_is_scaled_by_species_model_scale() -> void:
+	var species := Fx.species()
+	species.model_scene = load(CACTORO)
+	species.model_scale = 0.5
+	var actor := _spawn(0, Vector3.ZERO, species)
+	var model := actor.get_node("Model").get_child(0) as Node3D
+	assert_almost_eq(model.scale, Vector3.ONE * 0.5, Vector3.ONE * 0.001)
+
+
+func test_real_model_plays_looping_idle() -> void:
+	var species := Fx.species()
+	species.model_scene = load(CACTORO)
+	var actor := _spawn(0, Vector3.ZERO, species)
+	await wait_physics_frames(2)
+	var player := actor.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	assert_eq(player.current_animation, "Idle")
+	assert_eq(player.get_animation("Idle").loop_mode, Animation.LOOP_LINEAR)
+
+
+func test_pick_animation_prefers_exact_match() -> void:
+	var available := PackedStringArray(["Jump_Idle", "Idle", "Walk"])
+	assert_eq(BeastActor.pick_animation(available, ["idle"]), "Idle")
+
+
+func test_pick_animation_falls_back_to_partial_match() -> void:
+	var available := PackedStringArray(["Death", "Flying_Idle"])
+	assert_eq(BeastActor.pick_animation(available, ["idle"]), "Flying_Idle")
+
+
+func test_pick_animation_respects_candidate_order() -> void:
+	var available := PackedStringArray(["Run", "Walk"])
+	assert_eq(BeastActor.pick_animation(available, ["walk", "run"]), "Walk")
+
+
+func test_pick_animation_returns_empty_when_nothing_matches() -> void:
+	assert_eq(BeastActor.pick_animation(PackedStringArray(["Death"]), ["idle"]), "")
 
 
 func test_teams_have_different_indicator_colors() -> void:
