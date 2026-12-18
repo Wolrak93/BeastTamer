@@ -37,6 +37,13 @@ func test_heal_restores_hp_up_to_max() -> void:
 	assert_eq(b.hp, 100.0)
 
 
+func test_heal_never_exceeds_max_hp_with_fractional_hp() -> void:
+	var b := Fx.beast()
+	b.hp = 99.4
+	assert_eq(b.heal(5), 1)
+	assert_eq(b.hp, 100.0)
+
+
 func test_dead_beast_is_not_healed() -> void:
 	var b := Fx.beast()
 	b.apply_damage(100)

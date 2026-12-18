@@ -124,7 +124,8 @@ func is_moving() -> bool:
 	return _has_target
 
 
-## Quick straight-line dash to [param point] (dodging). Cancels the current move target.
+## Quick straight-line dash to [param point] (dodge, ability dash or knockback).
+## Cancels the current move target.
 ## [param forced] (knockback) also moves an immobilized beast.
 func dash_to(point: Vector3, forced: bool = false) -> void:
 	if _dead or (state.is_immobilized() and not forced):

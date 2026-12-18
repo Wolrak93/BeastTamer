@@ -174,7 +174,7 @@ func test_slowed_beast_covers_less_distance() -> void:
 	assert_almost_eq(slowed_run / normal_run, 0.5, 0.15)
 
 
-func test_forced_dash_moves_an_immobilized_beast() -> void:
+func test_forced_dash_moves_an_immobilized_beast_but_never_a_dead_one() -> void:
 	await _wait_for_navigation()
 	var actor := _spawn(0, Vector3.ZERO)
 	actor.state.add_status(AbilityData.Effect.IMMOBILIZE, 10.0)
@@ -183,3 +183,10 @@ func test_forced_dash_moves_an_immobilized_beast() -> void:
 	actor.dash_to(Vector3(3, 0, 0), true)
 	await wait_seconds(0.6)
 	assert_lt(actor.global_position.distance_to(Vector3(3, 0, 0)), 0.5)
+	var dead := _spawn(0, Vector3(0, 0, 5))
+	dead.state.apply_damage(roundi(dead.state.max_hp))
+	await wait_physics_frames(2)
+	dead.dash_to(Vector3(3, 0, 5), true)
+	assert_false(dead.is_dashing(), "a dead beast is never pushed")
+	await wait_seconds(0.4)
+	assert_lt(dead.global_position.distance_to(Vector3(0, 0, 5)), 0.2)

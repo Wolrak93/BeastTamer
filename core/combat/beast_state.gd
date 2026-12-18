@@ -59,9 +59,9 @@ func apply_damage(amount: int) -> int:
 func heal(amount: int) -> int:
 	if amount <= 0 or not is_alive():
 		return 0
-	var restored := mini(amount, roundi(max_hp - hp))
-	hp += restored
-	return restored
+	var before := hp
+	hp = minf(hp + amount, max_hp)
+	return roundi(hp - before)
 
 
 ## Advances cooldowns and status effect timers.
