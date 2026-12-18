@@ -21,7 +21,7 @@ Design spec: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md`
 * [x] Focus slow-motion — meter + time-scale toggle
 * [x] Enemy commander — AI trainer using the Commander interface
 * [x] Battle flow & HUD — start/end, win condition, HUD
-* [ ] Roster + balancing sim — 6 beasts as data, headless AI-vs-AI smoke/balance test
+* [x] Roster + balancing sim — 6 beasts as data, headless AI-vs-AI smoke/balance test
 
 ### Cycle 2 — Team building
 
