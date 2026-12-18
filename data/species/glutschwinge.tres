@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BeastSpeciesData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_po52l"]
+[ext_resource type="Script" path="res://core/types/creature_type_data.gd" id="2_h7pj1"]
+[ext_resource type="Resource" path="res://data/creature_types/dragon.tres" id="3_k4uev"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius_ultimate_monsters/Dragon_Evolved.gltf" id="4_h0wrm"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="5_kvqi4"]
+[ext_resource type="Resource" path="res://data/abilities/flame_blade.tres" id="6_u3pjn"]
+[ext_resource type="Resource" path="res://data/abilities/fire_breath.tres" id="7_2j5ox"]
+[ext_resource type="Resource" path="res://data/abilities/tail_slam.tres" id="8_sudbq"]
+
+[sub_resource type="Resource" id="Resource_rem1d"]
+script = ExtResource("1_po52l")
+id = &"glutschwinge_basic"
+display_name = "Basic attack"
+damage_types = Array[int]([0])
+power = 9.0
+cooldown = 1.2
+
+[resource]
+script = ExtResource("5_kvqi4")
+id = &"glutschwinge"
+display_name = "Glutschwinge"
+creature_types = Array[ExtResource("2_h7pj1")]([ExtResource("3_k4uev")])
+max_hp = 165.0
+attack = 13.0
+move_speed = 4.5
+basic_attack = SubResource("Resource_rem1d")
+specials = Array[ExtResource("1_po52l")]([ExtResource("6_u3pjn"), ExtResource("7_2j5ox"), ExtResource("8_sudbq")])
+model_scene = ExtResource("4_h0wrm")
+model_scale = 0.6
+defense = 12.0

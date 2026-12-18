@@ -76,9 +76,10 @@ code works, GUT tests pass, `./scripts/lint.ps1` is clean, user has tested and a
 - [x] Orders locked during the countdown and after the end; Focus stops at the end
 
 ## 10. `feature/roster`
-- [ ] 6 beasts + their abilities as `.tres` (spec §6), validated by DataValidator
-- [ ] Headless AI-vs-AI smoke test (battle completes, no errors) + simple win-rate stats per beast
-- [ ] First balancing pass
+- [x] 6 beasts + their abilities as `.tres` (spec §6), validated by DataValidator
+- [x] Battle line-ups as data (`BattleSetup` / `TeamSetup`, `data/battles/`); sandbox reads them, AI-vs-AI watch mode
+- [x] Headless AI-vs-AI smoke test (battle completes, no errors) + simple win-rate stats per beast (`scripts/balance.ps1`)
+- [x] First balancing pass (`docs/balance.md`)
 
 ## Cycle end
 - [ ] Full playtest + balance pass in `development`

@@ -58,3 +58,29 @@ func test_trainer_profile_ids_match_file_names() -> void:
 		if file.ends_with(".tres"):
 			var profile: TrainerProfile = load("res://data/trainers".path_join(file))
 			assert_eq(String(profile.id), file.get_basename())
+
+
+func test_roster_species_are_valid_and_complete() -> void:
+	var roster := _load_all("res://data/species")
+	assert_eq(roster.size(), 6)
+	for species: BeastSpeciesData in roster:
+		assert_eq(DataValidator.validate_species(species), [] as Array[String], str(species.id))
+		assert_not_null(species.model_scene, "%s has a model" % species.id)
+		assert_eq(species.specials.size(), 3, "%s: Q/W/E specials" % species.id)
+
+
+func test_species_ids_match_file_names() -> void:
+	for file in DirAccess.get_files_at("res://data/species"):
+		if file.ends_with(".tres"):
+			var species: BeastSpeciesData = load("res://data/species".path_join(file))
+			assert_eq(String(species.id), file.get_basename())
+
+
+func test_battle_setups_are_valid() -> void:
+	var setups := _load_all("res://data/battles")
+	assert_gt(setups.size(), 0)
+	for setup: BattleSetup in setups:
+		assert_eq(DataValidator.validate_battle_setup(setup), [] as Array[String])
+		for team in setup.teams:
+			for species in team.beasts:
+				assert_eq(DataValidator.validate_species(species), [] as Array[String])

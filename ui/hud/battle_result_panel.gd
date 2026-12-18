@@ -11,6 +11,8 @@ const COLOR_VICTORY := Color(1.0, 0.85, 0.3)
 const COLOR_DEFEAT := Color(1.0, 0.35, 0.3)
 const COLOR_DRAW := Color(0.8, 0.8, 0.85)
 const WIDTH := 360
+## Team names by team id (matching BeastActor.TEAM_COLORS) for AI-vs-AI results.
+const TEAM_NAMES: Array[String] = ["Blue", "Red"]
 const BUTTON_COLOR := Color(0.2, 0.45, 0.85)
 const BUTTON_HOVER_COLOR := Color(0.3, 0.55, 0.95)
 
@@ -46,10 +48,13 @@ func _init() -> void:
 	column.add_child(_restart)
 
 
-## [param winner]: team id or [constant BattleRules.DRAW].
+## [param winner]: team id or [constant BattleRules.DRAW]. [param player_team] -1 (AI vs AI)
+## names the winning team instead of "Victory!" / "Defeat".
 func show_result(winner: int, player_team: int, fight_seconds: float) -> void:
 	if winner == BattleRules.DRAW:
 		_set_title("Draw", COLOR_DRAW)
+	elif player_team < 0:
+		_set_title("%s wins!" % team_name(winner), COLOR_VICTORY)
 	elif winner == player_team:
 		_set_title("Victory!", COLOR_VICTORY)
 	else:
@@ -68,6 +73,10 @@ func get_detail() -> String:
 
 func get_restart_button() -> Button:
 	return _restart
+
+
+static func team_name(team: int) -> String:
+	return TEAM_NAMES[team] if team >= 0 and team < TEAM_NAMES.size() else "Team %d" % (team + 1)
 
 
 ## 72.6 -> "1:12"

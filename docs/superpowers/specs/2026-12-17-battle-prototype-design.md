@@ -167,7 +167,7 @@ res://
 │               TrainerBrain + TrainerProfile (AI trainer) → TrainerOrder
 ├─ battle/    Godot nodes: Arena, BeastActor, projectiles, telegraphs, BattleManager, EnemyCommander
 ├─ ui/        PlayerCommander, RadialMenu, HUD
-├─ data/      species/, abilities/, creature_types/, stances/, trainers/, type_config.tres
+├─ data/      species/, abilities/, creature_types/, stances/, trainers/, battles/, type_config.tres
 ├─ assets/    CC0 models + LICENSES.md
 ├─ addons/    gut/ (vendored)
 └─ tests/     unit/ (core) + battle smoke test (headless AI vs AI)
@@ -234,8 +234,10 @@ BeastActor: Intent / queued instant order → movement + ability → hit
 hit → DamageCalculator (TypeChart) → BeastState.hp → signals → HUD / BattleManager
 ```
 
-## 6. Prototype roster (draft)
+## 6. Prototype roster
 
+Data: `data/species/<id>.tres` (stats, basic attack, specials), line-ups in `data/battles/*.tres`
+(`BattleSetup`: teams of species + trainer per team; a team without trainer is the player's).
 Original names. Each beast: autonomous basic attack + 3 specials on Q/W/E (R slot reserved).
 Models chosen from CC0 packs (Quaternius / Kenney) during implementation.
 
@@ -252,9 +254,15 @@ Models chosen from CC0 packs (Quaternius / Kenney) during implementation.
 
 - GUT unit tests for everything in `core/`: type chart (single/dual types, immunity, clamp, affinity),
   damage formula, cooldowns, data validation, brain decisions for given snapshots per stance.
-- Headless smoke test: AI vs AI battle runs to completion without errors; also used to collect balance stats.
+- Headless smoke test (`tests/battle/test_ai_battle_smoke.gd`): an AI-vs-AI battle with the real roster runs
+  to its end without errors.
+- Balance run (`./scripts/balance.ps1 [-Runs n] [-Trainer id]`, `tools/balance_sim.gd` + `BalanceStats`):
+  every 2v2 line-up of the roster against every disjoint line-up, from both sides, AI trainers on both
+  teams, at a fixed frame rate (as fast as the CPU allows). Prints win rate, damage dealt / taken per
+  beast, battle durations and damage per ability. Target for Cycle 1: every beast 40–60 % win rate.
+  Results and tuning history: `docs/balance.md`.
 - Manual playtest per feature branch before merge.
-- Commands: `./scripts/test.ps1`, `./scripts/lint.ps1`.
+- Commands: `./scripts/test.ps1`, `./scripts/lint.ps1`, `./scripts/balance.ps1`.
 
 ## 8. Out of scope for Cycle 1
 

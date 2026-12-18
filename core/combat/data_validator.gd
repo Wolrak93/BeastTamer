@@ -85,6 +85,29 @@ static func validate_trainer_profile(profile: TrainerProfile) -> Array[String]:
 	return errors
 
 
+static func validate_battle_setup(setup: BattleSetup) -> Array[String]:
+	var errors: Array[String] = []
+	if setup.teams.size() < 2:
+		errors.append("BattleSetup: needs at least 2 teams, has %d" % setup.teams.size())
+	var player_teams := 0
+	for i in setup.teams.size():
+		var team := setup.teams[i]
+		if team == null:
+			errors.append("BattleSetup: team %d is empty" % i)
+			continue
+		if team.beasts.is_empty():
+			errors.append("BattleSetup: team %d needs at least one beast" % i)
+		if team.beasts.has(null):
+			errors.append("BattleSetup: team %d has an empty beast slot" % i)
+		if team.trainer == null:
+			player_teams += 1
+	if player_teams > 1:
+		errors.append(
+			"BattleSetup: at most one team without trainer (player), has %d" % player_teams
+		)
+	return errors
+
+
 static func validate_creature_type(creature_type: CreatureTypeData) -> Array[String]:
 	var errors: Array[String] = []
 	var label := "Creature type '%s'" % creature_type.id
