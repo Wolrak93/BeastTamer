@@ -14,6 +14,10 @@ extends Resource
 ## Seconds of "3, 2, 1" before a battle starts (0 = start at once).
 @export var battle_countdown: float = 3.0
 
+## Each heal a beast casts is this share of its previous heal (0.95 = 5 % weaker per use).
+## Bounds a beast's total healing, so battles always end (Cycle 2 spec §5).
+@export_range(0.01, 1.0) var heal_decay: float = 0.95
+
 @export_group("Focus slow motion")
 ## Real seconds of slow motion when the meter is full (it starts full).
 @export var focus_capacity: float = 6.0

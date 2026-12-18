@@ -38,3 +38,20 @@ func test_rejects_negative_battle_countdown() -> void:
 	var config := CombatConfig.new()
 	config.battle_countdown = -1.0
 	assert_eq(DataValidator.validate_combat_config(config).size(), 1)
+
+
+func test_heal_decay_defaults_to_five_percent_per_use() -> void:
+	assert_almost_eq(CombatConfig.new().heal_decay, 0.95, 0.0001)
+
+
+func test_heal_decay_must_be_in_zero_to_one() -> void:
+	for value: float in [0.0, -0.5, 1.01]:
+		var config := CombatConfig.new()
+		config.heal_decay = value
+		assert_eq(DataValidator.validate_combat_config(config).size(), 1, str(value))
+
+
+func test_heal_decay_of_one_means_no_decay_and_is_allowed() -> void:
+	var config := CombatConfig.new()
+	config.heal_decay = 1.0
+	assert_eq(DataValidator.validate_combat_config(config), [] as Array[String])
