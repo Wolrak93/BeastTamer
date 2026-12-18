@@ -27,7 +27,7 @@ Design specs:
 
 ### Cycle 2 — Team building (pick teams and loadouts, practice against a dummy)
 
-* [ ] Loadout data — ability pools (6) and default loadouts, team members, battle setup copies,
+* [x] Loadout data — ability pools (6) and default loadouts, team members, battle setup copies,
       game session, battle scene, "Team select" exit
 * [ ] New effects — heal (with per-use decay), slow, knockback, weaken
 * [ ] Trainer effects — AI trainer scores the new effects
