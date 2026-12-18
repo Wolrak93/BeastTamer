@@ -208,6 +208,11 @@ res://
   Carries out movement, dashes, facing and animations; shows name + HP. Takes no decisions itself.
 - **BattleManager** (`battle`): owns teams (arrays of N actors — team size never hard-coded),
   win condition (one team fully defeated), Focus meter and time scale.
+  *Flow:* spawn → countdown (`CombatConfig.battle_countdown`, initial 3 s; beasts and trainers wait,
+  player orders are locked) → fight → end when at most one team has living beasts
+  (`BattleRules.winner`: team id, or draw if the last beasts fall together) → Focus stops, orders lock,
+  result screen (Victory / Defeat / Draw, battle time, restart). The HUD marks the enemy the player's
+  selected beast is attacking with a red arrow.
 
 ### 5.3 Data model (Resources)
 

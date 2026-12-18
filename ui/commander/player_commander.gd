@@ -7,6 +7,9 @@ extends Node
 ## (else the beast's current target, else the nearest enemy) · right click: enemy = focus
 ## target, ground = move · hold middle mouse: stance menu · Shift: "Dodge now!"
 ## · Space: toggle Focus slow motion
+##
+## Marks the enemy the selected beast is attacking. Switched off ([member enabled]), e.g.
+## during the countdown and after the battle, it ignores input and shows no markers.
 
 signal selection_changed(actor: BeastActor)
 signal special_rejected(slot: int)
@@ -25,6 +28,12 @@ const STANCE_IDS: Array[StringName] = [
 const PICK_DISTANCE := 200.0
 
 var commander: Commander
+## Off: input is ignored, the stance menu closes and hover / target markers are cleared.
+var enabled := true:
+	set(value):
+		enabled = value
+		if not value:
+			_clear_markers()
 
 var _controller: BeastAIController
 var _camera: Camera3D
@@ -34,6 +43,7 @@ var _hovered: BeastActor
 var _stances: Array[StanceData] = []
 var _radial: RadialMenu
 var _focus: FocusController
+var _targeted: BeastActor
 
 
 ## [param camera] may be null (tests): then there is no mouse hover / ground picking.
@@ -149,6 +159,9 @@ func toggle_focus() -> bool:
 func _process(_delta: float) -> void:
 	if _selected == null or not _selected.state.is_alive():
 		_select_next_living(get_own_actors().find(_selected))
+	if not enabled:
+		return
+	_update_target_marker()
 	if _camera == null:
 		return
 	var mouse := _camera.get_viewport().get_mouse_position()
@@ -157,12 +170,12 @@ func _process(_delta: float) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if _camera != null:
+	if enabled and _camera != null:
 		set_hovered_actor(_pick_actor(_camera.get_viewport().get_mouse_position()))
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _handle_input(event):
+	if enabled and _handle_input(event):
 		get_viewport().set_input_as_handled()
 
 
@@ -217,6 +230,31 @@ func _handle_stance_menu(event: InputEvent) -> bool:
 			set_stance(_stances[choice])
 		return true
 	return false
+
+
+## Red arrow over the living enemy the selected beast currently attacks.
+func _update_target_marker() -> void:
+	var target: BeastActor = null
+	if _selected != null and _selected.state.current_target != null:
+		target = _controller.actor_of(_selected.state.current_target)
+	if target != null and not target.state.is_alive():
+		target = null
+	if target == _targeted:
+		return
+	if _targeted != null and is_instance_valid(_targeted):
+		_targeted.set_targeted(false)
+	_targeted = target
+	if target != null:
+		target.set_targeted(true)
+
+
+func _clear_markers() -> void:
+	set_hovered_actor(null)
+	if _targeted != null and is_instance_valid(_targeted):
+		_targeted.set_targeted(false)
+	_targeted = null
+	if _radial != null and _radial.is_open():
+		_radial.close()
 
 
 func _select_next_living(from_index: int) -> void:

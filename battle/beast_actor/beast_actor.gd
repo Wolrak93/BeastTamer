@@ -14,6 +14,12 @@ const LAYER_BEASTS := 2
 const TEAM_COLORS: Array[Color] = [Color(0.2, 0.55, 1.0), Color(1.0, 0.3, 0.25)]
 const SELECTION_COLOR := Color(1, 1, 1)
 const HOVER_COLOR := Color(1.0, 0.85, 0.2)
+const TARGET_COLOR := Color(1.0, 0.2, 0.15)
+## Meters between the HP bar and the target marker above it.
+const TARGET_MARKER_GAP := 0.4
+## Target arrow texture size (px) and its on-screen scale (about 20 px, like damage numbers).
+const TARGET_ARROW_SIZE := 32
+const TARGET_MARKER_PIXEL_SIZE := 0.0009
 const TURN_SPEED := 10.0
 ## Horizontal distance at which a move target counts as reached. Must stay well below the
 ## shortest step the AI asks for, else short repositioning moves are skipped. Checked on the
@@ -33,6 +39,8 @@ const ANIM_DEATH: Array[String] = ["death"]
 ## glTF models face +Z, Godot nodes face -Z: turn imported models around.
 const MODEL_YAW_OFFSET := PI
 
+static var _arrow_texture: Texture2D
+
 var state: BeastState
 
 var _has_target := false
@@ -47,8 +55,10 @@ var _action_time_left := 0.0  # a one-shot animation (attack) is playing
 var _hp_bar: HpBar3D
 var _selection_ring: MeshInstance3D
 var _hover_ring: MeshInstance3D
+var _target_marker: Sprite3D
 var _selected := false
 var _hovered := false
+var _targeted := false
 var _status_fx: Dictionary = {}  # AbilityData.Effect -> Node3D
 
 @onready var _nav_agent: NavigationAgent3D = $NavigationAgent3D
@@ -208,6 +218,7 @@ func _handle_death() -> void:
 	_team_ring.visible = false
 	_selection_ring.visible = false
 	_hover_ring.visible = false
+	_target_marker.visible = false
 	_hp_bar.visible = false
 	_play_one_shot(ANIM_DEATH)
 	died.emit()
@@ -296,6 +307,43 @@ func _build_hp_bar() -> void:
 	var model_top := MeshBounds.of(_model_root).end.y
 	_hp_bar.position.y = model_top + HP_BAR_GAP
 	add_child(_hp_bar)
+	_build_target_marker(_hp_bar.position.y + TARGET_MARKER_GAP)
+
+
+## Red arrow pointing down at the beast: constant size on screen, drawn on top of everything.
+func _build_target_marker(height: float) -> void:
+	var sprite := Sprite3D.new()
+	sprite.name = "TargetMarker"
+	sprite.texture = _target_arrow_texture()
+	sprite.modulate = TARGET_COLOR
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.fixed_size = true
+	sprite.pixel_size = TARGET_MARKER_PIXEL_SIZE
+	sprite.no_depth_test = true
+	sprite.render_priority = 1
+	sprite.position.y = height
+	sprite.visible = false
+	add_child(sprite)
+	_target_marker = sprite
+
+
+## White downward triangle with a dark outline (tinted by the sprite), shared by all beasts.
+static func _target_arrow_texture() -> Texture2D:
+	if _arrow_texture != null:
+		return _arrow_texture
+	var image := Image.create(TARGET_ARROW_SIZE, TARGET_ARROW_SIZE, false, Image.FORMAT_RGBA8)
+	var half := TARGET_ARROW_SIZE / 2.0
+	for y in TARGET_ARROW_SIZE:
+		# Row width shrinks from full (top) to zero (bottom).
+		var row_half := half * (1.0 - float(y) / TARGET_ARROW_SIZE)
+		for x in TARGET_ARROW_SIZE:
+			var dx := absf(x + 0.5 - half)
+			if dx <= row_half - 3.0 and y >= 3:
+				image.set_pixel(x, y, Color.WHITE)
+			elif dx <= row_half:
+				image.set_pixel(x, y, Color(0, 0, 0, 0.9))
+	_arrow_texture = ImageTexture.create_from_image(image)
+	return _arrow_texture
 
 
 func _build_model() -> void:
@@ -364,6 +412,16 @@ func set_hovered(value: bool) -> void:
 
 func is_hovered() -> bool:
 	return _hovered
+
+
+## The enemy the player's selected beast is attacking (red arrow above it).
+func set_targeted(value: bool) -> void:
+	_targeted = value
+	_target_marker.visible = value and not _dead
+
+
+func is_targeted() -> bool:
+	return _targeted
 
 
 func _build_markers() -> void:

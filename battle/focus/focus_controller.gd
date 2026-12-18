@@ -22,6 +22,12 @@ func toggle() -> bool:
 	return meter.toggle()
 
 
+## Ends slow motion if it is active (e.g. at the end of a battle).
+func stop() -> void:
+	if meter.is_active():
+		meter.toggle()
+
+
 ## Advances the meter by [param real_delta] unscaled seconds.
 func advance(real_delta: float) -> void:
 	meter.tick(real_delta)

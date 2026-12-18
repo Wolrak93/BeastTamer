@@ -1,12 +1,12 @@
 extends Node3D
-## Manual check scene: 2 vs 2. The player commands the blue team (PlayerCommander);
-## an AI trainer (EnemyCommander) commands the red team. Not part of the real battle flow;
-## replaced by the battle scene in later items.
+## Manual check scene: 2 vs 2. A BattleManager runs the battle (countdown, win detection);
+## the player commands the blue team (PlayerCommander), an AI trainer (EnemyCommander) the
+## red team. The line-ups and the roster below are temporary until the roster exists as
+## data (TODO item 10).
 ##
 ## Debug controls: T = cycle the red trainer's difficulty (off / easy / normal / hard),
 ## Enter = restart.
 
-const ACTOR_SCENE := preload("res://battle/beast_actor/beast_actor.tscn")
 const MODEL_DIR := "res://assets/models/quaternius_ultimate_monsters/"
 const D = DamageType.Type
 ## Beast names per team (index = team). Each team: one melee + one ranged beast.
@@ -109,6 +109,7 @@ const SANDBOX_BEASTS := [
 ]
 
 var _controller: BeastAIController
+var _manager: BattleManager
 var _player: PlayerCommander
 var _trainers: Array[EnemyCommander] = []
 var _trainer_level := DEFAULT_TRAINER_LEVEL
@@ -122,12 +123,13 @@ var _trainer_level := DEFAULT_TRAINER_LEVEL
 func _ready() -> void:
 	_controller = BeastAIController.new()
 	_controller.arena_half_size = _arena.half_size
-	_controller.set_physics_process(false)  # start fighting once navigation is ready
 	_arena.add_child(_controller)
 	_controller.hit.connect(_on_hit)
-	_arena.navigation_ready.connect(func() -> void: _controller.set_physics_process(true))
-	_spawn_teams()
-	_hud.setup(_controller.get_actors())
+	_manager = BattleManager.new()
+	_manager.name = "BattleManager"
+	add_child(_manager)
+	_manager.setup(_arena, _controller, _team_species())
+	_hud.setup(_manager.get_actors())
 	_spawn_trainers()
 	_player = PlayerCommander.new()
 	_player.name = "PlayerCommander"
@@ -136,28 +138,24 @@ func _ready() -> void:
 	_player.special_rejected.connect(_hud.get_ability_bar().flash)
 	_player.dodge_rejected.connect(_hud.get_ability_bar().flash_dodge)
 	_player.setup(_controller, _camera_rig.get_camera(), PLAYER_TEAM)
-	var focus := FocusController.new()
-	focus.name = "FocusController"
-	add_child(focus)
+	_player.enabled = false  # until "Fight!"
+	var focus := _manager.get_focus()
 	_player.set_focus(focus)
 	_player.focus_rejected.connect(_hud.get_focus_gauge().flash)
 	_hud.set_focus(focus.meter)
+	_manager.countdown_changed.connect(_hud.show_countdown)
+	_manager.battle_started.connect(func() -> void: _player.enabled = true)
+	_manager.battle_ended.connect(_on_battle_ended)
+	_hud.restart_requested.connect(_manager.restart)
 
 
 func _process(_delta: float) -> void:
-	var alive := [0, 0]
-	for actor in _controller.get_actors():
-		if actor.state.is_alive():
-			alive[actor.state.team] += 1
-	var text := "Red trainer: %s (T)" % _trainer_label()
-	if alive[0] == 0 or alive[1] == 0:
-		text = "%s wins!  (Enter: restart)" % ("Red" if alive[0] == 0 else "Blue")
-	_status_label.text = text
+	_status_label.text = "Red trainer: %s (T)" % _trainer_label()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_restart"):
-		get_tree().reload_current_scene()
+		_manager.restart()
 		return
 	if event.is_action_pressed("debug_trainer_level"):
 		_trainer_level = (_trainer_level + 1) % TRAINER_LEVELS.size()
@@ -173,16 +171,22 @@ func _on_hit(
 	DamageNumber.spawn(_arena, target.global_position, result)
 
 
-func _spawn_teams() -> void:
-	for team in TEAMS.size():
-		var names: Array = TEAMS[team]
-		for i in names.size():
-			var actor: BeastActor = ACTOR_SCENE.instantiate()
-			actor.setup(_make_species(_roster_entry(names[i])), team)
-			_arena.add_child(actor)
-			actor.global_position = _arena.get_spawn_position(team, i, names.size())
-			actor.face_direction(_arena.get_spawn_facing(team))
-			_controller.register(actor)
+func _on_battle_ended(winner: int) -> void:
+	_player.enabled = false
+	for trainer in _trainers:
+		trainer.enabled = false
+	_hud.show_result(winner, PLAYER_TEAM, _manager.get_fight_time())
+
+
+## BeastSpeciesData per team, built from TEAMS and the sandbox roster.
+func _team_species() -> Array:
+	var teams := []
+	for names: Array in TEAMS:
+		var lineup := []
+		for beast_name: String in names:
+			lineup.append(_make_species(_roster_entry(beast_name)))
+		teams.append(lineup)
+	return teams
 
 
 func _roster_entry(beast_name: String) -> Array:
@@ -236,7 +240,7 @@ func _spawn_trainers() -> void:
 func _apply_trainer_level() -> void:
 	var level_id: String = TRAINER_LEVELS[_trainer_level]
 	for trainer in _trainers:
-		trainer.enabled = level_id != ""
+		trainer.enabled = level_id != "" and _manager.get_phase() != BattleManager.Phase.OVER
 		if level_id != "":
 			trainer.set_profile(_trainer_profile(_trainer_level))
 

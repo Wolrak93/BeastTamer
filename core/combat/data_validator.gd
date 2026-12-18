@@ -52,6 +52,8 @@ static func validate_combat_config(config: CombatConfig) -> Array[String]:
 		errors.append("CombatConfig: dodge_now_cooldown must be > 0")
 	if config.dodge_distance <= 0.0:
 		errors.append("CombatConfig: dodge_distance must be > 0")
+	if config.battle_countdown < 0.0:
+		errors.append("CombatConfig: battle_countdown must not be negative")
 	if config.focus_capacity <= 0.0:
 		errors.append("CombatConfig: focus_capacity must be > 0")
 	if config.focus_recharge_rate < 0.0:

@@ -149,3 +149,34 @@ func test_focus_toggle_and_rejection() -> void:
 	assert_false(_player.toggle_focus(), "empty meter")
 	assert_signal_emitted(_player, "focus_rejected")
 	Engine.time_scale = 1.0
+
+
+func test_target_of_the_selected_beast_is_marked() -> void:
+	_blue[0].state.current_target = _red[1].state
+	await wait_process_frames(2)
+	assert_true(_red[1].is_targeted())
+	assert_false(_red[0].is_targeted())
+	_player.select_actor(_blue[1])
+	await wait_process_frames(2)
+	assert_false(_red[1].is_targeted(), "the new selection has no target")
+
+
+func _press(action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	Input.parse_input_event(event)
+
+
+func test_disabled_commander_ignores_input_and_clears_markers() -> void:
+	_blue[0].state.current_target = _red[0].state
+	await wait_process_frames(2)
+	_player.enabled = false
+	_press("ability_1")
+	await wait_physics_frames(3)
+	assert_false(_damaged(_red[0]))
+	assert_false(_red[0].is_targeted())
+	_player.enabled = true
+	_press("ability_1")
+	await wait_physics_frames(3)
+	assert_true(_damaged(_red[0]), "input works again once enabled")

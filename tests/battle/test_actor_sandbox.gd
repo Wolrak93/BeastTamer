@@ -27,3 +27,17 @@ func test_red_team_is_led_by_a_normal_enemy_trainer() -> void:
 	var trainer: EnemyCommander = trainers[0]
 	assert_eq(trainer.get_team(), 1)
 	assert_eq(trainer.get_profile().id, &"normal")
+
+
+func test_battle_starts_with_a_countdown_and_locked_orders() -> void:
+	var sandbox: Node = SANDBOX_SCENE.instantiate()
+	add_child_autofree(sandbox)
+	await wait_physics_frames(2)
+	var manager: BattleManager = sandbox.find_children("*", "BattleManager", true, false)[0]
+	assert_ne(manager.get_phase(), BattleManager.Phase.FIGHTING)
+	var player: PlayerCommander = sandbox.find_children("*", "PlayerCommander", true, false)[0]
+	assert_false(player.enabled, "no orders before the fight")
+	await wait_until(
+		func() -> bool: return manager.get_phase() == BattleManager.Phase.FIGHTING, 6.0
+	)
+	assert_true(player.enabled)

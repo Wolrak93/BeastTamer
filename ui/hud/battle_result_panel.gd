@@ -1,0 +1,101 @@
+class_name BattleResultPanel
+extends PanelContainer
+## End-of-battle screen in the middle: "Victory!" / "Defeat" / "Draw", the battle time and
+## a restart button.
+
+signal restart_requested
+
+const RESTART_ACTION := "debug_restart"
+const BACKGROUND := Color(0.06, 0.07, 0.09, 0.9)
+const COLOR_VICTORY := Color(1.0, 0.85, 0.3)
+const COLOR_DEFEAT := Color(1.0, 0.35, 0.3)
+const COLOR_DRAW := Color(0.8, 0.8, 0.85)
+const WIDTH := 360
+const BUTTON_COLOR := Color(0.2, 0.45, 0.85)
+const BUTTON_HOVER_COLOR := Color(0.3, 0.55, 0.95)
+
+var _title: Label
+var _detail: Label
+var _restart: Button
+
+
+func _init() -> void:
+	visible = false
+	custom_minimum_size.x = WIDTH
+	var style := StyleBoxFlat.new()
+	style.bg_color = BACKGROUND
+	style.set_corner_radius_all(10)
+	style.set_content_margin_all(24)
+	add_theme_stylebox_override("panel", style)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 14)
+	add_child(column)
+	_title = _make_label(44)
+	column.add_child(_title)
+	_detail = _make_label(18)
+	column.add_child(_detail)
+	_restart = Button.new()
+	_restart.text = "Restart (%s)" % AbilityBar.key_text(RESTART_ACTION, "Enter")
+	_restart.focus_mode = Control.FOCUS_NONE  # Enter restarts through its own action
+	_restart.add_theme_font_size_override("font_size", 18)
+	_restart.add_theme_stylebox_override("normal", _button_style(BUTTON_COLOR))
+	_restart.add_theme_stylebox_override("hover", _button_style(BUTTON_HOVER_COLOR))
+	_restart.add_theme_stylebox_override("pressed", _button_style(BUTTON_COLOR.darkened(0.2)))
+	_restart.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_restart.pressed.connect(func() -> void: restart_requested.emit())
+	column.add_child(_restart)
+
+
+## [param winner]: team id or [constant BattleRules.DRAW].
+func show_result(winner: int, player_team: int, fight_seconds: float) -> void:
+	if winner == BattleRules.DRAW:
+		_set_title("Draw", COLOR_DRAW)
+	elif winner == player_team:
+		_set_title("Victory!", COLOR_VICTORY)
+	else:
+		_set_title("Defeat", COLOR_DEFEAT)
+	_detail.text = "Battle time %s" % format_time(fight_seconds)
+	visible = true
+
+
+func get_title() -> String:
+	return _title.text
+
+
+func get_detail() -> String:
+	return _detail.text
+
+
+func get_restart_button() -> Button:
+	return _restart
+
+
+## 72.6 -> "1:12"
+static func format_time(seconds: float) -> String:
+	var whole := floori(seconds)
+	return "%d:%02d" % [whole / 60, whole % 60]
+
+
+func _set_title(text: String, color: Color) -> void:
+	_title.text = text
+	_title.add_theme_color_override("font_color", color)
+
+
+func _button_style(color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 20
+	style.content_margin_right = 20
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	return style
+
+
+func _make_label(font_size: int) -> Label:
+	var label := Label.new()
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_constant_override("outline_size", 6)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	return label
