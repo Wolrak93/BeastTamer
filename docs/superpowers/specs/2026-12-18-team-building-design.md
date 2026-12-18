@@ -152,6 +152,12 @@ damage therefore ends.
   - Weaken: per second of duration, with a bonus when the target is the team's focus target.
 - **BeastBrain** needs no change. Slow acts through the actor's move speed.
 
+"Winding up" is every beast that is casting (`Perception.BeastView.winding_up`), not only telegraphed
+ones. A target "gets away" when it is ranged or in a kiting stance (keep distance, evasive). The focus
+target is the trainer's ordered focus, else the beast's current target. Slow and weaken are worth
+nothing on a target that already has them. The brain gets `heal_decay`, so it stops healing once heals
+have faded.
+
 ## 7. Training dummy
 
 - `data/dummy/training_dummy.tres` is a species with the new flag `BeastSpeciesData.training_dummy = true`.

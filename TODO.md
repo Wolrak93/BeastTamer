@@ -40,10 +40,10 @@ Plan: `docs/superpowers/plans/2026-12-18-loadout-data.md`
       moved to item 4: it needs heal abilities in data)
 
 ## 3. `feature/trainer-effects`
-- [ ] TrainerBrain scores heal (missing HP of caster / allies in the area, threshold),
+- [x] TrainerBrain scores heal (missing HP of caster / allies in the area, threshold),
       slow (per second, bonus vs ranged / fleeing targets), knockback (big bonus vs wind-up,
       ranged caster vs melee target), weaken (per second, bonus on the focus target)
-- [ ] Tests per effect score
+- [x] Tests per effect score
 
 ## 4. `feature/new-abilities`
 - [ ] The 18 abilities of spec §8 as `data/abilities/*.tres` (wind-ups per Cycle 1 conventions)
