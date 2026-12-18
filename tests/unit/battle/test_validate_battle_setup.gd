@@ -45,3 +45,53 @@ func test_rejects_members_without_species() -> void:
 func test_at_most_one_player_team() -> void:
 	var setup := Fx.battle_setup([Fx.team_setup(1), Fx.team_setup(1)])
 	assert_eq(DataValidator.validate_battle_setup(setup).size(), 1)
+
+
+func _with_player_member(member: TeamMember) -> BattleSetup:
+	var player := TeamSetup.new()
+	player.members.append(member)
+	return Fx.battle_setup([player, _enemy()])
+
+
+func test_loadout_from_the_pool_is_valid() -> void:
+	var beast := Fx.species_with_pool(&"glut", 6, 4)
+	var setup := _with_player_member(TeamMember.of(beast, beast.ability_pool.slice(2, 6)))
+	assert_eq(DataValidator.validate_battle_setup(setup), [] as Array[String])
+
+
+func test_loadout_holds_at_most_four_abilities() -> void:
+	var beast := Fx.species_with_pool(&"glut", 6, 4)
+	var setup := _with_player_member(TeamMember.of(beast, beast.ability_pool))
+	_assert_error(DataValidator.validate_battle_setup(setup), "at most 4")
+
+
+func test_loadout_abilities_come_from_the_pool() -> void:
+	var beast := Fx.species_with_pool(&"glut", 6, 4)
+	var setup := _with_player_member(TeamMember.of(beast, [Fx.ability(&"stolen")]))
+	_assert_error(DataValidator.validate_battle_setup(setup), "stolen")
+
+
+func test_loadout_abilities_are_distinct() -> void:
+	var beast := Fx.species_with_pool(&"glut", 6, 4)
+	var twice := [beast.ability_pool[0], beast.ability_pool[0]]
+	var setup := _with_player_member(TeamMember.of(beast, twice))
+	_assert_error(DataValidator.validate_battle_setup(setup), "duplicate")
+
+
+func test_same_species_twice_in_a_team_is_rejected() -> void:
+	var beast := Fx.species_with_pool(&"glut", 6, 4)
+	var setup := Fx.battle_setup([TeamSetup.from_species([beast, beast]), _enemy()])
+	_assert_error(DataValidator.validate_battle_setup(setup), "twice")
+
+
+func test_mirror_match_across_teams_is_allowed() -> void:
+	var beast := Fx.species_with_pool(&"glut", 6, 4)
+	var setup := Fx.battle_setup(
+		[TeamSetup.from_species([beast]), TeamSetup.from_species([beast], TrainerProfile.new())]
+	)
+	assert_eq(DataValidator.validate_battle_setup(setup), [] as Array[String])
+
+
+func test_random_member_needs_no_species() -> void:
+	var setup := _with_player_member(TeamMember.random_pick())
+	assert_eq(DataValidator.validate_battle_setup(setup), [] as Array[String])
