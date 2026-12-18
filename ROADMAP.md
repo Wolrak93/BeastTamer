@@ -6,7 +6,9 @@ Real-time 3D beast battler (Godot 4) where the player acts as a conductor: beast
 directly but led through tactical orders and timed special abilities. Combat uses a DnD-style split between
 damage types (attacks) and creature types (beasts).
 
-Design spec: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md`
+Design specs:
+- Cycle 1: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md`
+- Cycle 2: `docs/superpowers/specs/2026-12-18-team-building-design.md`
 
 ## Development Cycles
 
@@ -23,9 +25,17 @@ Design spec: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md`
 * [x] Battle flow & HUD — start/end, win condition, HUD
 * [x] Roster + balancing sim — 6 beasts as data, headless AI-vs-AI smoke/balance test
 
-### Cycle 2 — Team building
+### Cycle 2 — Team building (pick teams and loadouts, practice against a dummy)
 
-* [ ] Beast selection before battle, ability loadouts
+* [ ] Loadout data — ability pools (6) and default loadouts, team members, battle setup copies,
+      game session, battle scene, "Team select" exit
+* [ ] New effects — heal (with per-use decay), slow, knockback, weaken
+* [ ] Trainer effects — AI trainer scores the new effects
+* [ ] New abilities — 18 abilities as data, pools of 6, new default loadouts, R slot
+* [ ] Training dummy — immortal passive dummy with a chosen creature type, practice battles,
+      damage meter
+* [ ] Team select screen — the new main scene: teams, enemy and trainer level, loadouts, FIGHT
+* [ ] Loadout balancing — random-loadout balance runs, per-ability and healing stats, tuning pass
 
 ### Cycle 3 — Collecting & training
 

@@ -1,8 +1,90 @@
-# TODO — Cycle 1: Battle prototype
+# TODO
 
-Spec: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md`
 Workflow: one `feature/<name>` branch per item, branched from `development`. Each item is done when:
 code works, GUT tests pass, `./scripts/lint.ps1` is clean, user has tested and approved, branch merged.
+
+# Cycle 2: Team building
+
+Spec: `docs/superpowers/specs/2026-12-18-team-building-design.md`
+Plans: `docs/superpowers/plans/` (one per item, written when the item starts)
+
+## 1. `feature/loadout-data`
+Plan: `docs/superpowers/plans/2026-12-18-loadout-data.md`
+- [ ] `BeastSpeciesData.ability_pool` + `MAX_POOL` (6); `specials` = default loadout; validator:
+      pool size, empty slots, duplicates, specials must come from the pool
+- [ ] Pools in `data/species/*.tres` (for now = the 3 existing specials)
+- [ ] `TeamMember` (species, loadout, random); `TeamSetup.beasts` → `TeamSetup.members`;
+      `data/battles/sandbox.tres` → `default.tres`, `ai_vs_ai.tres` migrated
+- [ ] `BattleSetup.get_lineups(roster, rng)`: species copies with `specials` = loadout,
+      random members drawn from the roster (no species twice in a team)
+- [ ] Validator: loadout ≤ 4, loadout abilities from the pool, no species twice in a team
+- [ ] `Roster.load_species()` (data/species, sorted by id); balance sim uses it
+- [ ] `battle/sandbox/actor_sandbox.*` → `battle/battle_scene.*` (`BattleScene`, main scene)
+- [ ] `GameSession` autoload (`battle/session/game_session.gd`): `battle_setup`; battle scene falls
+      back to `data/battles/default.tres`
+- [ ] Esc + "Team select (Esc)" button on the result screen (target: the battle scene until item 6)
+
+## 2. `feature/new-effects`
+- [ ] `AbilityData.Effect` HEAL, SLOW, KNOCKBACK, WEAKEN; validator: HEAL/KNOCKBACK need no duration,
+      HEAL has no damage types and power 0
+- [ ] HEAL: fraction of the target's max HP × `heal_decay^n` (n = earlier heals of this caster),
+      capped at max HP; SELF heals the caster, CIRCLE heals caster + living allies in the area;
+      `CombatConfig.heal_decay = 0.95` validated to (0, 1]
+- [ ] SLOW status: move speed × (1 − magnitude); dashes unaffected
+- [ ] WEAKEN status: damage taken × (1 + magnitude), multiplied with the stance modifier
+- [ ] KNOCKBACK: push away from the caster (clamped to the arena) as a forced dash, interrupts a
+      wind-up, works on immobilized targets
+- [ ] Visuals: green heal flash + "+N" heal number, bluish slow ring, violet weaken aura
+- [ ] Tests: heal decay and its bound, statuses, knockback point, area heal reaches only allies,
+      knockback cancels a wind-up, slowed beast covers less distance, heal-heavy battle still ends
+
+## 3. `feature/trainer-effects`
+- [ ] TrainerBrain scores heal (missing HP of caster / allies in the area, threshold),
+      slow (per second, bonus vs ranged / fleeing targets), knockback (big bonus vs wind-up,
+      ranged caster vs melee target), weaken (per second, bonus on the focus target)
+- [ ] Tests per effect score
+
+## 4. `feature/new-abilities`
+- [ ] The 18 abilities of spec §8 as `data/abilities/*.tres` (wind-ups per Cycle 1 conventions)
+- [ ] Pools of 6 per species; ★ abilities join the default loadouts (4 specials each)
+- [ ] Ability bar shows the R slot; game data tests: pool size 6, default loadout 4
+
+## 5. `feature/training-dummy`
+- [ ] `BeastSpeciesData.training_dummy` flag, `data/dummy/training_dummy.tres` (placeholder mesh)
+- [ ] `TeamMember.dummy_type`; `get_lineups` gives the dummy copy `creature_types = [dummy_type]`;
+      random draws and `Roster.load_species()` never include the dummy
+- [ ] Dummy `BeastState` never dies (HP refills), controller skips its brain (passive)
+- [ ] `BattleRules`: all-dummy team = practice battle (never ends, no result, Esc leaves);
+      otherwise dummies are ignored in the win check
+- [ ] Damage meter HUD panel in practice battles: total damage + DPS over the last 5 s
+
+## 6. `feature/team-select-screen`
+- [ ] `ui/team_select/team_select_screen.tscn` as main scene (layout A): own team (blue),
+      roster with live 3D portraits, enemy (red) + trainer dropdown, loadout panel, FIGHT
+- [ ] Slot selection, roster click fills the slot and moves on, species once per team (greyed out),
+      enemy options Random / Training Dummy (type ▾)
+- [ ] Loadout panel: equip / unequip in click order (Q → R), Reset to default
+- [ ] Info box: ability values, effect text ("−5 % per use" for heals), type multiplier against each
+      enemy slot ("unknown" for Random)
+- [ ] FIGHT (+ Enter) only when all slots are filled and every own beast has 4 abilities (or its whole
+      pool); writes `GameSession.battle_setup`, opens the battle scene; Esc returns with the
+      selection kept; `GameSession` team select target switches to this screen
+
+## 7. `feature/loadout-balancing`
+- [ ] `balance.ps1 -Loadouts default|random`; random mode equips 4 random pool abilities per battle
+- [ ] `BalanceStats`: per ability games equipped, win rate when equipped, damage / healing per battle;
+      healing per beast
+- [ ] Balancing pass: beasts 40–60 % (default loadouts), abilities 40–60 % when equipped,
+      0 timeouts in both modes; log in `docs/balance.md`
+- [ ] AI-vs-AI smoke test with random loadouts
+
+## Cycle 2 end
+- [ ] Full playtest in `development`
+- [ ] Merge `development` → `master`, tag `v0.2`
+
+# Cycle 1: Battle prototype (done, released as v0.1)
+
+Spec: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md`
 
 ## 1. `feature/type-system`
 - [x] `core/types/damage_type.gd` — `DamageType` enum (12 types) + display names
