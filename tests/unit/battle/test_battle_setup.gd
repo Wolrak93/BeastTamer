@@ -51,3 +51,42 @@ func test_lineup_copies_leave_the_species_untouched() -> void:
 	assert_ne(copy, beast, "a copy, not the species resource itself")
 	assert_eq(copy.max_hp, beast.max_hp)
 	assert_eq(Fx.ids(beast.specials), default_ids)
+
+
+func _rng(seed_value: int) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return rng
+
+
+func _roster() -> Array:
+	return [Fx.species_with_pool(&"a", 4, 3), Fx.species_with_pool(&"b", 4, 3)]
+
+
+func test_random_member_is_drawn_from_the_roster() -> void:
+	var setup := _player_team([TeamMember.random_pick()])
+	for seed_value in 10:
+		var copy: BeastSpeciesData = setup.get_lineups(_roster(), _rng(seed_value))[0][0]
+		assert_has([&"a", &"b"], copy.id)
+
+
+func test_random_member_skips_species_already_in_the_team() -> void:
+	var roster := _roster()
+	var setup := _player_team([TeamMember.of(roster[0]), TeamMember.random_pick()])
+	for seed_value in 10:
+		var lineup: Array = setup.get_lineups(roster, _rng(seed_value))[0]
+		assert_eq(Fx.ids(lineup), [&"a", &"b"])
+
+
+func test_random_members_differ_from_each_other() -> void:
+	var setup := _player_team([TeamMember.random_pick(), TeamMember.random_pick()])
+	for seed_value in 10:
+		var ids := Fx.ids(setup.get_lineups(_roster(), _rng(seed_value))[0])
+		assert_ne(ids[0], ids[1])
+
+
+func test_random_member_takes_the_default_loadout() -> void:
+	var roster := [Fx.species_with_pool(&"a", 6, 3)]
+	var setup := _player_team([TeamMember.random_pick()])
+	var copy: BeastSpeciesData = setup.get_lineups(roster, _rng(1))[0][0]
+	assert_eq(Fx.ids(copy.specials), Fx.ids((roster[0] as BeastSpeciesData).specials))
