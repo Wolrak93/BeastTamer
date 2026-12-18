@@ -221,7 +221,7 @@ func _resolve(actor: BeastActor, cast: Cast) -> void:
 				if AbilityRules.is_hit_by_area(
 					ability, cast.origin, cast.aim, enemy.global_position
 				):
-					_hit(actor, enemy, ability)
+					_hit(actor, enemy, ability, actor.global_position)
 		Shape.DASH:
 			_resolve_dash(actor, cast)
 		Shape.SELF:
@@ -234,17 +234,17 @@ func _resolve_single(actor: BeastActor, cast: Cast) -> void:
 		return
 	var distance := Perception.flat_distance(actor.global_position, target.global_position)
 	if distance <= cast.ability.reach + SINGLE_LEEWAY:
-		_hit(actor, target, cast.ability)
+		_hit(actor, target, cast.ability, actor.global_position)
 
 
-## A heal restores the caster and, for a CIRCLE, every living ally in the area.
+## A heal restores the caster and, for a CIRCLE, every living ally in the area. Heals have
+## no telegraph, so the area is centred on where the caster stands now (it may have moved).
 func _resolve_heal(actor: BeastActor, cast: Cast) -> void:
 	var targets: Array[BeastActor] = [actor]
 	if cast.ability.shape == Shape.CIRCLE:
+		var here := actor.global_position
 		for ally in _living_allies_of(actor):
-			if AbilityRules.is_hit_by_area(
-				cast.ability, cast.origin, cast.aim, ally.global_position
-			):
+			if AbilityRules.is_hit_by_area(cast.ability, here, here, ally.global_position):
 				targets.append(ally)
 	var states: Array[BeastState] = []
 	for target in targets:
@@ -269,7 +269,7 @@ func _resolve_dash(actor: BeastActor, cast: Cast) -> void:
 	end.z = clampf(end.z, -limit, limit)
 	for enemy in _living_enemies_of(actor):
 		if AreaGeometry.near_segment(start, end, PATH_HIT_RADIUS, enemy.global_position):
-			_hit(actor, enemy, cast.ability)
+			_hit(actor, enemy, cast.ability, start)
 	actor.dash_to(end)
 
 
@@ -297,7 +297,8 @@ func _advance_shot(shot: Shot, delta: float) -> void:
 	if is_instance_valid(shot.caster):
 		for enemy in _living_enemies_of(shot.caster):
 			if AreaGeometry.near_segment(from, to, PATH_HIT_RADIUS, enemy.global_position):
-				_hit(shot.caster, enemy, shot.ability)
+				# Pushed on along the shot's path, wherever its caster is by now.
+				_hit(shot.caster, enemy, shot.ability, enemy.global_position - shot.direction)
 				_remove_shot(shot)
 				return
 	if shot.travelled >= shot.ability.reach:
@@ -309,13 +310,16 @@ func _remove_shot(shot: Shot) -> void:
 	shot.node.queue_free()
 
 
-func _hit(attacker: BeastActor, target: BeastActor, ability: AbilityData) -> void:
+## [param push_from]: the point a KNOCKBACK pushes the target away from.
+func _hit(
+	attacker: BeastActor, target: BeastActor, ability: AbilityData, push_from: Vector3
+) -> void:
 	var result := AbilityRules.resolve_hit(
 		ability, attacker.state, target.state, _controller.get_calculator()
 	)
 	hit.emit(attacker, target, result, ability)
 	if ability.effect == Effect.KNOCKBACK and not result.evaded and target.state.is_alive():
-		_controller.knock_back(attacker, target, ability.effect_magnitude)
+		_controller.knock_back(push_from, target, ability.effect_magnitude)
 
 
 func _living_enemies_of(actor: BeastActor) -> Array[BeastActor]:

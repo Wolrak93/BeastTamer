@@ -62,6 +62,7 @@ func test_area_heal_reaches_only_allies_in_the_area() -> void:
 	var enemy := _spawn(1, Vector3(-2, 0, 0))
 	for actor in [a, near, far, enemy]:
 		(actor as BeastActor).state.apply_damage(50)
+	watch_signals(_controller)
 	assert_true(_controller.order_ability(a, 0))
 	await wait_physics_frames(3)
 	assert_eq(a.state.hp, 70.0)
@@ -69,6 +70,9 @@ func test_area_heal_reaches_only_allies_in_the_area() -> void:
 	assert_eq(far.state.hp, 50.0, "outside the area")
 	assert_eq(enemy.state.hp, 50.0, "heals never reach enemies")
 	assert_eq(a.state.heals_cast, 1)
+	assert_signal_emit_count(_controller, "healed", 2)
+	assert_signal_emitted_with_parameters(_controller, "healed", [a, a, 20], 0)
+	assert_signal_emitted_with_parameters(_controller, "healed", [a, near, 20], 1)
 
 
 func test_heal_wind_up_is_no_dodgeable_threat() -> void:
@@ -77,6 +81,30 @@ func test_heal_wind_up_is_no_dodgeable_threat() -> void:
 	await wait_seconds(0.2)
 	assert_true(_controller.is_casting(a))
 	assert_eq(_controller.threats.size(), 0, "enemies must not dodge a heal")
+
+
+func test_area_heal_is_centred_on_the_caster_when_it_resolves() -> void:
+	var a := _spawn(0, Vector3.ZERO, [_heal(Shape.CIRCLE, 0.2, 3.0, 0.4)])
+	var ally := _spawn(0, Vector3(6, 0, 0))
+	ally.state.apply_damage(50)
+	assert_true(_controller.order_ability(a, 0))
+	await wait_physics_frames(2)
+	assert_true(_controller.is_casting(a))
+	a.global_position = Vector3(4.5, 0, 0)  # walked over during the wind-up
+	await wait_seconds(0.6)
+	assert_eq(ally.state.hp, 70.0, "the heal has no telegraph, so it follows the caster")
+
+
+func test_heal_of_a_caster_dying_in_the_wind_up_restores_nothing() -> void:
+	var a := _spawn(0, Vector3.ZERO, [_heal(Shape.CIRCLE, 0.2, 4.0, 0.5)])
+	var ally := _spawn(0, Vector3(2, 0, 0))
+	ally.state.apply_damage(50)
+	assert_true(_controller.order_ability(a, 0))
+	await wait_physics_frames(2)
+	a.state.apply_damage(9999)
+	await wait_seconds(0.7)
+	assert_eq(ally.state.hp, 50.0)
+	assert_eq(a.state.heals_cast, 0)
 
 
 func _knockback(distance: float = 3.0) -> AbilityData:
@@ -130,3 +158,79 @@ func test_knockback_ends_a_move_order() -> void:
 	assert_true(_controller.order_ability(a, 0, b))
 	await wait_seconds(0.2)
 	assert_false(_controller.has_manual_order(b), "else its brain would stay paused for good")
+
+
+func test_knockback_by_a_cast_resolving_first_cancels_a_later_wind_up() -> void:
+	# The knocker's cast is stored before the victim's, so the victim's cast is removed while
+	# the runner still iterates over this frame's casts.
+	var shove := _knockback()
+	shove.wind_up = 0.3
+	var blast := Fx.ability(&"blast", [D.FIRE], 10.0, 10.0)
+	blast.shape = Shape.CIRCLE
+	blast.reach = 0.0
+	blast.area_size = 3.0
+	blast.wind_up = 1.0
+	var a := _spawn(0, Vector3(0, 0, 1), [shove])
+	var b := _spawn(1, Vector3(0, 0, -1), [blast])
+	assert_true(_controller.order_ability(a, 0, b))
+	assert_true(_controller.order_ability(b, 0))
+	await wait_physics_frames(2)
+	assert_true(_controller.is_casting(a))
+	assert_true(_controller.is_casting(b))
+	await wait_seconds(0.5)
+	assert_false(_controller.is_casting(b), "the wind-up was cancelled")
+	await wait_seconds(0.8)
+	assert_eq(a.state.hp, a.state.max_hp, "the cancelled blast never went off")
+	assert_eq(_controller.threats.size(), 0)
+
+
+func test_projectile_knockback_pushes_along_the_shot() -> void:
+	var bolt := _knockback(3.0)
+	bolt.shape = Shape.PROJECTILE
+	bolt.reach = 10.0
+	bolt.projectile_speed = 15.0
+	var a := _spawn(0, Vector3(0, 0, 4), [bolt])
+	var b := _spawn(1, Vector3(0, 0, -2))
+	assert_true(_controller.order_ability(a, 0, b))
+	await wait_physics_frames(2)
+	assert_false(_controller.has_ability_order(a), "the shot is in flight")
+	a.global_position = Vector3(8, 0, 4)  # the caster moves sideways while the shot flies
+	await wait_seconds(1.0)
+	assert_lt(b.global_position.z, -4.5, "pushed on along the shot's path")
+	assert_almost_eq(b.global_position.x, 0.0, 0.3, "not away from the caster's new spot")
+
+
+func test_circle_knockback_pushes_every_enemy_in_the_area() -> void:
+	var quake := _knockback(3.0)
+	quake.shape = Shape.CIRCLE
+	quake.reach = 0.0
+	quake.area_size = 3.0
+	var a := _spawn(0, Vector3.ZERO, [quake])
+	var east := _spawn(1, Vector3(2, 0, 0))
+	var north := _spawn(1, Vector3(0, 0, -2))
+	var far := _spawn(1, Vector3(-6, 0, 0))
+	assert_true(_controller.order_ability(a, 0))
+	await wait_seconds(0.6)
+	assert_gt(east.global_position.x, 4.5)
+	assert_lt(north.global_position.z, -4.5)
+	assert_almost_eq(far.global_position.x, -6.0, 0.3, "outside the area")
+
+
+func test_evaded_knockback_does_not_push() -> void:
+	var a := _spawn(0, Vector3(0, 0, 1), [_knockback(3.0)])
+	var b := _spawn(1, Vector3(0, 0, -1))
+	b.state.make_invulnerable(1.0)
+	assert_true(_controller.order_ability(a, 0, b))
+	await wait_seconds(0.6)
+	assert_eq(b.state.hp, b.state.max_hp, "evaded")
+	assert_gt(b.global_position.z, -1.5, "an evaded hit does not push")
+
+
+func test_killing_knockback_does_not_push() -> void:
+	var a := _spawn(0, Vector3(0, 0, 1), [_knockback(3.0)])
+	var b := _spawn(1, Vector3(0, 0, -1))
+	b.state.apply_damage(97)
+	assert_true(_controller.order_ability(a, 0, b))
+	await wait_seconds(0.6)
+	assert_false(b.state.is_alive())
+	assert_gt(b.global_position.z, -1.5, "corpses are not pushed")

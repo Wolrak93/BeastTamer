@@ -123,3 +123,12 @@ func test_heal_flashes_briefly() -> void:
 	assert_true(actor.is_status_shown(AbilityData.Effect.HEAL))
 	await wait_seconds(BeastActor.HEAL_FLASH_TIME + 0.2)
 	assert_false(actor.is_status_shown(AbilityData.Effect.HEAL))
+
+
+func test_heal_flash_hidden_when_dead() -> void:
+	var actor := _spawn()
+	actor.state.apply_damage(9999)
+	await wait_physics_frames(2)
+	actor.flash_heal()
+	await wait_physics_frames(2)
+	assert_false(actor.is_status_shown(AbilityData.Effect.HEAL))

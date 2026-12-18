@@ -99,11 +99,11 @@ func order_dodge(actor: BeastActor) -> bool:
 	return true
 
 
-## KNOCKBACK: pushes [param target] [param distance] meters away from [param source]. Cancels
-## its ability order or wind-up and its move order, and moves it even when immobilized.
-func knock_back(source: BeastActor, target: BeastActor, distance: float) -> void:
+## KNOCKBACK: pushes [param target] [param distance] meters away from the point [param from].
+## Cancels its ability order or wind-up and its move order, and moves it even when immobilized.
+func knock_back(from: Vector3, target: BeastActor, distance: float) -> void:
 	var point := AbilityRules.knockback_point(
-		source.global_position, target.global_position, distance, arena_half_size
+		from, target.global_position, distance, arena_half_size
 	)
 	_abilities.interrupt(target)
 	_manual_orders.erase(target)

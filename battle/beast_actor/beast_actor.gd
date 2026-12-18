@@ -62,7 +62,7 @@ var _selected := false
 var _hovered := false
 var _targeted := false
 var _status_fx: Dictionary = {}  # AbilityData.Effect -> Node3D
-var _heal_flash_left := 0.0
+var _heal_flash_left := 0.0  # HEAL has no status; its fx shows while this timer runs
 
 @onready var _nav_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _model_root: Node3D = $Model
