@@ -69,6 +69,8 @@ Plan: `docs/superpowers/plans/2026-12-18-loadout-data.md`
 - [ ] FIGHT (+ Enter) only when all slots are filled and every own beast has 4 abilities (or its whole
       pool); writes `GameSession.battle_setup`, opens the battle scene; Esc returns with the
       selection kept; `GameSession` team select target switches to this screen
+- [ ] Decide: should Restart (Enter) keep the drawn random beasts or draw anew? (today: draws
+      anew, because the reloaded battle scene calls `get_lineups` again)
 
 ## 7. `feature/loadout-balancing`
 - [ ] `balance.ps1 -Loadouts default|random`; random mode equips 4 random pool abilities per battle
