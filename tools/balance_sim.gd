@@ -8,7 +8,6 @@ extends SceneTree
 ## --team-size=<n> (default 2), --timeout=<game seconds> (default 120).
 
 const SCENE_PATH := "res://battle/sandbox/actor_sandbox.tscn"
-const SPECIES_DIR := "res://data/species"
 
 var _stats := BalanceStats.new()
 
@@ -64,10 +63,8 @@ func _on_hit(
 
 func _load_roster() -> Dictionary:
 	var roster := {}
-	for file in DirAccess.get_files_at(SPECIES_DIR):
-		if file.ends_with(".tres"):
-			var species: BeastSpeciesData = load(SPECIES_DIR.path_join(file))
-			roster[species.id] = species
+	for species in Roster.load_species():
+		roster[species.id] = species
 	return roster
 
 
