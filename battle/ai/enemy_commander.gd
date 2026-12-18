@@ -41,7 +41,7 @@ func set_profile(profile: TrainerProfile) -> void:
 	_profile = profile
 	var heal_decay := _controller.get_config().heal_decay
 	_brain = TrainerBrain.new(
-		profile, _controller.get_calculator(), _stances, _rng_seed, heal_decay
+		profile, _controller.get_calculator(), _stances, heal_decay, _rng_seed
 	)
 	_time_to_decision = 0.0
 

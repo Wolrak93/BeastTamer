@@ -22,7 +22,7 @@ func _profile() -> TrainerProfile:
 
 func _brain() -> TrainerBrain:
 	var calculator := DamageCalculator.new(TypeChart.new(TypeConfig.new()))
-	return TrainerBrain.new(_profile(), calculator, {}, 7, DECAY)
+	return TrainerBrain.new(_profile(), calculator, {}, DECAY, 7)
 
 
 ## A special with [param effect]; damaging (fire, power 10) unless [param power] is 0.
@@ -90,6 +90,14 @@ func test_area_heal_counts_hurt_allies_inside() -> void:
 	assert_eq(_decide(outside).size(), 0, "the hurt ally is out of the area")
 	var inside := Fx.perception(me, Vector3.ZERO, [[ally, Vector3(2, 0, 0)]], _far_enemy())
 	assert_eq(_decide(inside).size(), 1)
+
+
+func test_area_heal_ignores_dead_allies() -> void:
+	var me := _me([_heal(Shape.CIRCLE)])
+	var ally := Fx.beast(null, 1)
+	ally.apply_damage(100)
+	var p := Fx.perception(me, Vector3.ZERO, [[ally, Vector3(2, 0, 0)]], _far_enemy())
+	assert_eq(_decide(p).size(), 0, "a dead ally cannot be healed")
 
 
 func test_heal_beats_an_attack_when_badly_hurt() -> void:
@@ -163,6 +171,25 @@ func test_knockback_goes_for_an_enemy_winding_up() -> void:
 	)
 	p.enemies[1].winding_up = true
 	assert_eq(_decide(p)[0].target, casting)
+
+
+func test_area_knockback_counts_every_enemy_inside() -> void:
+	# A plain shot (60 damage) beats the circle on one winding-up enemy (10 + 30) but not on
+	# two of them (2 x (10 + 30)).
+	var quake := _special(Effect.KNOCKBACK, 3.0, Shape.CIRCLE, 0.0)
+	quake.area_size = 3.0
+	var me := _me([_special(Effect.NONE, 0.0, Shape.SINGLE, 8.0, 60.0), quake])
+	var both_inside := Fx.perception(
+		me, Vector3.ZERO, [], [[_enemy(), Vector3(2, 0, 0)], [_enemy(), Vector3(0, 0, -2)]]
+	)
+	var one_inside := Fx.perception(
+		me, Vector3.ZERO, [], [[_enemy(), Vector3(2, 0, 0)], [_enemy(), Vector3(0, 0, -6)]]
+	)
+	for p: Perception in [both_inside, one_inside]:
+		for enemy in p.enemies:
+			enemy.winding_up = true
+	assert_eq(_decide(both_inside)[0].slot, 1, "two interrupted wind-ups")
+	assert_eq(_decide(one_inside)[0].slot, 0, "only one enemy in the area")
 
 
 func test_ranged_beast_pushes_a_melee_attacker_away() -> void:

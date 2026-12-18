@@ -57,13 +57,13 @@ var _dodge_rolls: Dictionary = {}  # threat id -> { beast instance id -> bool }
 
 
 ## [param stances]: StanceData by id, for the stance ids named in [param profile].
-## [param heal_decay]: CombatConfig.heal_decay, so the brain sees heals fade (1 = no fading).
+## [param heal_decay]: CombatConfig.heal_decay, so the brain sees heals fade.
 func _init(
 	profile: TrainerProfile,
 	calculator: DamageCalculator,
 	stances: Dictionary,
+	heal_decay: float,
 	rng_seed: int = -1,
-	heal_decay: float = 1.0,
 ) -> void:
 	_profile = profile
 	_calculator = calculator
