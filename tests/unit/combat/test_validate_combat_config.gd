@@ -23,3 +23,12 @@ func test_rejects_non_positive_dodge_now_values() -> void:
 	config.dodge_now_cooldown = 0.0
 	config.dodge_distance = 0.0
 	assert_eq(DataValidator.validate_combat_config(config).size(), 2)
+
+
+func test_rejects_invalid_focus_values() -> void:
+	var config := CombatConfig.new()
+	config.focus_capacity = 0.0
+	config.focus_recharge_rate = -1.0
+	config.focus_time_scale = 1.5
+	config.focus_min_to_start = 10.0
+	assert_eq(DataValidator.validate_combat_config(config).size(), 4)

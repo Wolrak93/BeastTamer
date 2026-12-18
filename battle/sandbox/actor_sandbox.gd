@@ -137,6 +137,12 @@ func _ready() -> void:
 	_player.special_rejected.connect(_hud.get_ability_bar().flash)
 	_player.dodge_rejected.connect(_hud.get_ability_bar().flash_dodge)
 	_player.setup(_controller, _camera_rig.get_camera(), PLAYER_TEAM)
+	var focus := FocusController.new()
+	focus.name = "FocusController"
+	add_child(focus)
+	_player.set_focus(focus)
+	_player.focus_rejected.connect(_hud.get_focus_gauge().flash)
+	_hud.set_focus(focus.meter)
 
 
 func _process(delta: float) -> void:

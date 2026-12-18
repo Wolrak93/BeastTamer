@@ -6,10 +6,12 @@ extends Node
 ## 1-4 / Tab / left click: select own beast · Q W E R: specials on the hovered enemy
 ## (else the beast's current target, else the nearest enemy) · right click: enemy = focus
 ## target, ground = move · hold middle mouse: stance menu · Shift: "Dodge now!"
+## · Space: toggle Focus slow motion
 
 signal selection_changed(actor: BeastActor)
 signal special_rejected(slot: int)
 signal dodge_rejected
+signal focus_rejected
 
 const SELECT_ACTIONS: Array[String] = [
 	"select_beast_1", "select_beast_2", "select_beast_3", "select_beast_4"
@@ -31,6 +33,7 @@ var _selected: BeastActor
 var _hovered: BeastActor
 var _stances: Array[StanceData] = []
 var _radial: RadialMenu
+var _focus: FocusController
 
 
 ## [param camera] may be null (tests): then there is no mouse hover / ground picking.
@@ -127,6 +130,22 @@ func dodge_now() -> bool:
 	return _selected != null and commander.dodge_now(_selected.state)
 
 
+## The player's Focus slow motion (optional).
+func set_focus(focus: FocusController) -> void:
+	_focus = focus
+
+
+## Toggles Focus. Returns whether it is now active; emits focus_rejected if it could not start.
+func toggle_focus() -> bool:
+	if _focus == null:
+		return false
+	var was_active := _focus.meter.is_active()
+	var active := _focus.toggle()
+	if not was_active and not active:
+		focus_rejected.emit()
+	return active
+
+
 func _process(_delta: float) -> void:
 	if _selected == null or not _selected.state.is_alive():
 		_select_next_living(get_own_actors().find(_selected))
@@ -173,6 +192,9 @@ func _handle_orders(event: InputEvent) -> bool:
 	if event.is_action_pressed("dodge_now"):
 		if not dodge_now():
 			dodge_rejected.emit()
+		return true
+	if event.is_action_pressed("focus_toggle"):
+		toggle_focus()
 		return true
 	if event.is_action_pressed("command") and event is InputEventMouse:
 		command_at(_hovered, _ground_point((event as InputEventMouse).position))
