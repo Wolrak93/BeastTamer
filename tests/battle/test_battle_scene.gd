@@ -85,3 +85,28 @@ func test_ai_vs_ai_setup_has_two_trainers_and_no_player() -> void:
 	var scene := await _spawn(AI_VS_AI)
 	assert_eq(scene.find_children("*", "EnemyCommander", true, false).size(), 2)
 	assert_eq(scene.find_children("*", "PlayerCommander", true, false).size(), 0)
+
+
+func _record_scene_changes() -> Array:
+	var targets := []
+	GameSession.scene_changer = func(path: String) -> void: targets.append(path)
+	return targets
+
+
+func test_esc_leaves_for_the_team_select() -> void:
+	var targets := _record_scene_changes()
+	await _spawn()
+	var esc := InputEventAction.new()
+	esc.action = "leave_battle"
+	esc.pressed = true
+	Input.parse_input_event(esc)
+	await wait_process_frames(2)
+	assert_eq(targets, [GameSession.TEAM_SELECT_SCENE])
+
+
+func test_result_button_leaves_for_the_team_select() -> void:
+	var targets := _record_scene_changes()
+	var scene := await _spawn()
+	var hud: BattleHud = scene.get_node("BattleHud")
+	hud.get_team_select_button().pressed.emit()
+	assert_eq(targets, [GameSession.TEAM_SELECT_SCENE])

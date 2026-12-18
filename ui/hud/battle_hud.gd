@@ -7,6 +7,7 @@ extends CanvasLayer
 ## In the middle: the "3, 2, 1, Fight!" countdown and the result screen at the end.
 
 signal restart_requested
+signal team_select_requested
 
 const EDGE_MARGIN := 12.0
 const CARD_SPACING := 8
@@ -73,6 +74,7 @@ func setup(actors: Array) -> void:
 	_result.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_result.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_result.restart_requested.connect(func() -> void: restart_requested.emit())
+	_result.team_select_requested.connect(func() -> void: team_select_requested.emit())
 	add_child(_result)
 
 
@@ -127,6 +129,10 @@ func get_result_detail() -> String:
 
 func get_restart_button() -> Button:
 	return _result.get_restart_button()
+
+
+func get_team_select_button() -> Button:
+	return _result.get_team_select_button()
 
 
 ## Highlights [param actor]'s card and shows its abilities in the bar.

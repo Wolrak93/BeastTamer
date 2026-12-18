@@ -27,7 +27,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 15
 text = "1/2 or Tab or left click: select · Q W E: specials on hovered enemy · Right click: attack enemy / move · Hold middle mouse: stance · Shift: dodge · Space: Focus
-Arrows / Alt + mouse: camera · Wheel: zoom · T: AI trainer difficulty · Enter: restart"
+Arrows / Alt + mouse: camera · Wheel: zoom · T: AI trainer difficulty · Enter: restart · Esc: team select"
 
 [node name="StatusLabel" type="Label" parent="HelpOverlay"]
 anchors_preset = 5
