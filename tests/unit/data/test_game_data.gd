@@ -69,6 +69,18 @@ func test_roster_species_are_valid_and_complete() -> void:
 		assert_eq(species.specials.size(), 3, "%s: Q/W/E specials" % species.id)
 
 
+func test_roster_pools_contain_the_default_loadout() -> void:
+	for species: BeastSpeciesData in _load_all("res://data/species"):
+		assert_between(
+			species.ability_pool.size(),
+			species.specials.size(),
+			BeastSpeciesData.MAX_POOL,
+			"%s pool size" % species.id
+		)
+		for special in species.specials:
+			assert_has(species.ability_pool, special, "%s pool has %s" % [species.id, special.id])
+
+
 func test_species_ids_match_file_names() -> void:
 	for file in DirAccess.get_files_at("res://data/species"):
 		if file.ends_with(".tres"):

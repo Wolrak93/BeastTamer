@@ -26,6 +26,7 @@ max_hp = 165.0
 attack = 13.0
 move_speed = 4.5
 basic_attack = SubResource("Resource_rem1d")
+ability_pool = Array[ExtResource("1_po52l")]([ExtResource("6_u3pjn"), ExtResource("7_2j5ox"), ExtResource("8_sudbq")])
 specials = Array[ExtResource("1_po52l")]([ExtResource("6_u3pjn"), ExtResource("7_2j5ox"), ExtResource("8_sudbq")])
 model_scene = ExtResource("4_h0wrm")
 model_scale = 0.6

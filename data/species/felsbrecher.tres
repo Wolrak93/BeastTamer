@@ -28,6 +28,7 @@ defense = 14.0
 move_speed = 3.2
 reflex = 0.3
 basic_attack = SubResource("Resource_ysb3s")
+ability_pool = Array[ExtResource("1_eqbw3")]([ExtResource("6_jrva8"), ExtResource("7_2280c"), ExtResource("8_rtqg1")])
 specials = Array[ExtResource("1_eqbw3")]([ExtResource("6_jrva8"), ExtResource("7_2280c"), ExtResource("8_rtqg1")])
 model_scene = ExtResource("4_0cwc0")
 model_scale = 0.55
