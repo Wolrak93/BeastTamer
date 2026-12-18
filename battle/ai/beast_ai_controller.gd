@@ -160,17 +160,23 @@ func _physics_process(delta: float) -> void:
 func build_perception(actor: BeastActor) -> Perception:
 	var p := Perception.new()
 	p.arena_half_size = arena_half_size
-	p.me = Perception.BeastView.new(actor.state, actor.global_position)
+	p.me = _view_of(actor)
 	for other in _actors:
 		if other == actor or not is_instance_valid(other):
 			continue
-		var view := Perception.BeastView.new(other.state, other.global_position)
+		var view := _view_of(other)
 		if other.state.team == actor.state.team:
 			p.allies.append(view)
 		else:
 			p.enemies.append(view)
 	p.threats.assign(threats)
 	return p
+
+
+func _view_of(actor: BeastActor) -> Perception.BeastView:
+	var view := Perception.BeastView.new(actor.state, actor.global_position)
+	view.winding_up = _abilities.is_casting(actor)
+	return view
 
 
 func _execute(actor: BeastActor, intent: Intent) -> void:
