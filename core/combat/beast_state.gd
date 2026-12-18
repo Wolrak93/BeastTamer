@@ -59,7 +59,7 @@ func apply_damage(amount: int) -> int:
 func heal(amount: int) -> int:
 	if amount <= 0 or not is_alive():
 		return 0
-	var restored := mini(amount, floori(max_hp - hp))
+	var restored := mini(amount, roundi(max_hp - hp))
 	hp += restored
 	return restored
 

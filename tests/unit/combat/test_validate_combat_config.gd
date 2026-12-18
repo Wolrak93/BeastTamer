@@ -51,7 +51,7 @@ func test_heal_decay_must_be_in_zero_to_one() -> void:
 		assert_eq(DataValidator.validate_combat_config(config).size(), 1, str(value))
 
 
-func test_heal_decay_of_one_means_no_decay_and_is_allowed() -> void:
+func test_heal_decay_of_one_is_rejected() -> void:
 	var config := CombatConfig.new()
 	config.heal_decay = 1.0
-	assert_eq(DataValidator.validate_combat_config(config), [] as Array[String])
+	assert_eq(DataValidator.validate_combat_config(config).size(), 1)

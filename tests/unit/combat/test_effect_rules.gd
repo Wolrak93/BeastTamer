@@ -109,8 +109,35 @@ func test_knockback_pushes_straight_away_from_the_caster() -> void:
 func test_knockback_stays_inside_the_arena() -> void:
 	var point := AbilityRules.knockback_point(Vector3(10, 0, 0), Vector3(13, 0, 0), 3.0, 15.0)
 	assert_almost_eq(point.x, 15.0 - AbilityRules.ARENA_MARGIN, 0.001)
+	var south := AbilityRules.knockback_point(Vector3(0, 0, -10), Vector3(0, 0, -13), 3.0, 15.0)
+	assert_almost_eq(south.z, -(15.0 - AbilityRules.ARENA_MARGIN), 0.001)
 
 
 func test_knockback_on_the_same_spot_still_pushes() -> void:
 	var point := AbilityRules.knockback_point(Vector3(1, 0, 1), Vector3(1, 0, 1), 3.0, 15.0)
 	assert_almost_eq(point.distance_to(Vector3(1, 0, 1)), 3.0, 0.001)
+
+
+func test_knockback_is_horizontal_when_the_caster_stands_at_another_height() -> void:
+	var point := AbilityRules.knockback_point(Vector3(0, 2, 0), Vector3(2, 0, 0), 3.0, 15.0)
+	assert_almost_eq(point, Vector3(5, 0, 0), Vector3.ONE * 0.001)
+
+
+func test_knockback_on_the_same_spot_pushes_towards_the_arena_centre() -> void:
+	var spot := Vector3(14, 0, 0)
+	var point := AbilityRules.knockback_point(spot, spot, 3.0, 15.0)
+	assert_almost_eq(point, Vector3(11, 0, 0), Vector3.ONE * 0.001)
+
+
+func test_heal_of_zero_or_less_changes_nothing() -> void:
+	var b := Fx.beast()
+	b.apply_damage(30)
+	assert_eq(b.heal(0), 0)
+	assert_eq(b.heal(-5), 0)
+	assert_eq(b.hp, 70.0)
+
+
+func test_healing_a_full_hp_beast_restores_nothing() -> void:
+	var b := Fx.beast()
+	assert_eq(b.heal(20), 0)
+	assert_eq(b.hp, 100.0)

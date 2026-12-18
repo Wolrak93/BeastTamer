@@ -15,7 +15,8 @@ extends Resource
 @export var battle_countdown: float = 3.0
 
 ## Each heal a beast casts is this share of its previous heal (0.95 = 5 % weaker per use).
-## Bounds a beast's total healing, so battles always end (Cycle 2 spec §5).
+## Must stay below 1: that bounds a beast's total healing, so battles always end
+## (Cycle 2 spec §5).
 @export var heal_decay: float = 0.95
 
 @export_group("Focus slow motion")

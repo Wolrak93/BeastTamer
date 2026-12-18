@@ -130,7 +130,7 @@ none. A HEAL ability has no damage types and power 0.
 
 All visuals reuse the `StatusFx` setup of `BeastActor`.
 
-**`CombatConfig`:** new value `heal_decay = 0.95`, validated to (0, 1].
+**`CombatConfig`:** new value `heal_decay = 0.95`, validated to (0, 1) (1 would switch the heal bound off).
 
 **Why heals cannot stall a battle:** one beast's total healing is bounded by
 `magnitude / (1 − heal_decay)` × max HP. With 25 % and 0.95 that is 5 × max HP. Any battle with

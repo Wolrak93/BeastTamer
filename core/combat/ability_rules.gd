@@ -1,7 +1,8 @@
 class_name AbilityRules
 extends RefCounted
 ## Rules for special abilities (design spec §3.3/§3.4): targeting, reach, area hits,
-## hit resolution and effects. Timing, projectiles and visuals live in the battle layer.
+## hit resolution, effects, heals (with decay) and knockback (Cycle 2 spec §5).
+## Timing, projectiles and visuals live in the battle layer.
 ##
 ## Shapes:
 ## - SINGLE / PROJECTILE / DASH: aimed at a target within [member AbilityData.reach].
@@ -13,7 +14,7 @@ extends RefCounted
 const Shape = AbilityData.Shape
 const Effect = AbilityData.Effect
 
-## Pushes (knockback, dashes) stop this many meters inside the arena edge.
+## A knockback stops this many meters inside the arena edge.
 const ARENA_MARGIN := 1.0
 
 
@@ -110,7 +111,10 @@ static func knockback_point(
 ) -> Vector3:
 	var away := Vector3(target_pos.x - caster_pos.x, 0.0, target_pos.z - caster_pos.z)
 	if away.length_squared() < 0.0001:
-		away = Vector3.BACK
+		# Same spot: push towards the arena centre (or back if already there).
+		away = Vector3(-target_pos.x, 0.0, -target_pos.z)
+		if away.length_squared() < 0.0001:
+			away = Vector3.BACK
 	var point := target_pos + away.normalized() * distance
 	var limit := arena_half_size - ARENA_MARGIN
 	point.x = clampf(point.x, -limit, limit)
