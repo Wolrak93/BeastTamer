@@ -20,7 +20,7 @@ Design spec: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md`
 * [x] Player commander — input map, selection, specials, right-click orders, radial menu, "Dodge now!"
 * [x] Focus slow-motion — meter + time-scale toggle
 * [x] Enemy commander — AI trainer using the Commander interface
-* [ ] Battle flow & HUD — start/end, win condition, HUD
+* [x] Battle flow & HUD — start/end, win condition, HUD
 * [ ] Roster + balancing sim — 6 beasts as data, headless AI-vs-AI smoke/balance test
 
 ### Cycle 2 — Team building
