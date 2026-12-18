@@ -48,3 +48,12 @@ func test_switching_beast_rebuilds_slots() -> void:
 	_bar.show_beast(_actor)
 	_bar.show_beast(null)
 	assert_eq(_bar.get_slot_count(), 0)
+
+
+func test_fourth_special_gets_the_r_slot() -> void:
+	var specials := _actor.state.species.specials
+	specials.append(Fx.ability(&"four"))
+	_bar.show_beast(_actor)
+	assert_eq(_bar.get_slot_count(), 5)
+	assert_eq(_bar.get_slot_name(3), "Four")
+	assert_eq(_bar.get_slot_name(4), "Dodge")

@@ -8,6 +8,9 @@
 [ext_resource type="Resource" path="res://data/abilities/frost_wave.tres" id="6_7jl03"]
 [ext_resource type="Resource" path="res://data/abilities/tidal_slam.tres" id="7_7p7hb"]
 [ext_resource type="Resource" path="res://data/abilities/shell_guard.tres" id="8_rc8qe"]
+[ext_resource type="Resource" path="res://data/abilities/water_jet.tres" id="9_water_jet"]
+[ext_resource type="Resource" path="res://data/abilities/chilling_mist.tres" id="10_chilling_mist"]
+[ext_resource type="Resource" path="res://data/abilities/crushing_pressure.tres" id="11_crushing_pressure"]
 
 [sub_resource type="Resource" id="Resource_33r3f"]
 script = ExtResource("1_713rt")
@@ -28,7 +31,7 @@ attack = 11.0
 defense = 12.0
 reflex = 0.4
 basic_attack = SubResource("Resource_33r3f")
-ability_pool = Array[ExtResource("1_713rt")]([ExtResource("6_7jl03"), ExtResource("7_7p7hb"), ExtResource("8_rc8qe")])
-specials = Array[ExtResource("1_713rt")]([ExtResource("6_7jl03"), ExtResource("7_7p7hb"), ExtResource("8_rc8qe")])
+ability_pool = Array[ExtResource("1_713rt")]([ExtResource("6_7jl03"), ExtResource("7_7p7hb"), ExtResource("8_rc8qe"), ExtResource("9_water_jet"), ExtResource("10_chilling_mist"), ExtResource("11_crushing_pressure")])
+specials = Array[ExtResource("1_713rt")]([ExtResource("6_7jl03"), ExtResource("7_7p7hb"), ExtResource("8_rc8qe"), ExtResource("9_water_jet")])
 model_scene = ExtResource("4_xwnkl")
 model_scale = 0.5

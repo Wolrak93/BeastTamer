@@ -180,3 +180,17 @@ func test_disabled_commander_ignores_input_and_clears_markers() -> void:
 	_press("ability_1")
 	await wait_physics_frames(3)
 	assert_true(_damaged(_red[0]), "input works again once enabled")
+
+
+func test_r_key_uses_the_fourth_special() -> void:
+	var species := _blue[0].state.species
+	var strike: AbilityData = species.specials[0]
+	var fillers: Array = []
+	for i in 3:
+		fillers.append(Fx.ability(StringName("filler_%d" % i), [DamageType.Type.FIRE], 10.0, 5.0))
+	species.specials.assign(fillers + [strike])
+	_blue[0].state.current_target = _red[0].state
+	await wait_process_frames(2)
+	_press("ability_4")
+	await wait_physics_frames(3)
+	assert_true(_damaged(_red[0]), "R casts the long strike in slot 4")

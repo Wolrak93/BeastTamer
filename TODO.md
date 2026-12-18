@@ -46,10 +46,10 @@ Plan: `docs/superpowers/plans/2026-12-18-loadout-data.md`
 - [x] Tests per effect score
 
 ## 4. `feature/new-abilities`
-- [ ] The 18 abilities of spec §8 as `data/abilities/*.tres` (wind-ups per Cycle 1 conventions)
-- [ ] Pools of 6 per species; ★ abilities join the default loadouts (4 specials each)
-- [ ] Ability bar shows the R slot; game data tests: pool size 6, default loadout 4
-- [ ] Test: a heal-heavy AI-vs-AI battle still ends (moved here from item 2)
+- [x] The 18 abilities of spec §8 as `data/abilities/*.tres` (wind-ups per Cycle 1 conventions)
+- [x] Pools of 6 per species; ★ abilities join the default loadouts (4 specials each)
+- [x] Ability bar shows the R slot; game data tests: pool size 6, default loadout 4
+- [x] Test: a heal-heavy AI-vs-AI battle still ends (moved here from item 2)
 
 ## 5. `feature/training-dummy`
 - [ ] `BeastSpeciesData.training_dummy` flag, `data/dummy/training_dummy.tres` (placeholder mesh)
@@ -84,6 +84,11 @@ Plan: `docs/superpowers/plans/2026-12-18-loadout-data.md`
 - [ ] Check: the AI's knockback interrupt bonus (+30) ignores how much wind-up is left; if knockbacks
       often land too late, only count it when the wind-up outlasts reaction delay + own wind-up
       (needs the remaining wind-up time in `Perception.BeastView`)
+- [ ] Fix the timeouts seen after item 4 (3 in 450 battles): a kiting stalemate. Example: Dornranke
+      (ranged, keep distance) vs. a low-HP Felsbrecher (melee tank, resists piercing) that heals
+      with Rallying Stomp (7 heals) and can't catch it; both alive at 120 s
+- [ ] Starting point after item 4 (3 runs, default loadouts): Felsbrecher 68 %, Gezeitenschlund 61 %,
+      Funkenwerk 46 %, Dornranke 43 %, Glutschwinge 40 %, Aschmotte 39 %; avg 28.8 s
 - [ ] Note: balance runs vary from run to run (e.g. 25.3 s vs 26.5 s average on the same code);
       compare several runs (`-Runs 3`) before drawing conclusions
 
