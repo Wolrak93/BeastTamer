@@ -12,16 +12,16 @@ Design spec: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md`
 
 ### Cycle 1 — Battle prototype (2v2 vs AI)
 
-* [ ] Type system — damage types, creature types, type chart
-* [ ] Combat core — ability/species data, beast state, damage calculation, cooldowns, data validation
-* [ ] Arena & actors — arena scene, CC0 models, beast movement/navigation, camera
-* [ ] Beast AI — utility AI driven by stances and target priority, basic attacks
-* [ ] Abilities — melee, projectile, telegraphed AoE, dash, buff/taunt/immobilize
-* [ ] Player commander — input map, selection, specials, right-click orders, radial menu, "Dodge now!"
-* [ ] Focus slow-motion — meter + time-scale toggle
-* [ ] Enemy commander — AI trainer using the Commander interface
-* [ ] Battle flow & HUD — start/end, win condition, HUD
-* [ ] Roster + balancing sim — 6 beasts as data, headless AI-vs-AI smoke/balance test
+* [x] Type system — damage types, creature types, type chart
+* [x] Combat core — ability/species data, beast state, damage calculation, cooldowns, data validation
+* [x] Arena & actors — arena scene, CC0 models, beast movement/navigation, camera
+* [x] Beast AI — rule-based AI driven by stances and target priority, basic attacks
+* [x] Abilities — melee, projectile, telegraphed AoE, dash, buff/taunt/immobilize
+* [x] Player commander — input map, selection, specials, right-click orders, radial menu, "Dodge now!"
+* [x] Focus slow-motion — meter + time-scale toggle
+* [x] Enemy commander — AI trainer using the Commander interface
+* [x] Battle flow & HUD — start/end, win condition, HUD
+* [x] Roster + balancing sim — 6 beasts as data, headless AI-vs-AI smoke/balance test
 
 ### Cycle 2 — Team building
 

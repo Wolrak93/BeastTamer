@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_0dnt8"]
+
+[resource]
+script = ExtResource("1_0dnt8")
+id = &"frost_wave"
+display_name = "Frost Wave"
+damage_types = Array[int]([4])
+power = 13.0
+cooldown = 9.0
+wind_up = 0.8
+shape = 2
+reach = 0.0
+area_size = 5.0
+cone_angle = 70.0

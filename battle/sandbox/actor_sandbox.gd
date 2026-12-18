@@ -1,0 +1,128 @@
+extends Node3D
+## Manual check scene: runs the battle described by [member setup] (data/battles/*.tres).
+## A BattleManager runs the battle (countdown, win detection); the team without trainer is
+## commanded by the player (PlayerCommander), every other team by its AI trainer
+## (EnemyCommander). With a trainer on every team it is an AI-vs-AI battle to watch.
+##
+## Debug controls: T = cycle all trainers' difficulty (off / easy / normal / hard),
+## Enter = restart.
+
+## Trainer difficulties for T (data/trainers/<id>.tres); "" = no trainer orders.
+const TRAINER_LEVELS := ["", "easy", "normal", "hard"]
+
+@export var setup: BattleSetup = preload("res://data/battles/sandbox.tres")
+
+var _controller: BeastAIController
+var _manager: BattleManager
+var _player: PlayerCommander
+var _player_team := -1
+var _trainers: Array[EnemyCommander] = []
+## Index into TRAINER_LEVELS, or -1 while the trainers play as set up.
+var _trainer_level := -1
+
+@onready var _arena: Arena = $Arena
+@onready var _camera_rig: ArenaCamera = $ArenaCamera
+@onready var _status_label: Label = $HelpOverlay/StatusLabel
+@onready var _hud: BattleHud = $BattleHud
+
+
+func _ready() -> void:
+	var errors := DataValidator.validate_battle_setup(setup)
+	assert(errors.is_empty(), str(errors))
+	_player_team = setup.get_player_team()
+	_controller = BeastAIController.new()
+	_controller.arena_half_size = _arena.half_size
+	_arena.add_child(_controller)
+	_controller.hit.connect(_on_hit)
+	_manager = BattleManager.new()
+	_manager.name = "BattleManager"
+	add_child(_manager)
+	_manager.setup(_arena, _controller, setup.get_lineups())
+	_hud.setup(_manager.get_actors())
+	_spawn_trainers()
+	if _player_team >= 0:
+		_spawn_player()
+	_manager.countdown_changed.connect(_hud.show_countdown)
+	_manager.battle_ended.connect(_on_battle_ended)
+	_hud.restart_requested.connect(_manager.restart)
+
+
+func _process(_delta: float) -> void:
+	_status_label.text = "AI trainer: %s (T)" % _trainer_label()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("debug_restart"):
+		_manager.restart()
+		return
+	if event.is_action_pressed("debug_trainer_level"):
+		_trainer_level = (_trainer_level + 1) % TRAINER_LEVELS.size()
+		_apply_trainer_level()
+
+
+func _on_hit(
+	_attacker: BeastActor,
+	target: BeastActor,
+	result: DamageCalculator.Result,
+	_ability: AbilityData,
+) -> void:
+	DamageNumber.spawn(_arena, target.global_position, result)
+
+
+func _on_battle_ended(winner: int) -> void:
+	if _player != null:
+		_player.enabled = false
+	for trainer in _trainers:
+		trainer.enabled = false
+	_hud.show_result(winner, _player_team, _manager.get_fight_time())
+
+
+func _spawn_player() -> void:
+	_player = PlayerCommander.new()
+	_player.name = "PlayerCommander"
+	add_child(_player)
+	_player.selection_changed.connect(_hud.set_selected)
+	_player.special_rejected.connect(_hud.get_ability_bar().flash)
+	_player.dodge_rejected.connect(_hud.get_ability_bar().flash_dodge)
+	_player.setup(_controller, _camera_rig.get_camera(), _player_team)
+	_player.enabled = false  # until "Fight!"
+	var focus := _manager.get_focus()
+	_player.set_focus(focus)
+	_player.focus_rejected.connect(_hud.get_focus_gauge().flash)
+	_hud.set_focus(focus.meter)
+	_manager.battle_started.connect(func() -> void: _player.enabled = true)
+
+
+## One AI trainer per team that has one in the setup.
+func _spawn_trainers() -> void:
+	for team in setup.teams.size():
+		var profile := setup.teams[team].trainer
+		if profile == null:
+			continue
+		var trainer := EnemyCommander.new()
+		trainer.name = "EnemyCommander"
+		add_child(trainer, true)
+		trainer.setup(_controller, team, profile)
+		_trainers.append(trainer)
+
+
+func _apply_trainer_level() -> void:
+	var level_id: String = TRAINER_LEVELS[_trainer_level]
+	for trainer in _trainers:
+		trainer.enabled = level_id != "" and _manager.get_phase() != BattleManager.Phase.OVER
+		if level_id != "":
+			trainer.set_profile(load("res://data/trainers/%s.tres" % level_id) as TrainerProfile)
+
+
+func _trainer_label() -> String:
+	if _trainers.is_empty():
+		return "none"
+	if _trainer_level < 0:
+		var names: Array[String] = []
+		for trainer in _trainers:
+			if not names.has(trainer.get_profile().display_name):
+				names.append(trainer.get_profile().display_name)
+		return " / ".join(names)
+	if TRAINER_LEVELS[_trainer_level] == "":
+		return "OFF"
+	return _trainers[0].get_profile().display_name

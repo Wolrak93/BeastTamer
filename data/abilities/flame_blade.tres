@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_4siob"]
+
+[resource]
+script = ExtResource("1_4siob")
+id = &"flame_blade"
+display_name = "Flame Blade"
+damage_types = Array[int]([0, 3])
+power = 16.0
+cooldown = 5.0
+wind_up = 0.3
+reach = 2.2

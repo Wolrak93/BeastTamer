@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BattleSetup" format=3]
+
+[ext_resource type="Script" path="res://core/battle/battle_setup.gd" id="1_omchq"]
+[ext_resource type="Script" path="res://core/battle/team_setup.gd" id="2_rxw73"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="3_xendf"]
+[ext_resource type="Resource" path="res://data/species/glutschwinge.tres" id="4_6y1tm"]
+[ext_resource type="Resource" path="res://data/species/dornranke.tres" id="5_fd5kf"]
+[ext_resource type="Resource" path="res://data/species/gezeitenschlund.tres" id="6_yq8c0"]
+[ext_resource type="Resource" path="res://data/species/funkenwerk.tres" id="7_7i0wu"]
+[ext_resource type="Resource" path="res://data/trainers/normal.tres" id="8_k4sad"]
+
+[sub_resource type="Resource" id="Resource_dpmmr"]
+script = ExtResource("2_rxw73")
+beasts = Array[ExtResource("3_xendf")]([ExtResource("4_6y1tm"), ExtResource("5_fd5kf")])
+
+[sub_resource type="Resource" id="Resource_xf80f"]
+script = ExtResource("2_rxw73")
+beasts = Array[ExtResource("3_xendf")]([ExtResource("6_yq8c0"), ExtResource("7_7i0wu")])
+trainer = ExtResource("8_k4sad")
+
+[resource]
+script = ExtResource("1_omchq")
+teams = Array[ExtResource("2_rxw73")]([SubResource("Resource_dpmmr"), SubResource("Resource_xf80f")])

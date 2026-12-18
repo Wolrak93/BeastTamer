@@ -1,0 +1,215 @@
+class_name DataValidator
+extends RefCounted
+## Validates game data (design spec §5.3). Each function returns a list of human-readable
+## errors; an empty list means valid. Callers loading data must refuse invalid data loudly.
+
+const Shape = AbilityData.Shape
+const Effect = AbilityData.Effect
+
+
+static func validate_ability(ability: AbilityData) -> Array[String]:
+	var errors: Array[String] = []
+	var label := "Ability '%s'" % ability.id
+	if ability.id == &"":
+		errors.append("Ability is missing an id")
+
+	if ability.power < 0.0:
+		errors.append("%s: power must not be negative" % label)
+	var type_count := ability.damage_types.size()
+	if ability.is_damaging() and (type_count < 1 or type_count > 2):
+		errors.append("%s: damaging ability needs 1-2 damage types, has %d" % [label, type_count])
+	if not ability.is_damaging() and type_count > 0:
+		errors.append("%s: non-damaging ability must not have a damage type" % label)
+	if _has_duplicates(ability.damage_types):
+		errors.append("%s: duplicate damage types" % label)
+
+	if ability.cooldown <= 0.0:
+		errors.append("%s: cooldown must be > 0" % label)
+	if ability.wind_up < 0.0:
+		errors.append("%s: wind_up must not be negative" % label)
+
+	if ability.shape in [Shape.SINGLE, Shape.PROJECTILE, Shape.DASH] and ability.reach <= 0.0:
+		errors.append("%s: reach must be > 0 for this shape" % label)
+	if ability.shape in [Shape.CONE, Shape.CIRCLE] and ability.area_size <= 0.0:
+		errors.append("%s: area_size must be > 0 for cone/circle" % label)
+	if ability.shape == Shape.CONE and (ability.cone_angle <= 0.0 or ability.cone_angle > 360.0):
+		errors.append("%s: cone_angle must be in (0, 360]" % label)
+	if ability.shape == Shape.PROJECTILE and ability.projectile_speed <= 0.0:
+		errors.append("%s: projectile_speed must be > 0 for projectiles" % label)
+
+	if ability.effect != Effect.NONE and ability.effect_duration <= 0.0:
+		errors.append("%s: effect_duration must be > 0 when an effect is set" % label)
+	return errors
+
+
+static func validate_combat_config(config: CombatConfig) -> Array[String]:
+	var errors: Array[String] = []
+	if config.dodge_invulnerability < 0.0:
+		errors.append("CombatConfig: dodge_invulnerability must not be negative")
+	if config.auto_dodge_cooldown <= 0.0:
+		errors.append("CombatConfig: auto_dodge_cooldown must be > 0")
+	if config.dodge_now_cooldown <= 0.0:
+		errors.append("CombatConfig: dodge_now_cooldown must be > 0")
+	if config.dodge_distance <= 0.0:
+		errors.append("CombatConfig: dodge_distance must be > 0")
+	if config.battle_countdown < 0.0:
+		errors.append("CombatConfig: battle_countdown must not be negative")
+	if config.focus_capacity <= 0.0:
+		errors.append("CombatConfig: focus_capacity must be > 0")
+	if config.focus_recharge_rate < 0.0:
+		errors.append("CombatConfig: focus_recharge_rate must not be negative")
+	if config.focus_time_scale <= 0.0 or config.focus_time_scale >= 1.0:
+		errors.append("CombatConfig: focus_time_scale must be in (0, 1)")
+	if config.focus_min_to_start < 0.0 or config.focus_min_to_start > config.focus_capacity:
+		errors.append("CombatConfig: focus_min_to_start must be in [0, focus_capacity]")
+	return errors
+
+
+static func validate_trainer_profile(profile: TrainerProfile) -> Array[String]:
+	var errors: Array[String] = []
+	var label := "TrainerProfile '%s'" % profile.id
+	if profile.id == &"":
+		errors.append("TrainerProfile is missing an id")
+	if profile.decision_interval <= 0.0:
+		errors.append("%s: decision_interval must be > 0" % label)
+	if profile.reaction_delay < 0.0:
+		errors.append("%s: reaction_delay must not be negative" % label)
+	for field in ["decision_quality", "special_chance", "dodge_chance", "low_hp_fraction"]:
+		var value := float(profile.get(field))
+		if value < 0.0 or value > 1.0:
+			errors.append("%s: %s must be in [0, 1]" % [label, field])
+	if profile.manage_stances:
+		for field in ["melee_stance", "ranged_stance", "low_hp_stance"]:
+			if profile.get(field) == &"":
+				errors.append("%s: %s needs a stance id" % [label, field])
+	return errors
+
+
+static func validate_battle_setup(setup: BattleSetup) -> Array[String]:
+	var errors: Array[String] = []
+	if setup.teams.size() < 2:
+		errors.append("BattleSetup: needs at least 2 teams, has %d" % setup.teams.size())
+	var player_teams := 0
+	for i in setup.teams.size():
+		var team := setup.teams[i]
+		if team == null:
+			errors.append("BattleSetup: team %d is empty" % i)
+			continue
+		if team.beasts.is_empty():
+			errors.append("BattleSetup: team %d needs at least one beast" % i)
+		if team.beasts.has(null):
+			errors.append("BattleSetup: team %d has an empty beast slot" % i)
+		if team.trainer == null:
+			player_teams += 1
+	if player_teams > 1:
+		errors.append(
+			"BattleSetup: at most one team without trainer (player), has %d" % player_teams
+		)
+	return errors
+
+
+static func validate_creature_type(creature_type: CreatureTypeData) -> Array[String]:
+	var errors: Array[String] = []
+	var label := "Creature type '%s'" % creature_type.id
+	if creature_type.id == &"":
+		errors.append("Creature type is missing an id")
+	var lists := {
+		"resistances": creature_type.resistances,
+		"vulnerabilities": creature_type.vulnerabilities,
+		"immunities": creature_type.immunities,
+	}
+	for damage_type in DamageType.all():
+		var found_in: Array[String] = []
+		for list_name: String in lists:
+			if (lists[list_name] as Array).has(damage_type):
+				found_in.append(list_name)
+		if found_in.size() > 1:
+			errors.append(
+				(
+					"%s: %s is listed in contradicting relations %s"
+					% [label, DamageType.display_name(damage_type), found_in]
+				)
+			)
+	for list_name: String in lists:
+		if _has_duplicates(lists[list_name]):
+			errors.append("%s: duplicate entries in %s" % [label, list_name])
+	if _has_duplicates(creature_type.affinities):
+		errors.append("%s: duplicate entries in affinities" % label)
+	return errors
+
+
+static func validate_species(species: BeastSpeciesData) -> Array[String]:
+	var errors: Array[String] = []
+	var label := "Species '%s'" % species.id
+	if species.id == &"":
+		errors.append("Species is missing an id")
+
+	var type_count := species.creature_types.size()
+	if type_count < 1 or type_count > 2:
+		errors.append("%s: needs 1-2 creature types, has %d" % [label, type_count])
+	if species.creature_types.has(null):
+		errors.append("%s: creature type slot is empty" % label)
+	elif _has_duplicates(species.creature_types):
+		errors.append("%s: duplicate creature types" % label)
+
+	for stat in ["max_hp", "attack", "defense", "move_speed"]:
+		if float(species.get(stat)) <= 0.0:
+			errors.append("%s: %s must be > 0" % [label, stat])
+	if species.reflex < 0.0 or species.reflex > 1.0:
+		errors.append("%s: reflex must be between 0 and 1" % label)
+	if species.model_scale <= 0.0:
+		errors.append("%s: model_scale must be > 0" % label)
+
+	var ability_ids: Array[StringName] = []
+	if species.basic_attack == null:
+		errors.append("%s: basic_attack is missing" % label)
+	else:
+		if not species.basic_attack.is_damaging():
+			errors.append("%s: basic_attack must deal damage" % label)
+		errors.append_array(validate_ability(species.basic_attack))
+		ability_ids.append(species.basic_attack.id)
+
+	if species.specials.size() > BeastSpeciesData.MAX_SPECIALS:
+		errors.append(
+			(
+				"%s: at most %d specials allowed, has %d"
+				% [label, BeastSpeciesData.MAX_SPECIALS, species.specials.size()]
+			)
+		)
+	for special in species.specials:
+		if special == null:
+			errors.append("%s: specials contain an empty slot" % label)
+			continue
+		errors.append_array(validate_ability(special))
+		ability_ids.append(special.id)
+	if _has_duplicates(ability_ids):
+		errors.append("%s: duplicate ability ids" % label)
+	return errors
+
+
+static func validate_stance(stance: StanceData) -> Array[String]:
+	var errors: Array[String] = []
+	var label := "Stance '%s'" % stance.id
+	if stance.id == &"":
+		errors.append("Stance is missing an id")
+	for field in [
+		"attack_rate_multiplier",
+		"damage_dealt_multiplier",
+		"damage_taken_multiplier",
+		"keep_away_distance",
+		"guard_radius",
+	]:
+		if float(stance.get(field)) <= 0.0:
+			errors.append("%s: %s must be > 0" % [label, field])
+	if stance.dodge_chance_multiplier < 0.0:
+		errors.append("%s: dodge_chance_multiplier must not be negative" % label)
+	return errors
+
+
+static func _has_duplicates(values: Array) -> bool:
+	var seen := {}
+	for value in values:
+		if seen.has(value):
+			return true
+		seen[value] = true
+	return false

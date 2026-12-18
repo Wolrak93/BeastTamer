@@ -1,0 +1,30 @@
+class_name BeastSpeciesData
+extends Resource
+## Static definition of a beast species (design spec §5.3). Runtime values live in BeastState.
+
+const MAX_SPECIALS := 4
+
+@export var id: StringName
+@export var display_name: String
+## 1–2 creature types.
+@export var creature_types: Array[CreatureTypeData] = []
+
+@export_group("Stats")
+@export var max_hp: float = 100.0
+@export var attack: float = 10.0
+@export var defense: float = 10.0
+## Meters per second.
+@export var move_speed: float = 4.0
+## 0..1 — how well the beast dodges autonomously.
+@export_range(0.0, 1.0) var reflex: float = 0.5
+
+@export_group("Abilities")
+## Used autonomously by the beast.
+@export var basic_attack: AbilityData
+## Up to 4 specials, fired only on player order (slots Q/W/E/R).
+@export var specials: Array[AbilityData] = []
+
+@export_group("Presentation")
+@export var model_scene: PackedScene
+## Uniform scale applied to the model (CC0 monster models are ~3-4 units tall).
+@export var model_scale: float = 1.0

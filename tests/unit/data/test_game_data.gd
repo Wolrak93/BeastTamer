@@ -1,0 +1,86 @@
+extends GutTest
+## Every game data file under data/ must load and pass DataValidator.
+
+
+func _load_all(dir_path: String) -> Array[Resource]:
+	var resources: Array[Resource] = []
+	for file in DirAccess.get_files_at(dir_path):
+		if file.ends_with(".tres"):
+			resources.append(load(dir_path.path_join(file)))
+	return resources
+
+
+func test_abilities_are_valid() -> void:
+	var abilities := _load_all("res://data/abilities")
+	assert_gt(abilities.size(), 0)
+	for ability: AbilityData in abilities:
+		assert_eq(DataValidator.validate_ability(ability), [] as Array[String], str(ability.id))
+
+
+func test_ability_ids_are_unique_and_match_file_names() -> void:
+	var seen := {}
+	for file in DirAccess.get_files_at("res://data/abilities"):
+		if not file.ends_with(".tres"):
+			continue
+		var ability: AbilityData = load("res://data/abilities".path_join(file))
+		assert_eq(String(ability.id), file.get_basename())
+		assert_false(seen.has(ability.id), "duplicate id %s" % ability.id)
+		seen[ability.id] = true
+
+
+func test_creature_types_are_valid() -> void:
+	for creature_type: CreatureTypeData in _load_all("res://data/creature_types"):
+		assert_eq(DataValidator.validate_creature_type(creature_type), [] as Array[String])
+
+
+func test_stances_are_valid() -> void:
+	for stance: StanceData in _load_all("res://data/stances"):
+		assert_eq(DataValidator.validate_stance(stance), [] as Array[String])
+
+
+func test_combat_config_is_valid() -> void:
+	var config: CombatConfig = load("res://data/combat_config.tres")
+	assert_eq(DataValidator.validate_combat_config(config), [] as Array[String])
+
+
+func test_trainer_profiles_are_valid_and_use_existing_stances() -> void:
+	var profiles := _load_all("res://data/trainers")
+	assert_gt(profiles.size(), 0)
+	for profile: TrainerProfile in profiles:
+		assert_eq(DataValidator.validate_trainer_profile(profile), [] as Array[String])
+		for stance_id in [profile.melee_stance, profile.ranged_stance, profile.low_hp_stance]:
+			var path := "res://data/stances/%s.tres" % stance_id
+			assert_true(ResourceLoader.exists(path), "%s: %s" % [profile.id, path])
+
+
+func test_trainer_profile_ids_match_file_names() -> void:
+	for file in DirAccess.get_files_at("res://data/trainers"):
+		if file.ends_with(".tres"):
+			var profile: TrainerProfile = load("res://data/trainers".path_join(file))
+			assert_eq(String(profile.id), file.get_basename())
+
+
+func test_roster_species_are_valid_and_complete() -> void:
+	var roster := _load_all("res://data/species")
+	assert_eq(roster.size(), 6)
+	for species: BeastSpeciesData in roster:
+		assert_eq(DataValidator.validate_species(species), [] as Array[String], str(species.id))
+		assert_not_null(species.model_scene, "%s has a model" % species.id)
+		assert_eq(species.specials.size(), 3, "%s: Q/W/E specials" % species.id)
+
+
+func test_species_ids_match_file_names() -> void:
+	for file in DirAccess.get_files_at("res://data/species"):
+		if file.ends_with(".tres"):
+			var species: BeastSpeciesData = load("res://data/species".path_join(file))
+			assert_eq(String(species.id), file.get_basename())
+
+
+func test_battle_setups_are_valid() -> void:
+	var setups := _load_all("res://data/battles")
+	assert_gt(setups.size(), 0)
+	for setup: BattleSetup in setups:
+		assert_eq(DataValidator.validate_battle_setup(setup), [] as Array[String])
+		for team in setup.teams:
+			for species in team.beasts:
+				assert_eq(DataValidator.validate_species(species), [] as Array[String])

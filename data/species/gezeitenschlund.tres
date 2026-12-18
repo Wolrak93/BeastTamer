@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BeastSpeciesData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_713rt"]
+[ext_resource type="Script" path="res://core/types/creature_type_data.gd" id="2_hlc5f"]
+[ext_resource type="Resource" path="res://data/creature_types/aquatic.tres" id="3_ssk1b"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius_ultimate_monsters/Fish.gltf" id="4_xwnkl"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="5_ic3xf"]
+[ext_resource type="Resource" path="res://data/abilities/frost_wave.tres" id="6_7jl03"]
+[ext_resource type="Resource" path="res://data/abilities/tidal_slam.tres" id="7_7p7hb"]
+[ext_resource type="Resource" path="res://data/abilities/shell_guard.tres" id="8_rc8qe"]
+
+[sub_resource type="Resource" id="Resource_33r3f"]
+script = ExtResource("1_713rt")
+id = &"gezeitenschlund_basic"
+display_name = "Basic attack"
+damage_types = Array[int]([2])
+power = 8.0
+cooldown = 1.3
+reach = 2.2
+
+[resource]
+script = ExtResource("5_ic3xf")
+id = &"gezeitenschlund"
+display_name = "Gezeitenschlund"
+creature_types = Array[ExtResource("2_hlc5f")]([ExtResource("3_ssk1b")])
+max_hp = 165.0
+attack = 11.0
+defense = 12.0
+reflex = 0.4
+basic_attack = SubResource("Resource_33r3f")
+specials = Array[ExtResource("1_713rt")]([ExtResource("6_7jl03"), ExtResource("7_7p7hb"), ExtResource("8_rc8qe")])
+model_scene = ExtResource("4_xwnkl")
+model_scale = 0.5

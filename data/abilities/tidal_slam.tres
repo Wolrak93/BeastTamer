@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_aaa4b"]
+
+[resource]
+script = ExtResource("1_aaa4b")
+id = &"tidal_slam"
+display_name = "Tidal Slam"
+damage_types = Array[int]([2, 4])
+power = 15.0
+cooldown = 8.0
+wind_up = 0.5
+reach = 2.2

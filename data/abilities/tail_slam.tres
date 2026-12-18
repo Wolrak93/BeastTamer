@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_2my05"]
+
+[resource]
+script = ExtResource("1_2my05")
+id = &"tail_slam"
+display_name = "Tail Slam"
+damage_types = Array[int]([2])
+power = 14.0
+cooldown = 7.0
+wind_up = 0.6
+shape = 3
+reach = 0.0
+area_size = 2.5

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="BeastSpeciesData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_p036d"]
+[ext_resource type="Script" path="res://core/types/creature_type_data.gd" id="2_epefo"]
+[ext_resource type="Resource" path="res://data/creature_types/insect.tres" id="3_t2xhm"]
+[ext_resource type="Resource" path="res://data/creature_types/undead.tres" id="4_agx6t"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius_ultimate_monsters/Ghost_Skull.gltf" id="5_yd0l2"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="6_uddp0"]
+[ext_resource type="Resource" path="res://data/abilities/acid_bite.tres" id="7_is4ee"]
+[ext_resource type="Resource" path="res://data/abilities/necrotic_dust.tres" id="8_7f2kj"]
+[ext_resource type="Resource" path="res://data/abilities/dash.tres" id="9_vjhgk"]
+
+[sub_resource type="Resource" id="Resource_6qatv"]
+script = ExtResource("1_p036d")
+id = &"aschmotte_basic"
+display_name = "Basic attack"
+damage_types = Array[int]([6])
+power = 7.0
+cooldown = 0.9
+
+[resource]
+script = ExtResource("6_uddp0")
+id = &"aschmotte"
+display_name = "Aschmotte"
+creature_types = Array[ExtResource("2_epefo")]([ExtResource("3_t2xhm"), ExtResource("4_agx6t")])
+max_hp = 150.0
+defense = 10.0
+move_speed = 5.0
+reflex = 0.7
+basic_attack = SubResource("Resource_6qatv")
+specials = Array[ExtResource("1_p036d")]([ExtResource("7_is4ee"), ExtResource("8_7f2kj"), ExtResource("9_vjhgk")])
+model_scene = ExtResource("5_yd0l2")
+model_scale = 0.55
+attack = 11.0
