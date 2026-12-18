@@ -125,8 +125,9 @@ func is_moving() -> bool:
 
 
 ## Quick straight-line dash to [param point] (dodging). Cancels the current move target.
-func dash_to(point: Vector3) -> void:
-	if _dead or state.is_immobilized():
+## [param forced] (knockback) also moves an immobilized beast.
+func dash_to(point: Vector3, forced: bool = false) -> void:
+	if _dead or (state.is_immobilized() and not forced):
 		return
 	_has_target = false
 	var offset := point - global_position
@@ -202,7 +203,7 @@ func _compute_move_velocity(delta: float) -> Vector3:
 	direction.y = 0.0
 	if direction.length_squared() < 0.0001:
 		return Vector3.ZERO
-	return direction.normalized() * state.species.move_speed
+	return direction.normalized() * state.species.move_speed * state.get_move_speed_multiplier()
 
 
 func _handle_death() -> void:
