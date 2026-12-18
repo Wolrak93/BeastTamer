@@ -2,6 +2,8 @@ extends GutTest
 ## Tests for the battle scene: line-ups, commanders and the battle start.
 
 const SCENE := preload("res://battle/battle_scene.tscn")
+const AI_VS_AI := preload("res://data/battles/ai_vs_ai.tres")
+const Fx = preload("res://tests/helpers/fixtures.gd")
 
 
 func _spawn(setup: BattleSetup = null) -> BattleScene:
@@ -11,6 +13,39 @@ func _spawn(setup: BattleSetup = null) -> BattleScene:
 	add_child_autofree(scene)
 	await wait_physics_frames(2)
 	return scene
+
+
+func after_each() -> void:
+	GameSession.battle_setup = null
+	GameSession.scene_changer = Callable()
+
+
+func test_without_setup_it_runs_the_session_battle() -> void:
+	GameSession.battle_setup = AI_VS_AI
+	var scene := await _spawn()
+	assert_eq(scene.find_children("*", "EnemyCommander", true, false).size(), 2)
+
+
+func test_without_any_setup_it_runs_the_default_battle() -> void:
+	var scene := await _spawn()
+	assert_eq(scene.setup.resource_path, BattleScene.DEFAULT_SETUP)
+
+
+func test_random_members_are_drawn_from_the_roster() -> void:
+	var player := TeamSetup.new()
+	player.members.append(TeamMember.random_pick())
+	player.members.append(TeamMember.random_pick())
+	var enemy := TeamSetup.from_species(
+		[load("res://data/species/felsbrecher.tres")], load("res://data/trainers/normal.tres")
+	)
+	var scene := await _spawn(Fx.battle_setup([player, enemy]))
+	var roster_ids := Fx.ids(Roster.load_species())
+	var blue := scene.find_children("*", "BeastActor", true, false).filter(
+		func(a: BeastActor) -> bool: return a.state.team == 0
+	)
+	assert_eq(blue.size(), 2)
+	for actor: BeastActor in blue:
+		assert_has(roster_ids, actor.state.species.id)
 
 
 func test_spawns_two_teams_of_two() -> void:
@@ -47,6 +82,6 @@ func test_battle_starts_with_a_countdown_and_locked_orders() -> void:
 
 
 func test_ai_vs_ai_setup_has_two_trainers_and_no_player() -> void:
-	var scene := await _spawn(load("res://data/battles/ai_vs_ai.tres"))
+	var scene := await _spawn(AI_VS_AI)
 	assert_eq(scene.find_children("*", "EnemyCommander", true, false).size(), 2)
 	assert_eq(scene.find_children("*", "PlayerCommander", true, false).size(), 0)

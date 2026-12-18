@@ -11,7 +11,11 @@ extends Node3D
 ## Trainer difficulties for T (data/trainers/<id>.tres); "" = no trainer orders.
 const TRAINER_LEVELS := ["", "easy", "normal", "hard"]
 
-@export var setup: BattleSetup = preload("res://data/battles/default.tres")
+## The battle when neither the scene nor GameSession sets one (e.g. started from the editor).
+const DEFAULT_SETUP := "res://data/battles/default.tres"
+
+## The battle to run. Empty = GameSession.battle_setup, or DEFAULT_SETUP if that is empty too.
+@export var setup: BattleSetup
 
 var _controller: BeastAIController
 var _manager: BattleManager
@@ -28,6 +32,8 @@ var _trainer_level := -1
 
 
 func _ready() -> void:
+	if setup == null:
+		setup = _session_setup()
 	var errors := DataValidator.validate_battle_setup(setup)
 	assert(errors.is_empty(), str(errors))
 	_player_team = setup.get_player_team()
@@ -38,7 +44,7 @@ func _ready() -> void:
 	_manager = BattleManager.new()
 	_manager.name = "BattleManager"
 	add_child(_manager)
-	_manager.setup(_arena, _controller, setup.get_lineups())
+	_manager.setup(_arena, _controller, setup.get_lineups(Roster.load_species()))
 	_hud.setup(_manager.get_actors())
 	_spawn_trainers()
 	if _player_team >= 0:
@@ -46,6 +52,15 @@ func _ready() -> void:
 	_manager.countdown_changed.connect(_hud.show_countdown)
 	_manager.battle_ended.connect(_on_battle_ended)
 	_hud.restart_requested.connect(_manager.restart)
+
+
+func _session_setup() -> BattleSetup:
+	# Looked up by path, not by identifier: the headless balance sim (-s script) compiles this
+	# script before autoloads exist, and always sets `setup` itself.
+	var session := get_node_or_null("/root/GameSession")
+	if session != null and session.battle_setup != null:
+		return session.battle_setup
+	return load(DEFAULT_SETUP) as BattleSetup
 
 
 func _process(_delta: float) -> void:
