@@ -31,7 +31,7 @@ Design specs:
       game session, battle scene, "Team select" exit
 * [x] New effects — heal (with per-use decay), slow, knockback, weaken
 * [x] Trainer effects — AI trainer scores the new effects
-* [ ] New abilities — 18 abilities as data, pools of 6, new default loadouts, R slot
+* [x] New abilities — 18 abilities as data, pools of 6, new default loadouts, R slot
 * [ ] Training dummy — immortal passive dummy with a chosen creature type, practice battles,
       damage meter
 * [ ] Team select screen — the new main scene: teams, enemy and trainer level, loadouts, FIGHT
