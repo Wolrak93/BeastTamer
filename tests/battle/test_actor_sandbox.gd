@@ -41,3 +41,12 @@ func test_battle_starts_with_a_countdown_and_locked_orders() -> void:
 		func() -> bool: return manager.get_phase() == BattleManager.Phase.FIGHTING, 6.0
 	)
 	assert_true(player.enabled)
+
+
+func test_ai_vs_ai_setup_has_two_trainers_and_no_player() -> void:
+	var sandbox: Node = SANDBOX_SCENE.instantiate()
+	sandbox.setup = load("res://data/battles/ai_vs_ai.tres")
+	add_child_autofree(sandbox)
+	await wait_physics_frames(2)
+	assert_eq(sandbox.find_children("*", "EnemyCommander", true, false).size(), 2)
+	assert_eq(sandbox.find_children("*", "PlayerCommander", true, false).size(), 0)

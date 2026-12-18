@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BeastSpeciesData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_gwbq6"]
+[ext_resource type="Script" path="res://core/types/creature_type_data.gd" id="2_a2jg4"]
+[ext_resource type="Resource" path="res://data/creature_types/construct.tres" id="3_j507s"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius_ultimate_monsters/Alpaking_Evolved.gltf" id="4_je7q5"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="5_i3qj1"]
+[ext_resource type="Resource" path="res://data/abilities/arc_bolt.tres" id="6_r0vw7"]
+[ext_resource type="Resource" path="res://data/abilities/shock_field.tres" id="7_tkbc0"]
+[ext_resource type="Resource" path="res://data/abilities/overcharge.tres" id="8_8w5p6"]
+
+[sub_resource type="Resource" id="Resource_mh8tf"]
+script = ExtResource("1_gwbq6")
+id = &"funkenwerk_basic"
+display_name = "Basic attack"
+damage_types = Array[int]([5])
+power = 6.0
+cooldown = 1.5
+reach = 7.0
+
+[resource]
+script = ExtResource("5_i3qj1")
+id = &"funkenwerk"
+display_name = "Funkenwerk"
+creature_types = Array[ExtResource("2_a2jg4")]([ExtResource("3_j507s")])
+max_hp = 120.0
+attack = 12.0
+defense = 9.0
+move_speed = 4.2
+basic_attack = SubResource("Resource_mh8tf")
+specials = Array[ExtResource("1_gwbq6")]([ExtResource("6_r0vw7"), ExtResource("7_tkbc0"), ExtResource("8_8w5p6")])
+model_scene = ExtResource("4_je7q5")
+model_scale = 0.55

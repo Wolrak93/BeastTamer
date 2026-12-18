@@ -7,6 +7,6 @@ script = ExtResource("1_yvj2i")
 id = &"acid_bite"
 display_name = "Acid Bite"
 damage_types = Array[int]([6])
-power = 14.0
+power = 16.0
 cooldown = 5.0
 wind_up = 0.2

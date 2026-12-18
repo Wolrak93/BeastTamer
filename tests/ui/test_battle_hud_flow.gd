@@ -74,3 +74,8 @@ func test_restart_button_requests_a_restart() -> void:
 	_hud.show_result(1, PLAYER_TEAM, 10.0)
 	_hud.get_restart_button().pressed.emit()
 	assert_signal_emitted(_hud, "restart_requested")
+
+
+func test_ai_vs_ai_result_names_the_winning_team() -> void:
+	_hud.show_result(1, -1, 10.0)
+	assert_eq(_hud.get_result_title(), "Red wins!")

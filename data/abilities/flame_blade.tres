@@ -8,6 +8,6 @@ id = &"flame_blade"
 display_name = "Flame Blade"
 damage_types = Array[int]([0, 3])
 power = 16.0
-cooldown = 6.0
+cooldown = 5.0
 wind_up = 0.3
 reach = 2.2

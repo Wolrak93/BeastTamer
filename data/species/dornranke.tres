@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BeastSpeciesData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_25xb7"]
+[ext_resource type="Script" path="res://core/types/creature_type_data.gd" id="2_u347h"]
+[ext_resource type="Resource" path="res://data/creature_types/plant.tres" id="3_wsoav"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius_ultimate_monsters/Cactoro.gltf" id="4_wf34u"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="5_udpvl"]
+[ext_resource type="Resource" path="res://data/abilities/thorn_volley.tres" id="6_fwlv5"]
+[ext_resource type="Resource" path="res://data/abilities/spore_cloud.tres" id="7_7odca"]
+[ext_resource type="Resource" path="res://data/abilities/root_grip.tres" id="8_c05qm"]
+
+[sub_resource type="Resource" id="Resource_8lh1q"]
+script = ExtResource("1_25xb7")
+id = &"dornranke_basic"
+display_name = "Basic attack"
+damage_types = Array[int]([1])
+power = 7.0
+cooldown = 1.4
+reach = 7.0
+
+[resource]
+script = ExtResource("5_udpvl")
+id = &"dornranke"
+display_name = "Dornranke"
+creature_types = Array[ExtResource("2_u347h")]([ExtResource("3_wsoav")])
+max_hp = 135.0
+attack = 11.0
+defense = 9.0
+basic_attack = SubResource("Resource_8lh1q")
+specials = Array[ExtResource("1_25xb7")]([ExtResource("6_fwlv5"), ExtResource("7_7odca"), ExtResource("8_c05qm")])
+model_scene = ExtResource("4_wf34u")
+model_scale = 0.5
