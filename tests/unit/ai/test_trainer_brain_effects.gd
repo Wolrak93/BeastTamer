@@ -105,3 +105,71 @@ func test_faded_heal_loses_to_an_attack() -> void:
 	me.heals_cast = 60  # 0.5 x 0.95^60 = 2 % of max HP left
 	var p := Fx.perception(me, Vector3.ZERO, [], [[_enemy(), Vector3(0, 0, -1.5)]])
 	assert_eq(_decide(p)[0].slot, 0)
+
+
+## Two identical enemies at the same distance; returns the one the brain targets.
+func _pick(me: BeastState, first: BeastState, second: BeastState) -> BeastState:
+	var enemies := [[first, Vector3(-3, 0, -3)], [second, Vector3(3, 0, -3)]]
+	var orders := _decide(Fx.perception(me, Vector3.ZERO, [], enemies))
+	return orders[0].target if not orders.is_empty() else null
+
+
+# --- slow ---------------------------------------------------------------------
+
+
+func test_slow_prefers_a_ranged_target() -> void:
+	var me := _me([_special(Effect.SLOW, 0.4)])
+	var ranged := _enemy()
+	ranged.species.basic_attack.reach = 7.0
+	assert_eq(_pick(me, _enemy(), ranged), ranged)
+
+
+func test_slow_prefers_a_target_that_keeps_away() -> void:
+	var me := _me([_special(Effect.SLOW, 0.4)])
+	var kiting := _enemy()
+	kiting.set_stance(Fx.stance(&"keep_distance"))
+	assert_eq(_pick(me, _enemy(), kiting), kiting)
+
+
+func test_pure_slow_and_weaken_are_not_reapplied() -> void:
+	for effect: Effect in [Effect.SLOW, Effect.WEAKEN]:
+		var me := _me([_special(effect, 0.3, Shape.SINGLE, 8.0, 0.0)])
+		var enemy := _enemy()
+		var p := Fx.perception(me, Vector3.ZERO, [], [[enemy, Vector3(0, 0, -3)]])
+		assert_eq(_decide(p).size(), 1, "fresh target: %d" % effect)
+		enemy.add_status(effect, 4.0, 0.3)
+		assert_eq(_decide(p).size(), 0, "already affected: %d" % effect)
+
+
+# --- weaken -------------------------------------------------------------------
+
+
+func test_weaken_prefers_the_focus_target() -> void:
+	var me := _me([_special(Effect.WEAKEN, 0.25)])
+	var focus := _enemy()
+	me.current_target = focus
+	assert_eq(_pick(me, _enemy(), focus), focus)
+
+
+# --- knockback ----------------------------------------------------------------
+
+
+func test_knockback_goes_for_an_enemy_winding_up() -> void:
+	var me := _me([_special(Effect.KNOCKBACK, 3.0)])
+	var idle := _enemy()
+	var casting := _enemy()
+	var p := Fx.perception(
+		me, Vector3.ZERO, [], [[idle, Vector3(-3, 0, -3)], [casting, Vector3(3, 0, -3)]]
+	)
+	p.enemies[1].winding_up = true
+	assert_eq(_decide(p)[0].target, casting)
+
+
+func test_ranged_beast_pushes_a_melee_attacker_away() -> void:
+	var knockback := _special(Effect.KNOCKBACK, 3.0, Shape.SINGLE, 2.5, 0.0)
+	var enemy := [[_enemy(), Vector3(0, 0, -1.5)]]
+	var melee_me := _me([knockback])
+	assert_eq(_decide(Fx.perception(melee_me, Vector3.ZERO, [], enemy)).size(), 0)
+	var ranged_me := _me([knockback])
+	ranged_me.species.basic_attack.reach = 7.0
+	assert_eq(_decide(Fx.perception(ranged_me, Vector3.ZERO, [], enemy)).size(), 1)
