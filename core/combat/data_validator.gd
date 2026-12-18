@@ -298,6 +298,8 @@ static func _validate_effect_values(ability: AbilityData, label: String) -> Arra
 		Effect.KNOCKBACK:
 			if magnitude <= 0.0:
 				errors.append("%s: knockback distance (magnitude) must be > 0" % label)
+			if ability.shape == Shape.SELF:
+				errors.append("%s: knockback needs a target (not SELF)" % label)
 		Effect.WEAKEN:
 			if magnitude <= 0.0:
 				errors.append("%s: weaken magnitude must be > 0" % label)

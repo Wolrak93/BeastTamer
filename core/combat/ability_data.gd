@@ -25,7 +25,9 @@ enum Effect {
 	BUFF,  ## damage dealt increased by magnitude (0.25 = +25 %)
 	HEAL,  ## restores magnitude x max HP at once; weaker with every use (CombatConfig.heal_decay)
 	SLOW,  ## move speed reduced by magnitude (0.4 = -40 %) for the duration; dashes unaffected
-	KNOCKBACK,  ## pushes the target magnitude meters away from the user, interrupting its wind-up
+	## pushes the target magnitude meters away from the hit origin (along the path for
+	## projectiles), interrupting its wind-up
+	KNOCKBACK,
 	WEAKEN,  ## damage taken increased by magnitude (0.25 = +25 %) for the duration
 }
 

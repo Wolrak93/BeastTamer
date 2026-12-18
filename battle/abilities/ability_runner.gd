@@ -1,7 +1,7 @@
 class_name AbilityRunner
 extends Node
 ## Executes ordered special abilities (design spec §3.3/§3.4): walks the caster into reach,
-## winds up (area attacks show a ground telegraph and register a dodgeable threat), then
+## winds up (area attacks show a ground telegraph and register a dodgeable threat, not heals), then
 ## resolves by shape. Rules (reach, areas, damage, effects) come from AbilityRules.
 ##
 ## Owned by BeastAIController, which provides actors, threats and the damage calculator.
@@ -263,7 +263,7 @@ func _resolve_dash(actor: BeastActor, cast: Cast) -> void:
 	if offset.length_squared() < 0.0001:
 		return
 	var length := minf(cast.ability.reach, offset.length() + DASH_OVERSHOOT)
-	var limit := _controller.arena_half_size - 1.0
+	var limit := _controller.arena_half_size - AbilityRules.ARENA_MARGIN
 	var end := start + offset.normalized() * length
 	end.x = clampf(end.x, -limit, limit)
 	end.z = clampf(end.z, -limit, limit)

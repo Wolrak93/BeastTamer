@@ -229,7 +229,6 @@ func _handle_death() -> void:
 	died.emit()
 
 
-## Thin HP bar just above the model's head (model heights differ a lot).
 ## Whether the visual for a status effect (or the short heal flash for HEAL) is shown.
 func is_status_shown(effect: AbilityData.Effect) -> bool:
 	return _status_fx.has(effect) and (_status_fx[effect] as Node3D).visible
@@ -338,6 +337,7 @@ func _make_fx(mesh: PrimitiveMesh, color: Color, glow: float) -> MeshInstance3D:
 	return node
 
 
+## Thin HP bar just above the model's head (model heights differ a lot).
 func _build_hp_bar() -> void:
 	_hp_bar = HpBar3D.new()
 	_hp_bar.name = "HpBar"

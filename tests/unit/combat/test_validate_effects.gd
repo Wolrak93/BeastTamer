@@ -69,6 +69,24 @@ func test_knockback_distance_must_be_positive() -> void:
 	_assert_error(DataValidator.validate_ability(_with_effect(Effect.KNOCKBACK, 0.0)), "knockback")
 
 
+func test_knockback_needs_a_target() -> void:
+	var a := _with_effect(Effect.KNOCKBACK, 3.0)
+	a.shape = Shape.SELF
+	_assert_error(DataValidator.validate_ability(a), "knockback needs a target")
+
+
+func test_effects_keep_their_stored_numbers() -> void:
+	# Data files store the effect as a number: these must never change.
+	assert_eq(Effect.IMMOBILIZE as int, 1)
+	assert_eq(Effect.TAUNT as int, 2)
+	assert_eq(Effect.SHIELD as int, 3)
+	assert_eq(Effect.BUFF as int, 4)
+	assert_eq(Effect.HEAL as int, 5)
+	assert_eq(Effect.SLOW as int, 6)
+	assert_eq(Effect.KNOCKBACK as int, 7)
+	assert_eq(Effect.WEAKEN as int, 8)
+
+
 func test_slow_and_weaken_are_statuses_with_a_duration() -> void:
 	_assert_error(DataValidator.validate_ability(_with_effect(Effect.SLOW, 0.4)), "effect_duration")
 	_assert_error(

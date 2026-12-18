@@ -14,7 +14,7 @@ extends RefCounted
 const Shape = AbilityData.Shape
 const Effect = AbilityData.Effect
 
-## A knockback stops this many meters inside the arena edge.
+## Pushes (knockback, dashes) stop this many meters inside the arena edge.
 const ARENA_MARGIN := 1.0
 
 
@@ -105,11 +105,11 @@ static func resolve_heal(
 
 
 ## Where a KNOCKBACK pushes a target at [param target_pos]: [param distance] meters straight
-## away from [param caster_pos] on the ground plane, kept inside the arena.
+## away from the point [param from] on the ground plane, kept inside the arena.
 static func knockback_point(
-	caster_pos: Vector3, target_pos: Vector3, distance: float, arena_half_size: float
+	from: Vector3, target_pos: Vector3, distance: float, arena_half_size: float
 ) -> Vector3:
-	var away := Vector3(target_pos.x - caster_pos.x, 0.0, target_pos.z - caster_pos.z)
+	var away := Vector3(target_pos.x - from.x, 0.0, target_pos.z - from.z)
 	if away.length_squared() < 0.0001:
 		# Same spot: push towards the arena centre (or back if already there).
 		away = Vector3(-target_pos.x, 0.0, -target_pos.z)
