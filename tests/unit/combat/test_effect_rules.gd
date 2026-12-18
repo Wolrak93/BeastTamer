@@ -42,3 +42,75 @@ func test_dead_beast_is_not_healed() -> void:
 	b.apply_damage(100)
 	assert_eq(b.heal(20), 0)
 	assert_false(b.is_alive())
+
+
+func _heal(magnitude: float = 0.25) -> AbilityData:
+	var a := Fx.ability(&"mend", [], 0.0, 10.0)
+	a.shape = AbilityData.Shape.SELF
+	a.effect = Effect.HEAL
+	a.effect_magnitude = magnitude
+	return a
+
+
+func _states(beasts: Array) -> Array[BeastState]:
+	var states: Array[BeastState] = []
+	states.assign(beasts)
+	return states
+
+
+func test_heal_amount_is_a_share_of_the_targets_max_hp() -> void:
+	var caster := Fx.beast()
+	var target := Fx.beast(Fx.species([], 10.0, 10.0, 200.0))
+	assert_eq(AbilityRules.heal_amount(_heal(0.25), caster, target, DECAY), 50)
+
+
+func test_each_heal_of_a_caster_is_weaker() -> void:
+	var caster := Fx.beast()
+	var ability := _heal(0.25)
+	var amounts := []
+	for i in 3:
+		caster.hp = 1.0
+		amounts.append(AbilityRules.resolve_heal(ability, caster, _states([caster]), DECAY)[0])
+	assert_eq(amounts, [25, 24, 23], "25, 23.75 and 22.56 rounded")
+	assert_eq(caster.heals_cast, 3)
+
+
+func test_one_area_heal_counts_as_one_use() -> void:
+	var caster := Fx.beast()
+	var ally := Fx.beast()
+	caster.hp = 50.0
+	ally.hp = 50.0
+	var restored := AbilityRules.resolve_heal(_heal(0.2), caster, _states([caster, ally]), DECAY)
+	assert_eq(restored[0], 20)
+	assert_eq(restored[1], 20)
+	assert_eq(caster.heals_cast, 1)
+	assert_eq(ally.heals_cast, 0)
+
+
+func test_total_healing_of_a_caster_is_bounded() -> void:
+	var caster := Fx.beast()
+	var ability := _heal(0.25)
+	var total := 0
+	for i in 300:
+		caster.hp = 1.0
+		total += AbilityRules.resolve_heal(ability, caster, _states([caster]), DECAY)[0]
+	# Geometric bound: 0.25 / (1 - 0.95) = 5 x max HP (500), plus rounding.
+	assert_lt(total, 550)
+	caster.hp = 1.0
+	var last := AbilityRules.resolve_heal(ability, caster, _states([caster]), DECAY)[0]
+	assert_eq(last, 0, "the heal has faded out")
+
+
+func test_knockback_pushes_straight_away_from_the_caster() -> void:
+	var point := AbilityRules.knockback_point(Vector3.ZERO, Vector3(2, 0, 0), 3.0, 15.0)
+	assert_almost_eq(point, Vector3(5, 0, 0), Vector3.ONE * 0.001)
+
+
+func test_knockback_stays_inside_the_arena() -> void:
+	var point := AbilityRules.knockback_point(Vector3(10, 0, 0), Vector3(13, 0, 0), 3.0, 15.0)
+	assert_almost_eq(point.x, 15.0 - AbilityRules.ARENA_MARGIN, 0.001)
+
+
+func test_knockback_on_the_same_spot_still_pushes() -> void:
+	var point := AbilityRules.knockback_point(Vector3(1, 0, 1), Vector3(1, 0, 1), 3.0, 15.0)
+	assert_almost_eq(point.distance_to(Vector3(1, 0, 1)), 3.0, 0.001)

@@ -13,6 +13,9 @@ extends RefCounted
 const Shape = AbilityData.Shape
 const Effect = AbilityData.Effect
 
+## Pushes (knockback, dashes) stop this many meters inside the arena edge.
+const ARENA_MARGIN := 1.0
+
 
 static func needs_target(ability: AbilityData) -> bool:
 	match ability.shape:
@@ -77,3 +80,39 @@ static func resolve_hit(
 ## Applies a SELF ability's effect to its caster.
 static func apply_to_self(ability: AbilityData, caster: BeastState) -> void:
 	caster.add_status(ability.effect, ability.effect_duration, ability.effect_magnitude, caster)
+
+
+## HP one HEAL cast restores to [param target]: magnitude x the target's max HP, times
+## [param heal_decay] for every heal the caster cast before (rounded; 0 once it faded out).
+static func heal_amount(
+	ability: AbilityData, caster: BeastState, target: BeastState, heal_decay: float
+) -> int:
+	var share := ability.effect_magnitude * pow(heal_decay, caster.heals_cast)
+	return roundi(share * target.max_hp)
+
+
+## Resolves one HEAL cast on [param targets] and counts it as one heal of the caster, however
+## many beasts it reaches. Returns the HP restored per target, in the same order.
+static func resolve_heal(
+	ability: AbilityData, caster: BeastState, targets: Array[BeastState], heal_decay: float
+) -> Array[int]:
+	var restored: Array[int] = []
+	for target in targets:
+		restored.append(target.heal(heal_amount(ability, caster, target, heal_decay)))
+	caster.heals_cast += 1
+	return restored
+
+
+## Where a KNOCKBACK pushes a target at [param target_pos]: [param distance] meters straight
+## away from [param caster_pos] on the ground plane, kept inside the arena.
+static func knockback_point(
+	caster_pos: Vector3, target_pos: Vector3, distance: float, arena_half_size: float
+) -> Vector3:
+	var away := Vector3(target_pos.x - caster_pos.x, 0.0, target_pos.z - caster_pos.z)
+	if away.length_squared() < 0.0001:
+		away = Vector3.BACK
+	var point := target_pos + away.normalized() * distance
+	var limit := arena_half_size - ARENA_MARGIN
+	point.x = clampf(point.x, -limit, limit)
+	point.z = clampf(point.z, -limit, limit)
+	return point
