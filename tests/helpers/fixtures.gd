@@ -89,3 +89,21 @@ static func perception(
 
 static func stance(id: StringName) -> StanceData:
 	return load("res://data/stances/%s.tres" % id) as StanceData
+
+
+## A species with [param pool_size] pool abilities (<id>_0, <id>_1, ...); the first
+## [param default_size] of them form its default loadout (specials).
+static func species_with_pool(
+	id: StringName, pool_size: int, default_size: int = 0
+) -> BeastSpeciesData:
+	var s := species()
+	s.id = id
+	for i in pool_size:
+		s.ability_pool.append(ability(StringName("%s_%d" % [id, i])))
+	s.specials.assign(s.ability_pool.slice(0, default_size))
+	return s
+
+
+## The ids of [param resources] (abilities, species, ...) in order.
+static func ids(resources: Array) -> Array:
+	return resources.map(func(r: Resource) -> StringName: return r.get("id"))

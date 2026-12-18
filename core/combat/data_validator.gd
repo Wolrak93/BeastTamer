@@ -184,6 +184,7 @@ static func validate_species(species: BeastSpeciesData) -> Array[String]:
 		ability_ids.append(special.id)
 	if _has_duplicates(ability_ids):
 		errors.append("%s: duplicate ability ids" % label)
+	errors.append_array(_validate_pool(species, label))
 	return errors
 
 
@@ -203,6 +204,34 @@ static func validate_stance(stance: StanceData) -> Array[String]:
 			errors.append("%s: %s must be > 0" % [label, field])
 	if stance.dodge_chance_multiplier < 0.0:
 		errors.append("%s: dodge_chance_multiplier must not be negative" % label)
+	return errors
+
+
+## Pool rules (Cycle 2 spec §3.1): at most MAX_POOL distinct abilities, every special comes
+## from the pool. An empty pool is allowed (test species, beasts without a choice).
+static func _validate_pool(species: BeastSpeciesData, label: String) -> Array[String]:
+	var errors: Array[String] = []
+	var pool := species.ability_pool
+	if pool.size() > BeastSpeciesData.MAX_POOL:
+		errors.append(
+			(
+				"%s: ability_pool holds at most %d abilities, has %d"
+				% [label, BeastSpeciesData.MAX_POOL, pool.size()]
+			)
+		)
+	if pool.has(null):
+		errors.append("%s: ability_pool contains an empty slot" % label)
+		return errors
+	if _has_duplicates(pool.map(func(a: AbilityData) -> StringName: return a.id)):
+		errors.append("%s: duplicate abilities in ability_pool" % label)
+	if pool.is_empty():
+		return errors
+	for special in species.specials:
+		if special != null and not pool.has(special):
+			errors.append("%s: special '%s' is not in ability_pool" % [label, special.id])
+	for ability in pool:
+		if not species.specials.has(ability):
+			errors.append_array(validate_ability(ability))
 	return errors
 
 
