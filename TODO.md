@@ -10,19 +10,19 @@ Plans: `docs/superpowers/plans/` (one per item, written when the item starts)
 
 ## 1. `feature/loadout-data`
 Plan: `docs/superpowers/plans/2026-12-18-loadout-data.md`
-- [ ] `BeastSpeciesData.ability_pool` + `MAX_POOL` (6); `specials` = default loadout; validator:
+- [x] `BeastSpeciesData.ability_pool` + `MAX_POOL` (6); `specials` = default loadout; validator:
       pool size, empty slots, duplicates, specials must come from the pool
-- [ ] Pools in `data/species/*.tres` (for now = the 3 existing specials)
-- [ ] `TeamMember` (species, loadout, random); `TeamSetup.beasts` → `TeamSetup.members`;
+- [x] Pools in `data/species/*.tres` (for now = the 3 existing specials)
+- [x] `TeamMember` (species, loadout, random); `TeamSetup.beasts` → `TeamSetup.members`;
       `data/battles/sandbox.tres` → `default.tres`, `ai_vs_ai.tres` migrated
-- [ ] `BattleSetup.get_lineups(roster, rng)`: species copies with `specials` = loadout,
+- [x] `BattleSetup.get_lineups(roster, rng)`: species copies with `specials` = loadout,
       random members drawn from the roster (no species twice in a team)
-- [ ] Validator: loadout ≤ 4, loadout abilities from the pool, no species twice in a team
-- [ ] `Roster.load_species()` (data/species, sorted by id); balance sim uses it
-- [ ] `battle/sandbox/actor_sandbox.*` → `battle/battle_scene.*` (`BattleScene`, main scene)
-- [ ] `GameSession` autoload (`battle/session/game_session.gd`): `battle_setup`; battle scene falls
+- [x] Validator: loadout ≤ 4, loadout abilities from the pool, no species twice in a team
+- [x] `Roster.load_species()` (data/species, sorted by id); balance sim uses it
+- [x] `battle/sandbox/actor_sandbox.*` → `battle/battle_scene.*` (`BattleScene`, main scene)
+- [x] `GameSession` autoload (`battle/session/game_session.gd`): `battle_setup`; battle scene falls
       back to `data/battles/default.tres`
-- [ ] Esc + "Team select (Esc)" button on the result screen (target: the battle scene until item 6)
+- [x] Esc + "Team select (Esc)" button on the result screen (target: the battle scene until item 6)
 
 ## 2. `feature/new-effects`
 - [ ] `AbilityData.Effect` HEAL, SLOW, KNOCKBACK, WEAKEN; validator: HEAL/KNOCKBACK need no duration,
