@@ -64,3 +64,15 @@ func test_reports_state_changes() -> void:
 	watch_signals(_focus)
 	_focus.toggle()
 	assert_signal_emitted_with_parameters(_focus, "active_changed", [true])
+
+
+func test_stop_ends_slow_motion() -> void:
+	_focus.toggle()
+	_focus.stop()
+	assert_false(_focus.meter.is_active())
+	assert_eq(Engine.time_scale, 1.0)
+
+
+func test_stop_does_nothing_when_inactive() -> void:
+	_focus.stop()
+	assert_false(_focus.meter.is_active())

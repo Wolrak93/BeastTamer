@@ -91,3 +91,23 @@ func test_markers_hidden_when_dead() -> void:
 	actor.state.apply_damage(9999)
 	await wait_physics_frames(2)
 	assert_false((actor.get_node("SelectionRing") as Node3D).visible)
+
+
+func test_target_marker_floats_above_the_hp_bar() -> void:
+	var actor := _spawn(1)
+	assert_false(actor.is_targeted())
+	actor.set_targeted(true)
+	assert_true(actor.is_targeted())
+	var marker := actor.get_node("TargetMarker") as Node3D
+	assert_true(marker.visible)
+	assert_gt(marker.position.y, (actor.get_node("HpBar") as Node3D).position.y)
+	actor.set_targeted(false)
+	assert_false(marker.visible)
+
+
+func test_target_marker_hidden_when_dead() -> void:
+	var actor := _spawn(1)
+	actor.set_targeted(true)
+	actor.state.apply_damage(9999)
+	await wait_physics_frames(2)
+	assert_false((actor.get_node("TargetMarker") as Node3D).visible)

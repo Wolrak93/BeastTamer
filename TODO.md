@@ -71,8 +71,9 @@ code works, GUT tests pass, `./scripts/lint.ps1` is clean, user has tested and a
 - [x] Sandbox: red team led by the trainer; T cycles off / easy / normal / hard (replaces the auto-specials debug mode)
 
 ## 9. `feature/battle-flow-hud`
-- [ ] BattleManager: spawn teams (N per side), start countdown, win/lose detection, restart
-- [ ] HUD: HP bars, cooldowns per special, active stance, target markers, Focus meter, battle result
+- [x] BattleManager: spawn teams (N per side), start countdown, win/lose detection, restart
+- [x] HUD: HP bars, cooldowns per special, active stance, target markers, Focus meter, battle result
+- [x] Orders locked during the countdown and after the end; Focus stops at the end
 
 ## 10. `feature/roster`
 - [ ] 6 beasts + their abilities as `.tres` (spec §6), validated by DataValidator

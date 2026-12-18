@@ -11,6 +11,9 @@ extends Resource
 ## Meters a "Dodge now!" dash covers when no telegraph has to be escaped.
 @export var dodge_distance: float = 3.5
 
+## Seconds of "3, 2, 1" before a battle starts (0 = start at once).
+@export var battle_countdown: float = 3.0
+
 @export_group("Focus slow motion")
 ## Real seconds of slow motion when the meter is full (it starts full).
 @export var focus_capacity: float = 6.0

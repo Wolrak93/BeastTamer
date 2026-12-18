@@ -32,3 +32,9 @@ func test_rejects_invalid_focus_values() -> void:
 	config.focus_time_scale = 1.5
 	config.focus_min_to_start = 10.0
 	assert_eq(DataValidator.validate_combat_config(config).size(), 4)
+
+
+func test_rejects_negative_battle_countdown() -> void:
+	var config := CombatConfig.new()
+	config.battle_countdown = -1.0
+	assert_eq(DataValidator.validate_combat_config(config).size(), 1)
