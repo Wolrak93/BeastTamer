@@ -14,9 +14,20 @@ func get_player_team() -> int:
 	return -1
 
 
-## One Array of BeastSpeciesData per team, as BattleManager.setup takes it.
+## One Array of BeastSpeciesData per team, as BattleManager.setup takes it. Every entry is a
+## battle copy of the member's species whose specials are the member's loadout.
 func get_lineups() -> Array:
 	var lineups := []
 	for team in teams:
-		lineups.append(team.members.map(func(m: TeamMember) -> BeastSpeciesData: return m.species))
+		var lineup := []
+		for member in team.members:
+			lineup.append(_battle_copy(member.species, member.get_loadout()))
+		lineups.append(lineup)
 	return lineups
+
+
+## A copy of [param beast] for one battle; the species resource itself stays untouched.
+static func _battle_copy(beast: BeastSpeciesData, loadout: Array[AbilityData]) -> BeastSpeciesData:
+	var copy: BeastSpeciesData = beast.duplicate()
+	copy.specials = loadout.duplicate()
+	return copy
