@@ -37,8 +37,9 @@ static func validate_ability(ability: AbilityData) -> Array[String]:
 	if ability.shape == Shape.PROJECTILE and ability.projectile_speed <= 0.0:
 		errors.append("%s: projectile_speed must be > 0 for projectiles" % label)
 
-	if ability.effect != Effect.NONE and ability.effect_duration <= 0.0:
-		errors.append("%s: effect_duration must be > 0 when an effect is set" % label)
+	if ability.has_status_effect() and ability.effect_duration <= 0.0:
+		errors.append("%s: effect_duration must be > 0 for a status effect" % label)
+	errors.append_array(_validate_effect_values(ability, label))
 	return errors
 
 
@@ -270,6 +271,32 @@ static func _validate_pool(species: BeastSpeciesData, label: String) -> Array[St
 	for ability in pool:
 		if not species.specials.has(ability):
 			errors.append_array(validate_ability(ability))
+	return errors
+
+
+## Value ranges of the Cycle 2 effects (spec §5). A heal deals no damage and is SELF or a
+## CIRCLE around the caster (it heals the caster and the allies in the area).
+static func _validate_effect_values(ability: AbilityData, label: String) -> Array[String]:
+	var errors: Array[String] = []
+	var magnitude := ability.effect_magnitude
+	match ability.effect:
+		Effect.HEAL:
+			if magnitude <= 0.0 or magnitude > 1.0:
+				errors.append("%s: heal magnitude must be in (0, 1] (share of max HP)" % label)
+			if ability.is_damaging() or not ability.damage_types.is_empty():
+				errors.append("%s: a heal deals no damage (power 0, no damage types)" % label)
+			var around_caster := ability.shape == Shape.CIRCLE and ability.reach == 0.0
+			if ability.shape != Shape.SELF and not around_caster:
+				errors.append("%s: a heal is SELF or a CIRCLE around the caster (reach 0)" % label)
+		Effect.SLOW:
+			if magnitude <= 0.0 or magnitude >= 1.0:
+				errors.append("%s: slow magnitude must be in (0, 1)" % label)
+		Effect.KNOCKBACK:
+			if magnitude <= 0.0:
+				errors.append("%s: knockback distance (magnitude) must be > 0" % label)
+		Effect.WEAKEN:
+			if magnitude <= 0.0:
+				errors.append("%s: weaken magnitude must be > 0" % label)
 	return errors
 
 
