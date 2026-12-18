@@ -59,3 +59,14 @@ func test_shows_dodge_for_evaded_hit() -> void:
 	result.evaded = true
 	DamageNumber.spawn(_parent, Vector3.ZERO, result)
 	assert_eq(_spawned().text, "Dodge")
+
+
+func test_heal_shows_a_green_plus() -> void:
+	DamageNumber.spawn_heal(_parent, Vector3.ZERO, 12)
+	assert_eq(_spawned().text, "+12")
+	assert_eq(_spawned().modulate, DamageNumber.COLOR_HEAL)
+
+
+func test_heal_number_keeps_constant_screen_size() -> void:
+	DamageNumber.spawn_heal(_parent, Vector3.ZERO, 12)
+	assert_true(_spawned().fixed_size)

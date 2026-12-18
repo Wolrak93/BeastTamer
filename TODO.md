@@ -25,18 +25,19 @@ Plan: `docs/superpowers/plans/2026-12-18-loadout-data.md`
 - [x] Esc + "Team select (Esc)" button on the result screen (target: the battle scene until item 6)
 
 ## 2. `feature/new-effects`
-- [ ] `AbilityData.Effect` HEAL, SLOW, KNOCKBACK, WEAKEN; validator: HEAL/KNOCKBACK need no duration,
+- [x] `AbilityData.Effect` HEAL, SLOW, KNOCKBACK, WEAKEN; validator: HEAL/KNOCKBACK need no duration,
       HEAL has no damage types and power 0
-- [ ] HEAL: fraction of the target's max HP × `heal_decay^n` (n = earlier heals of this caster),
+- [x] HEAL: fraction of the target's max HP × `heal_decay^n` (n = earlier heals of this caster),
       capped at max HP; SELF heals the caster, CIRCLE heals caster + living allies in the area;
-      `CombatConfig.heal_decay = 0.95` validated to (0, 1]
-- [ ] SLOW status: move speed × (1 − magnitude); dashes unaffected
-- [ ] WEAKEN status: damage taken × (1 + magnitude), multiplied with the stance modifier
-- [ ] KNOCKBACK: push away from the caster (clamped to the arena) as a forced dash, interrupts a
+      `CombatConfig.heal_decay = 0.95` validated to (0, 1)
+- [x] SLOW status: move speed × (1 − magnitude); dashes unaffected
+- [x] WEAKEN status: damage taken × (1 + magnitude), multiplied with the stance modifier
+- [x] KNOCKBACK: push away from the caster (clamped to the arena) as a forced dash, interrupts a
       wind-up, works on immobilized targets
-- [ ] Visuals: green heal flash + "+N" heal number, bluish slow ring, violet weaken aura
-- [ ] Tests: heal decay and its bound, statuses, knockback point, area heal reaches only allies,
-      knockback cancels a wind-up, slowed beast covers less distance, heal-heavy battle still ends
+- [x] Visuals: green heal flash + "+N" heal number, bluish slow ring, violet weaken aura
+- [x] Tests: heal decay and its bound, statuses, knockback point, area heal reaches only allies,
+      knockback cancels a wind-up, slowed beast covers less distance ("heal-heavy battle still ends"
+      moved to item 4: it needs heal abilities in data)
 
 ## 3. `feature/trainer-effects`
 - [ ] TrainerBrain scores heal (missing HP of caster / allies in the area, threshold),
@@ -48,6 +49,7 @@ Plan: `docs/superpowers/plans/2026-12-18-loadout-data.md`
 - [ ] The 18 abilities of spec §8 as `data/abilities/*.tres` (wind-ups per Cycle 1 conventions)
 - [ ] Pools of 6 per species; ★ abilities join the default loadouts (4 specials each)
 - [ ] Ability bar shows the R slot; game data tests: pool size 6, default loadout 4
+- [ ] Test: a heal-heavy AI-vs-AI battle still ends (moved here from item 2)
 
 ## 5. `feature/training-dummy`
 - [ ] `BeastSpeciesData.training_dummy` flag, `data/dummy/training_dummy.tres` (placeholder mesh)

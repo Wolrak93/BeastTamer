@@ -110,3 +110,18 @@ func test_result_button_leaves_for_the_team_select() -> void:
 	var hud: BattleHud = scene.get_node("BattleHud")
 	hud.get_team_select_button().pressed.emit()
 	assert_eq(targets, [GameSession.TEAM_SELECT_SCENE])
+
+
+func test_heals_show_a_number_and_a_flash() -> void:
+	var scene := await _spawn()
+	var controller: BeastAIController = (
+		scene.find_children("*", "BeastAIController", true, false)[0]
+	)
+	var actor: BeastActor = scene.find_children("*", "BeastActor", true, false)[0]
+	controller.healed.emit(actor, actor, 12)
+	await wait_physics_frames(2)
+	var texts := scene.find_children("*", "DamageNumber", true, false).map(
+		func(n: DamageNumber) -> String: return n.text
+	)
+	assert_has(texts, "+12")
+	assert_true(actor.is_status_shown(AbilityData.Effect.HEAL))

@@ -14,6 +14,8 @@ signal hit(
 	result: DamageCalculator.Result,
 	ability: AbilityData,
 )
+## Emitted for every beast a HEAL restored HP to.
+signal healed(healer: BeastActor, target: BeastActor, amount: int)
 
 const TYPE_CONFIG_PATH := "res://data/type_config.tres"
 const COMBAT_CONFIG_PATH := "res://data/combat_config.tres"
@@ -42,6 +44,10 @@ func _init() -> void:
 	_abilities.hit.connect(
 		func(a: BeastActor, t: BeastActor, r: DamageCalculator.Result, ab: AbilityData) -> void:
 			hit.emit(a, t, r, ab)
+	)
+	_abilities.healed.connect(
+		func(healer: BeastActor, target: BeastActor, amount: int) -> void:
+			healed.emit(healer, target, amount)
 	)
 	add_child(_abilities)
 
@@ -91,6 +97,17 @@ func order_dodge(actor: BeastActor) -> bool:
 	state.make_invulnerable(_config.dodge_invulnerability)
 	actor.dash_to(point)
 	return true
+
+
+## KNOCKBACK: pushes [param target] [param distance] meters away from the point [param from].
+## Cancels its ability order or wind-up and its move order, and moves it even when immobilized.
+func knock_back(from: Vector3, target: BeastActor, distance: float) -> void:
+	var point := AbilityRules.knockback_point(
+		from, target.global_position, distance, arena_half_size
+	)
+	_abilities.interrupt(target)
+	_manual_orders.erase(target)
+	target.dash_to(point, true)
 
 
 func get_config() -> CombatConfig:

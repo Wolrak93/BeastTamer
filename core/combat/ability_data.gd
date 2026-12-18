@@ -16,12 +16,19 @@ enum Shape {
 }
 
 ## Secondary effect applied to whatever the ability hits (or the user for SELF).
+## New values are appended at the end: data files store the effect as a number.
 enum Effect {
 	NONE,
 	IMMOBILIZE,  ## target cannot move for the duration
 	TAUNT,  ## target must attack the user for the duration
 	SHIELD,  ## damage taken reduced by magnitude (0.4 = -40 %)
 	BUFF,  ## damage dealt increased by magnitude (0.25 = +25 %)
+	HEAL,  ## restores magnitude x max HP at once; weaker with every use (CombatConfig.heal_decay)
+	SLOW,  ## move speed reduced by magnitude (0.4 = -40 %) for the duration; dashes unaffected
+	## pushes the target magnitude meters away from the hit origin (along the path for
+	## projectiles), interrupting its wind-up
+	KNOCKBACK,
+	WEAKEN,  ## damage taken increased by magnitude (0.25 = +25 %) for the duration
 }
 
 @export var id: StringName
@@ -47,3 +54,8 @@ enum Effect {
 
 func is_damaging() -> bool:
 	return power > 0.0
+
+
+## HEAL and KNOCKBACK act at once; every other effect is a status with a duration.
+func has_status_effect() -> bool:
+	return effect not in [Effect.NONE, Effect.HEAL, Effect.KNOCKBACK]

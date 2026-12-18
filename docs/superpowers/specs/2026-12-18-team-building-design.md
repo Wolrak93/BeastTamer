@@ -119,8 +119,12 @@ All four are additions to `AbilityData.Effect` and are resolved in `core/combat`
 | **KNOCKBACK** | Pushes the target `effect_magnitude` meters straight away from the caster, clamped to the arena and done as a short forced dash. If the target is winding up a special, **the wind-up is cancelled** (`AbilityRunner.interrupt`). Pushes even an immobilized target. | magnitude (meters), no duration |
 | **WEAKEN** | Status: damage taken × (1 + magnitude) for the duration. Stacks multiplicatively with the stance's damage-taken modifier. | magnitude, duration |
 
-The validator still requires a duration for status effects, but HEAL and KNOCKBACK are instant and need
-none. A HEAL ability has no damage types and power 0.
+The validator still requires a duration for status effects; HEAL and KNOCKBACK are instant and must
+have none. A HEAL ability has no damage types and power 0, and is SELF or a CIRCLE around the caster
+(reach 0). Its wind-up registers no dodgeable threat, and the area is centred where the caster stands
+when the heal resolves. A knockback by a projectile pushes along the shot's path. New effects are
+appended to `AbilityData.Effect` (HEAL 5, SLOW 6, KNOCKBACK 7, WEAKEN 8), because data files store the
+number.
 
 **Visuals:**
 - Heal: a green flash and a green "+N" number. `DamageNumber` gets a heal style.
@@ -130,7 +134,7 @@ none. A HEAL ability has no damage types and power 0.
 
 All visuals reuse the `StatusFx` setup of `BeastActor`.
 
-**`CombatConfig`:** new value `heal_decay = 0.95`, validated to (0, 1].
+**`CombatConfig`:** new value `heal_decay = 0.95`, validated to (0, 1) (1 would switch the heal bound off).
 
 **Why heals cannot stall a battle:** one beast's total healing is bounded by
 `magnitude / (1 − heal_decay)` × max HP. With 25 % and 0.95 that is 5 × max HP. Any battle with
