@@ -12,8 +12,11 @@ signal hit(
 	result: DamageCalculator.Result,
 	ability: AbilityData,
 )
+## Emitted for every beast a HEAL restored HP to.
+signal healed(healer: BeastActor, target: BeastActor, amount: int)
 
 const Shape = AbilityData.Shape
+const Effect = AbilityData.Effect
 ## Extra meters a SINGLE target may have moved away during the wind-up and still be hit.
 const SINGLE_LEEWAY := 1.0
 ## Hit radius of projectiles and dashes around their path.
@@ -141,7 +144,8 @@ func _start_cast(actor: BeastActor, ability: AbilityData, target: BeastActor) ->
 	cast.time_left = ability.wind_up
 	if target != null:
 		actor.set_face_point(target.global_position)
-	if ability.wind_up > 0.0 and ability.shape in [Shape.CIRCLE, Shape.CONE]:
+	var dangerous := ability.effect != Effect.HEAL
+	if dangerous and ability.wind_up > 0.0 and ability.shape in [Shape.CIRCLE, Shape.CONE]:
 		_add_telegraph(actor, cast)
 	_casts[actor] = cast
 
@@ -203,6 +207,9 @@ func _end_cast(actor: BeastActor, cast: Cast, resolved: bool) -> void:
 func _resolve(actor: BeastActor, cast: Cast) -> void:
 	var ability := cast.ability
 	actor.play_attack()
+	if ability.effect == Effect.HEAL:
+		_resolve_heal(actor, cast)
+		return
 	match ability.shape:
 		Shape.SINGLE:
 			_resolve_single(actor, cast)
@@ -227,6 +234,25 @@ func _resolve_single(actor: BeastActor, cast: Cast) -> void:
 	var distance := Perception.flat_distance(actor.global_position, target.global_position)
 	if distance <= cast.ability.reach + SINGLE_LEEWAY:
 		_hit(actor, target, cast.ability)
+
+
+## A heal restores the caster and, for a CIRCLE, every living ally in the area.
+func _resolve_heal(actor: BeastActor, cast: Cast) -> void:
+	var targets: Array[BeastActor] = [actor]
+	if cast.ability.shape == Shape.CIRCLE:
+		for ally in _living_allies_of(actor):
+			if AbilityRules.is_hit_by_area(
+				cast.ability, cast.origin, cast.aim, ally.global_position
+			):
+				targets.append(ally)
+	var states: Array[BeastState] = []
+	for target in targets:
+		states.append(target.state)
+	var decay := _controller.get_config().heal_decay
+	var restored := AbilityRules.resolve_heal(cast.ability, actor.state, states, decay)
+	for i in targets.size():
+		if restored[i] > 0:
+			healed.emit(actor, targets[i], restored[i])
 
 
 func _resolve_dash(actor: BeastActor, cast: Cast) -> void:
@@ -299,6 +325,19 @@ func _living_enemies_of(actor: BeastActor) -> Array[BeastActor]:
 		):
 			enemies.append(other)
 	return enemies
+
+
+func _living_allies_of(actor: BeastActor) -> Array[BeastActor]:
+	var allies: Array[BeastActor] = []
+	for other in _controller.get_actors():
+		if (
+			is_instance_valid(other)
+			and other != actor
+			and other.state.team == actor.state.team
+			and other.state.is_alive()
+		):
+			allies.append(other)
+	return allies
 
 
 func _make_projectile(color: Color) -> Node3D:
