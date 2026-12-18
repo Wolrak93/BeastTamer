@@ -47,7 +47,7 @@ func test_heal_deals_no_damage() -> void:
 	var a := _heal()
 	a.power = 5.0
 	a.damage_types.assign([D.RADIANT])
-	_assert_error(DataValidator.validate_ability(a), "no damage")
+	_assert_error(DataValidator.validate_ability(a), "heal deals no damage")
 
 
 func test_heal_is_self_or_a_circle_around_the_caster() -> void:
@@ -89,3 +89,19 @@ func test_slow_magnitude_is_below_one() -> void:
 
 func test_weaken_magnitude_must_be_positive() -> void:
 	_assert_error(DataValidator.validate_ability(_with_effect(Effect.WEAKEN, 0.0, 5.0)), "weaken")
+
+
+func test_heal_and_knockback_take_no_duration() -> void:
+	var heal := _heal()
+	heal.effect_duration = 2.0
+	_assert_error(DataValidator.validate_ability(heal), "act at once")
+	var knockback := _with_effect(Effect.KNOCKBACK, 3.0, 2.0)
+	_assert_error(DataValidator.validate_ability(knockback), "act at once")
+
+
+func test_only_lasting_effects_are_statuses() -> void:
+	var instant := [Effect.NONE, Effect.HEAL, Effect.KNOCKBACK]
+	for effect: Effect in Effect.values():
+		var a := AbilityData.new()
+		a.effect = effect
+		assert_eq(a.has_status_effect(), effect not in instant, str(effect))

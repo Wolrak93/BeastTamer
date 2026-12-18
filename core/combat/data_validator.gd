@@ -281,12 +281,14 @@ static func _validate_pool(species: BeastSpeciesData, label: String) -> Array[St
 static func _validate_effect_values(ability: AbilityData, label: String) -> Array[String]:
 	var errors: Array[String] = []
 	var magnitude := ability.effect_magnitude
+	if ability.effect in [Effect.HEAL, Effect.KNOCKBACK] and ability.effect_duration != 0.0:
+		errors.append("%s: heal and knockback act at once (effect_duration must be 0)" % label)
 	match ability.effect:
 		Effect.HEAL:
 			if magnitude <= 0.0 or magnitude > 1.0:
 				errors.append("%s: heal magnitude must be in (0, 1] (share of max HP)" % label)
-			if ability.is_damaging() or not ability.damage_types.is_empty():
-				errors.append("%s: a heal deals no damage (power 0, no damage types)" % label)
+			if ability.is_damaging():
+				errors.append("%s: a heal deals no damage (power 0)" % label)
 			var around_caster := ability.shape == Shape.CIRCLE and ability.reach == 0.0
 			if ability.shape != Shape.SELF and not around_caster:
 				errors.append("%s: a heal is SELF or a CIRCLE around the caster (reach 0)" % label)

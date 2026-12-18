@@ -16,6 +16,7 @@ enum Shape {
 }
 
 ## Secondary effect applied to whatever the ability hits (or the user for SELF).
+## New values are appended at the end: data files store the effect as a number.
 enum Effect {
 	NONE,
 	IMMOBILIZE,  ## target cannot move for the duration
