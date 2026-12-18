@@ -7,7 +7,7 @@ extends SceneTree
 ## Arguments after "--": --trainer=<id> (default normal), --runs=<n> (default 1),
 ## --team-size=<n> (default 2), --timeout=<game seconds> (default 120).
 
-const SCENE_PATH := "res://battle/sandbox/actor_sandbox.tscn"
+const SCENE_PATH := "res://battle/battle_scene.tscn"
 
 var _stats := BalanceStats.new()
 

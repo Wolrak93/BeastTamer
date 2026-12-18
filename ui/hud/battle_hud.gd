@@ -10,7 +10,7 @@ signal restart_requested
 
 const EDGE_MARGIN := 12.0
 const CARD_SPACING := 8
-## Room below the ability bar (help line of the sandbox).
+## Room below the ability bar (help line of the battle scene).
 const BAR_BOTTOM_MARGIN := 64.0
 const FOCUS_TINT := Color(0.35, 0.55, 1.0, 0.1)
 ## Seconds "Fight!" stays on screen.

@@ -1,5 +1,6 @@
+class_name BattleScene
 extends Node3D
-## Manual check scene: runs the battle described by [member setup] (data/battles/*.tres).
+## The battle scene: runs the battle described by [member setup] (data/battles/*.tres).
 ## A BattleManager runs the battle (countdown, win detection); the team without trainer is
 ## commanded by the player (PlayerCommander), every other team by its AI trainer
 ## (EnemyCommander). With a trainer on every team it is an AI-vs-AI battle to watch.
