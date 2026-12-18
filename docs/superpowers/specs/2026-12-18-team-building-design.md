@@ -54,13 +54,14 @@ The following are out of scope for this cycle:
 - `TeamSetup.beasts: Array[BeastSpeciesData]` becomes `TeamSetup.members: Array[TeamMember]`.
   The existing `data/battles/*.tres` files are migrated. `sandbox.tres` becomes `default.tres`,
   the default setup of the battle scene and the team select screen.
-- `BattleSetup.get_lineups(rng)` returns, per team, the species copies used in battle:
+- `BattleSetup.get_lineups(roster, rng)` returns, per team, the species copies used in battle
+  (`roster` = `Roster.load_species()`, the species random members are drawn from):
   - `species.duplicate()` with `specials` = the member's loadout, or the default loadout if the loadout is empty.
   - Random members are resolved here. The draw is uniform over the roster and excludes species
     already in that team. Training dummies are never drawn.
   - A dummy member's copy gets `creature_types = [dummy_type]`.
 - `DataValidator.validate_battle_setup` adds these checks:
-  - every loadout has 1–4 abilities
+  - a chosen loadout has at most 4 abilities (an empty loadout means the default loadout)
   - every loadout ability is in the species pool
   - no duplicate species within a team (random and dummy members excluded)
   - at most one team without a trainer (unchanged)

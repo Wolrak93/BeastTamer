@@ -95,10 +95,7 @@ static func validate_battle_setup(setup: BattleSetup) -> Array[String]:
 		if team == null:
 			errors.append("BattleSetup: team %d is empty" % i)
 			continue
-		if team.beasts.is_empty():
-			errors.append("BattleSetup: team %d needs at least one beast" % i)
-		if team.beasts.has(null):
-			errors.append("BattleSetup: team %d has an empty beast slot" % i)
+		errors.append_array(_validate_team(team, "BattleSetup: team %d" % i))
 		if team.trainer == null:
 			player_teams += 1
 	if player_teams > 1:
@@ -184,6 +181,7 @@ static func validate_species(species: BeastSpeciesData) -> Array[String]:
 		ability_ids.append(special.id)
 	if _has_duplicates(ability_ids):
 		errors.append("%s: duplicate ability ids" % label)
+	errors.append_array(_validate_pool(species, label))
 	return errors
 
 
@@ -203,6 +201,75 @@ static func validate_stance(stance: StanceData) -> Array[String]:
 			errors.append("%s: %s must be > 0" % [label, field])
 	if stance.dodge_chance_multiplier < 0.0:
 		errors.append("%s: dodge_chance_multiplier must not be negative" % label)
+	return errors
+
+
+## A team needs at least one beast, no empty member slots, no species twice and valid loadouts
+## (random members are checked when drawn).
+static func _validate_team(team: TeamSetup, label: String) -> Array[String]:
+	var errors: Array[String] = []
+	if team.members.is_empty():
+		errors.append("%s needs at least one beast" % label)
+	var species_ids: Array[StringName] = []
+	for member in team.members:
+		if member != null and member.random:
+			continue
+		if member == null or member.species == null:
+			errors.append("%s has an empty beast slot" % label)
+			continue
+		species_ids.append(member.species.id)
+		errors.append_array(_validate_loadout(member, "%s, %s" % [label, member.species.id]))
+	if _has_duplicates(species_ids):
+		errors.append("%s has the same species twice" % label)
+	return errors
+
+
+## A chosen loadout: at most MAX_SPECIALS distinct abilities from the species' pool.
+## An empty loadout means the default loadout, which validate_species checks.
+static func _validate_loadout(member: TeamMember, label: String) -> Array[String]:
+	var errors: Array[String] = []
+	var loadout := member.loadout
+	if loadout.size() > BeastSpeciesData.MAX_SPECIALS:
+		errors.append(
+			(
+				"%s: at most %d abilities in the loadout, has %d"
+				% [label, BeastSpeciesData.MAX_SPECIALS, loadout.size()]
+			)
+		)
+	if _has_duplicates(loadout):
+		errors.append("%s: duplicate abilities in the loadout" % label)
+	for ability in loadout:
+		if ability == null or not member.species.ability_pool.has(ability):
+			var ability_id: StringName = ability.id if ability != null else &"<empty>"
+			errors.append("%s: loadout ability '%s' is not in the pool" % [label, ability_id])
+	return errors
+
+
+## Pool rules (Cycle 2 spec §3.1): at most MAX_POOL distinct abilities, every special comes
+## from the pool. An empty pool is allowed (test species, beasts without a choice).
+static func _validate_pool(species: BeastSpeciesData, label: String) -> Array[String]:
+	var errors: Array[String] = []
+	var pool := species.ability_pool
+	if pool.size() > BeastSpeciesData.MAX_POOL:
+		errors.append(
+			(
+				"%s: ability_pool holds at most %d abilities, has %d"
+				% [label, BeastSpeciesData.MAX_POOL, pool.size()]
+			)
+		)
+	if pool.has(null):
+		errors.append("%s: ability_pool contains an empty slot" % label)
+		return errors
+	if _has_duplicates(pool.map(func(a: AbilityData) -> StringName: return a.id)):
+		errors.append("%s: duplicate abilities in ability_pool" % label)
+	if pool.is_empty():
+		return errors
+	for special in species.specials:
+		if special != null and not pool.has(special):
+			errors.append("%s: special '%s' is not in ability_pool" % [label, special.id])
+	for ability in pool:
+		if not species.specials.has(ability):
+			errors.append_array(validate_ability(ability))
 	return errors
 
 

@@ -79,3 +79,37 @@ func test_species_ability_ids_are_unique() -> void:
 	s.specials.append(Fx.ability(&"same"))
 	s.specials.append(Fx.ability(&"same"))
 	_assert_error(DataValidator.validate_species(s), "duplicate")
+
+
+func test_pool_may_hold_six_abilities() -> void:
+	var s := Fx.species_with_pool(&"test_beast", BeastSpeciesData.MAX_POOL, 4)
+	assert_eq(DataValidator.validate_species(s), [] as Array[String])
+
+
+func test_pool_holds_at_most_six_abilities() -> void:
+	var s := Fx.species_with_pool(&"test_beast", BeastSpeciesData.MAX_POOL + 1)
+	_assert_error(DataValidator.validate_species(s), "ability_pool")
+
+
+func test_specials_must_come_from_the_pool() -> void:
+	var s := Fx.species_with_pool(&"test_beast", 2)
+	s.specials.append(Fx.ability(&"outsider"))
+	_assert_error(DataValidator.validate_species(s), "outsider")
+
+
+func test_pool_abilities_are_distinct() -> void:
+	var s := Fx.species_with_pool(&"test_beast", 1)
+	s.ability_pool.append(s.ability_pool[0])
+	_assert_error(DataValidator.validate_species(s), "duplicate")
+
+
+func test_pool_rejects_empty_slots() -> void:
+	var s := Fx.species_with_pool(&"test_beast", 1)
+	s.ability_pool.append(null)
+	_assert_error(DataValidator.validate_species(s), "empty slot")
+
+
+func test_pool_abilities_are_validated() -> void:
+	var s := Fx.species_with_pool(&"test_beast", 1)
+	s.ability_pool[0].cooldown = 0.0
+	_assert_error(DataValidator.validate_species(s), "cooldown")

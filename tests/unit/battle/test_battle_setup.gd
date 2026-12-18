@@ -1,59 +1,92 @@
 extends GutTest
-## Tests for BattleSetup / TeamSetup (who fights, who commands) and their validation.
+## Tests for BattleSetup: who commands each team and the line-ups handed to BattleManager.
 
 const Fx = preload("res://tests/helpers/fixtures.gd")
 
 
-func _team(size: int, trainer: TrainerProfile = null) -> TeamSetup:
-	var team := TeamSetup.new()
-	for i in size:
-		team.beasts.append(Fx.species())
-	team.trainer = trainer
-	return team
-
-
-func _setup(teams: Array) -> BattleSetup:
-	var setup := BattleSetup.new()
-	setup.teams.assign(teams)
-	return setup
-
-
 func test_player_team_is_the_team_without_trainer() -> void:
-	var setup := _setup([_team(2, TrainerProfile.new()), _team(2)])
+	var setup := Fx.battle_setup([Fx.team_setup(2, TrainerProfile.new()), Fx.team_setup(2)])
 	assert_eq(setup.get_player_team(), 1)
 
 
 func test_no_player_team_when_every_team_has_a_trainer() -> void:
-	var setup := _setup([_team(2, TrainerProfile.new()), _team(2, TrainerProfile.new())])
+	var setup := Fx.battle_setup(
+		[Fx.team_setup(2, TrainerProfile.new()), Fx.team_setup(2, TrainerProfile.new())]
+	)
 	assert_eq(setup.get_player_team(), -1)
 
 
 func test_lineups_list_the_species_per_team() -> void:
-	var setup := _setup([_team(1), _team(3, TrainerProfile.new())])
+	var setup := Fx.battle_setup([Fx.team_setup(1), Fx.team_setup(3, TrainerProfile.new())])
 	var lineups := setup.get_lineups()
 	assert_eq(lineups.size(), 2)
-	assert_eq((lineups[1] as Array).size(), 3)
+	assert_eq(Fx.ids(lineups[1]), [&"beast_0", &"beast_1", &"beast_2"])
 
 
-func test_valid_setup() -> void:
-	var setup := _setup([_team(2), _team(2, TrainerProfile.new())])
-	assert_eq(DataValidator.validate_battle_setup(setup), [] as Array[String])
+func _player_team(members: Array) -> BattleSetup:
+	var team := TeamSetup.new()
+	team.members.assign(members)
+	return Fx.battle_setup([team, Fx.team_setup(1, TrainerProfile.new())])
 
 
-func test_needs_at_least_two_teams() -> void:
-	assert_eq(DataValidator.validate_battle_setup(_setup([_team(2)])).size(), 1)
+func test_lineup_copy_takes_the_member_loadout() -> void:
+	var beast := Fx.species_with_pool(&"glut", 6, 3)
+	var chosen := beast.ability_pool.slice(2, 6)
+	var copy: BeastSpeciesData = _player_team([TeamMember.of(beast, chosen)]).get_lineups()[0][0]
+	assert_eq(copy.id, &"glut")
+	assert_eq(Fx.ids(copy.specials), Fx.ids(chosen))
 
 
-func test_every_team_needs_a_beast() -> void:
-	var setup := _setup([_team(0), _team(2, TrainerProfile.new())])
-	assert_eq(DataValidator.validate_battle_setup(setup).size(), 1)
+func test_lineup_copy_without_loadout_takes_the_default_loadout() -> void:
+	var beast := Fx.species_with_pool(&"glut", 6, 3)
+	var copy: BeastSpeciesData = _player_team([TeamMember.of(beast)]).get_lineups()[0][0]
+	assert_eq(Fx.ids(copy.specials), Fx.ids(beast.specials))
 
 
-func test_rejects_empty_beast_slots() -> void:
-	var team := _team(1, TrainerProfile.new())
-	team.beasts.append(null)
-	assert_eq(DataValidator.validate_battle_setup(_setup([_team(1), team])).size(), 1)
+func test_lineup_copies_leave_the_species_untouched() -> void:
+	var beast := Fx.species_with_pool(&"glut", 6, 3)
+	var default_ids := Fx.ids(beast.specials)
+	var member := TeamMember.of(beast, beast.ability_pool.slice(3, 6))
+	var copy: BeastSpeciesData = _player_team([member]).get_lineups()[0][0]
+	assert_ne(copy, beast, "a copy, not the species resource itself")
+	assert_eq(copy.max_hp, beast.max_hp)
+	assert_eq(Fx.ids(beast.specials), default_ids)
 
 
-func test_at_most_one_player_team() -> void:
-	assert_eq(DataValidator.validate_battle_setup(_setup([_team(1), _team(1)])).size(), 1)
+func _rng(seed_value: int) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return rng
+
+
+func _roster() -> Array:
+	return [Fx.species_with_pool(&"a", 4, 3), Fx.species_with_pool(&"b", 4, 3)]
+
+
+func test_random_member_is_drawn_from_the_roster() -> void:
+	var setup := _player_team([TeamMember.random_pick()])
+	for seed_value in 10:
+		var copy: BeastSpeciesData = setup.get_lineups(_roster(), _rng(seed_value))[0][0]
+		assert_has([&"a", &"b"], copy.id)
+
+
+func test_random_member_skips_species_already_in_the_team() -> void:
+	var roster := _roster()
+	var setup := _player_team([TeamMember.of(roster[0]), TeamMember.random_pick()])
+	for seed_value in 10:
+		var lineup: Array = setup.get_lineups(roster, _rng(seed_value))[0]
+		assert_eq(Fx.ids(lineup), [&"a", &"b"])
+
+
+func test_random_members_differ_from_each_other() -> void:
+	var setup := _player_team([TeamMember.random_pick(), TeamMember.random_pick()])
+	for seed_value in 10:
+		var ids := Fx.ids(setup.get_lineups(_roster(), _rng(seed_value))[0])
+		assert_ne(ids[0], ids[1])
+
+
+func test_random_member_takes_the_default_loadout() -> void:
+	var roster := [Fx.species_with_pool(&"a", 6, 3)]
+	var setup := _player_team([TeamMember.random_pick()])
+	var copy: BeastSpeciesData = setup.get_lineups(roster, _rng(1))[0][0]
+	assert_eq(Fx.ids(copy.specials), Fx.ids((roster[0] as BeastSpeciesData).specials))

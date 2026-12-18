@@ -7,8 +7,7 @@ extends SceneTree
 ## Arguments after "--": --trainer=<id> (default normal), --runs=<n> (default 1),
 ## --team-size=<n> (default 2), --timeout=<game seconds> (default 120).
 
-const SCENE_PATH := "res://battle/sandbox/actor_sandbox.tscn"
-const SPECIES_DIR := "res://data/species"
+const SCENE_PATH := "res://battle/battle_scene.tscn"
 
 var _stats := BalanceStats.new()
 
@@ -36,11 +35,8 @@ func _init() -> void:
 func _play(lineups: Array, roster: Dictionary, trainer: TrainerProfile, timeout: float) -> void:
 	var setup := BattleSetup.new()
 	for lineup: Array in lineups:
-		var team := TeamSetup.new()
-		for id: StringName in lineup:
-			team.beasts.append(roster[id])
-		team.trainer = trainer
-		setup.teams.append(team)
+		var beasts := lineup.map(func(id: StringName) -> BeastSpeciesData: return roster[id])
+		setup.teams.append(TeamSetup.from_species(beasts, trainer))
 	var scene: Node = (load(SCENE_PATH) as PackedScene).instantiate()
 	scene.setup = setup
 	root.add_child(scene)
@@ -67,10 +63,8 @@ func _on_hit(
 
 func _load_roster() -> Dictionary:
 	var roster := {}
-	for file in DirAccess.get_files_at(SPECIES_DIR):
-		if file.ends_with(".tres"):
-			var species: BeastSpeciesData = load(SPECIES_DIR.path_join(file))
-			roster[species.id] = species
+	for species in Roster.load_species():
+		roster[species.id] = species
 	return roster
 
 

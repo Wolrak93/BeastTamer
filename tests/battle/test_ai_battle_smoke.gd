@@ -3,7 +3,7 @@ extends GutTest
 ## Runs at 4x game speed; physics ticks are raised by the same factor, so every physics
 ## step still covers 1/60 s like in a normal battle.
 
-const SANDBOX_SCENE := preload("res://battle/sandbox/actor_sandbox.tscn")
+const SCENE := preload("res://battle/battle_scene.tscn")
 const SPEED := 4.0
 ## Game seconds until the test gives up (countdown + a long battle).
 const TIMEOUT := 150.0
@@ -27,11 +27,11 @@ func after_each() -> void:
 
 
 func test_ai_vs_ai_battle_ends_with_a_result() -> void:
-	var sandbox: Node = SANDBOX_SCENE.instantiate()
-	sandbox.setup = load("res://data/battles/ai_vs_ai.tres")
-	add_child_autofree(sandbox)
+	var scene: Node = SCENE.instantiate()
+	scene.setup = load("res://data/battles/ai_vs_ai.tres")
+	add_child_autofree(scene)
 	await wait_physics_frames(1)
-	var manager: BattleManager = sandbox.find_children("*", "BattleManager", true, false)[0]
+	var manager: BattleManager = scene.find_children("*", "BattleManager", true, false)[0]
 	await wait_until(
 		func() -> bool: return manager.get_phase() == BattleManager.Phase.OVER, TIMEOUT
 	)

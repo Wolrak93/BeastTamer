@@ -79,3 +79,11 @@ func test_restart_button_requests_a_restart() -> void:
 func test_ai_vs_ai_result_names_the_winning_team() -> void:
 	_hud.show_result(1, -1, 10.0)
 	assert_eq(_hud.get_result_title(), "Red wins!")
+
+
+func test_team_select_button_requests_the_team_select() -> void:
+	watch_signals(_hud)
+	_hud.show_result(1, PLAYER_TEAM, 10.0)
+	_hud.get_team_select_button().pressed.emit()
+	assert_signal_emitted(_hud, "team_select_requested")
+	assert_string_contains(_hud.get_team_select_button().text, "Team select")

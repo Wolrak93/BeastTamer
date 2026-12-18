@@ -28,6 +28,7 @@ attack = 12.0
 defense = 9.0
 move_speed = 4.2
 basic_attack = SubResource("Resource_mh8tf")
+ability_pool = Array[ExtResource("1_gwbq6")]([ExtResource("6_r0vw7"), ExtResource("7_tkbc0"), ExtResource("8_8w5p6")])
 specials = Array[ExtResource("1_gwbq6")]([ExtResource("6_r0vw7"), ExtResource("7_tkbc0"), ExtResource("8_8w5p6")])
 model_scene = ExtResource("4_je7q5")
 model_scale = 0.55

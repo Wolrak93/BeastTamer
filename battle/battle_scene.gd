@@ -1,16 +1,26 @@
+class_name BattleScene
 extends Node3D
-## Manual check scene: runs the battle described by [member setup] (data/battles/*.tres).
+## The battle scene: runs the battle described by [member setup] (data/battles/*.tres).
 ## A BattleManager runs the battle (countdown, win detection); the team without trainer is
 ## commanded by the player (PlayerCommander), every other team by its AI trainer
 ## (EnemyCommander). With a trainer on every team it is an AI-vs-AI battle to watch.
 ##
 ## Debug controls: T = cycle all trainers' difficulty (off / easy / normal / hard),
-## Enter = restart.
+## Enter = restart, Esc = team select.
 
 ## Trainer difficulties for T (data/trainers/<id>.tres); "" = no trainer orders.
 const TRAINER_LEVELS := ["", "easy", "normal", "hard"]
 
-@export var setup: BattleSetup = preload("res://data/battles/sandbox.tres")
+## The battle when neither the scene nor GameSession sets one (e.g. started from the editor).
+const DEFAULT_SETUP := "res://data/battles/default.tres"
+
+## Node path of the GameSession autoload (project.godot). Looked up by path, not by
+## identifier: the headless balance sim (-s script) compiles this script before autoloads
+## exist, and always sets `setup` itself.
+const SESSION_PATH := "/root/GameSession"
+
+## The battle to run. Empty = GameSession.battle_setup, or DEFAULT_SETUP if that is empty too.
+@export var setup: BattleSetup
 
 var _controller: BeastAIController
 var _manager: BattleManager
@@ -27,6 +37,8 @@ var _trainer_level := -1
 
 
 func _ready() -> void:
+	if setup == null:
+		setup = _session_setup()
 	var errors := DataValidator.validate_battle_setup(setup)
 	assert(errors.is_empty(), str(errors))
 	_player_team = setup.get_player_team()
@@ -37,7 +49,7 @@ func _ready() -> void:
 	_manager = BattleManager.new()
 	_manager.name = "BattleManager"
 	add_child(_manager)
-	_manager.setup(_arena, _controller, setup.get_lineups())
+	_manager.setup(_arena, _controller, setup.get_lineups(Roster.load_species()))
 	_hud.setup(_manager.get_actors())
 	_spawn_trainers()
 	if _player_team >= 0:
@@ -45,6 +57,18 @@ func _ready() -> void:
 	_manager.countdown_changed.connect(_hud.show_countdown)
 	_manager.battle_ended.connect(_on_battle_ended)
 	_hud.restart_requested.connect(_manager.restart)
+	_hud.team_select_requested.connect(_leave)
+
+
+func _session() -> Node:
+	return get_node_or_null(SESSION_PATH)
+
+
+func _session_setup() -> BattleSetup:
+	var session := _session()
+	if session != null and session.battle_setup != null:
+		return session.battle_setup
+	return load(DEFAULT_SETUP) as BattleSetup
 
 
 func _process(_delta: float) -> void:
@@ -52,6 +76,9 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("leave_battle"):
+		_leave()
+		return
 	if event.is_action_pressed("debug_restart"):
 		_manager.restart()
 		return
@@ -75,6 +102,13 @@ func _on_battle_ended(winner: int) -> void:
 	for trainer in _trainers:
 		trainer.enabled = false
 	_hud.show_result(winner, _player_team, _manager.get_fight_time())
+
+
+## Focus slow-motion resets itself when the scene leaves the tree (FocusController).
+func _leave() -> void:
+	var session := _session()
+	if session != null:
+		session.go_to_team_select()
 
 
 func _spawn_player() -> void:
