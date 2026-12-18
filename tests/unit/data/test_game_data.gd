@@ -41,3 +41,20 @@ func test_stances_are_valid() -> void:
 func test_combat_config_is_valid() -> void:
 	var config: CombatConfig = load("res://data/combat_config.tres")
 	assert_eq(DataValidator.validate_combat_config(config), [] as Array[String])
+
+
+func test_trainer_profiles_are_valid_and_use_existing_stances() -> void:
+	var profiles := _load_all("res://data/trainers")
+	assert_gt(profiles.size(), 0)
+	for profile: TrainerProfile in profiles:
+		assert_eq(DataValidator.validate_trainer_profile(profile), [] as Array[String])
+		for stance_id in [profile.melee_stance, profile.ranged_stance, profile.low_hp_stance]:
+			var path := "res://data/stances/%s.tres" % stance_id
+			assert_true(ResourceLoader.exists(path), "%s: %s" % [profile.id, path])
+
+
+func test_trainer_profile_ids_match_file_names() -> void:
+	for file in DirAccess.get_files_at("res://data/trainers"):
+		if file.ends_with(".tres"):
+			var profile: TrainerProfile = load("res://data/trainers".path_join(file))
+			assert_eq(String(profile.id), file.get_basename())

@@ -163,10 +163,11 @@ res://
 │  ├─ combat/   AbilityData, BeastSpeciesData (Resources), BeastState (runtime HP/cooldowns),
 │  │            DamageCalculator, CooldownTracker, DataValidator
 │  ├─ orders/   Stance, TargetPriority, Order types, Commander interface
-│  └─ ai/       Perception snapshot, BeastBrain (rule-based) → Intent
+│  └─ ai/       Perception snapshot, BeastBrain (rule-based) → Intent,
+│               TrainerBrain + TrainerProfile (AI trainer) → TrainerOrder
 ├─ battle/    Godot nodes: Arena, BeastActor, projectiles, telegraphs, BattleManager, EnemyCommander
 ├─ ui/        PlayerCommander, RadialMenu, HUD
-├─ data/      species/, abilities/, creature_types/, type_config.tres
+├─ data/      species/, abilities/, creature_types/, stances/, trainers/, type_config.tres
 ├─ assets/    CC0 models + LICENSES.md
 ├─ addons/    gut/ (vendored)
 └─ tests/     unit/ (core) + battle smoke test (headless AI vs AI)
@@ -193,6 +194,16 @@ res://
 - **BeastAIController** (`battle/ai`): builds each beast's perception from the scene, runs its brain
   at the decision tick and executes the intents on the actors (movement, basic attacks through
   `CombatRules` + DamageCalculator, dodge dashes). Manual move orders pause the brain until arrival.
+- **EnemyCommander** (`battle/ai`) + **TrainerBrain** (`core/ai`): the AI trainer. Every
+  `decision_interval` the brain gets one perception per own beast and returns `TrainerOrder`s;
+  EnemyCommander carries them out through a `Commander` after `reaction_delay` (orders are checked
+  again then). Per beast, in order: "Dodge now!" when standing in an enemy telegraph (rolled once per
+  telegraph with `dodge_chance`) → stance by role (basic reach > 4 m = ranged) and HP → focus target
+  (basic-attack type matchup × (2 − HP fraction), switches only to a clearly better target) → a special
+  if not busy (with `special_chance`): every useful option is scored (expected damage on each enemy hit,
+  control effects, shield when hurt or attacked, buff when engaged); the best is taken with
+  `decision_quality`, else a random useful one. Difficulty = `TrainerProfile` resources in
+  `data/trainers/` (easy / normal / hard). Runs in game time, so Focus also slows the trainer.
 - **BeastActor** (`battle`): `CharacterBody3D` + `NavigationAgent3D` + model/AnimationPlayer.
   Carries out movement, dashes, facing and animations; shows name + HP. Takes no decisions itself.
 - **BattleManager** (`battle`): owns teams (arrays of N actors — team size never hard-coded),

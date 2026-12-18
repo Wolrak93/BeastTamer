@@ -66,8 +66,9 @@ code works, GUT tests pass, `./scripts/lint.ps1` is clean, user has tested and a
       (plus a 0.5 s minimum to switch on, so it cannot flicker at the very end)
 
 ## 8. `feature/enemy-commander`
-- [ ] AI trainer using the Commander interface: picks stances, target priority, fires specials sensibly
-- [ ] Difficulty knob (reaction delay, decision quality) as data
+- [x] AI trainer using the Commander interface: picks stances, target priority, fires specials sensibly
+- [x] Difficulty knob (reaction delay, decision quality) as data — `data/trainers/{easy,normal,hard}.tres`
+- [x] Sandbox: red team led by the trainer; T cycles off / easy / normal / hard (replaces the auto-specials debug mode)
 
 ## 9. `feature/battle-flow-hud`
 - [ ] BattleManager: spawn teams (N per side), start countdown, win/lose detection, restart
