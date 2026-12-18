@@ -204,8 +204,7 @@ static func validate_stance(stance: StanceData) -> Array[String]:
 	return errors
 
 
-## Pool rules (Cycle 2 spec §3.1): at most MAX_POOL distinct abilities, every special comes
-## from the pool. An empty pool is allowed (test species, beasts without a choice).
+## A team needs at least one beast and no empty member slots.
 static func _validate_team(team: TeamSetup, label: String) -> Array[String]:
 	var errors: Array[String] = []
 	if team.members.is_empty():
@@ -216,6 +215,8 @@ static func _validate_team(team: TeamSetup, label: String) -> Array[String]:
 	return errors
 
 
+## Pool rules (Cycle 2 spec §3.1): at most MAX_POOL distinct abilities, every special comes
+## from the pool. An empty pool is allowed (test species, beasts without a choice).
 static func _validate_pool(species: BeastSpeciesData, label: String) -> Array[String]:
 	var errors: Array[String] = []
 	var pool := species.ability_pool
