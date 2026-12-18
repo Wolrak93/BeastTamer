@@ -107,3 +107,20 @@ static func species_with_pool(
 ## The ids of [param resources] (abilities, species, ...) in order.
 static func ids(resources: Array) -> Array:
 	return resources.map(func(r: Resource) -> StringName: return r.get("id"))
+
+
+## A team of [param size] test beasts with distinct species ids (beast_0, beast_1, ...)
+## and default loadouts; [param trainer] null = the player's team.
+static func team_setup(size: int, trainer: TrainerProfile = null) -> TeamSetup:
+	var beasts := []
+	for i in size:
+		var s := species()
+		s.id = StringName("beast_%d" % i)
+		beasts.append(s)
+	return TeamSetup.from_species(beasts, trainer)
+
+
+static func battle_setup(teams: Array) -> BattleSetup:
+	var setup := BattleSetup.new()
+	setup.teams.assign(teams)
+	return setup

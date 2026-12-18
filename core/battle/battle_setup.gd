@@ -18,5 +18,5 @@ func get_player_team() -> int:
 func get_lineups() -> Array:
 	var lineups := []
 	for team in teams:
-		lineups.append(team.beasts.duplicate())
+		lineups.append(team.members.map(func(m: TeamMember) -> BeastSpeciesData: return m.species))
 	return lineups

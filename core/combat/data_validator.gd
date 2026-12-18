@@ -95,10 +95,7 @@ static func validate_battle_setup(setup: BattleSetup) -> Array[String]:
 		if team == null:
 			errors.append("BattleSetup: team %d is empty" % i)
 			continue
-		if team.beasts.is_empty():
-			errors.append("BattleSetup: team %d needs at least one beast" % i)
-		if team.beasts.has(null):
-			errors.append("BattleSetup: team %d has an empty beast slot" % i)
+		errors.append_array(_validate_team(team, "BattleSetup: team %d" % i))
 		if team.trainer == null:
 			player_teams += 1
 	if player_teams > 1:
@@ -209,6 +206,16 @@ static func validate_stance(stance: StanceData) -> Array[String]:
 
 ## Pool rules (Cycle 2 spec §3.1): at most MAX_POOL distinct abilities, every special comes
 ## from the pool. An empty pool is allowed (test species, beasts without a choice).
+static func _validate_team(team: TeamSetup, label: String) -> Array[String]:
+	var errors: Array[String] = []
+	if team.members.is_empty():
+		errors.append("%s needs at least one beast" % label)
+	for member in team.members:
+		if member == null or member.species == null:
+			errors.append("%s has an empty beast slot" % label)
+	return errors
+
+
 static func _validate_pool(species: BeastSpeciesData, label: String) -> Array[String]:
 	var errors: Array[String] = []
 	var pool := species.ability_pool

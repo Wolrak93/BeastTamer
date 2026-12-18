@@ -1,24 +1,40 @@
 [gd_resource type="Resource" script_class="BattleSetup" format=3]
 
-[ext_resource type="Script" path="res://core/battle/battle_setup.gd" id="1_vmrrt"]
-[ext_resource type="Script" path="res://core/battle/team_setup.gd" id="2_d3b0g"]
-[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="3_65kuw"]
-[ext_resource type="Resource" path="res://data/species/glutschwinge.tres" id="4_khumt"]
-[ext_resource type="Resource" path="res://data/species/dornranke.tres" id="5_t6lbu"]
-[ext_resource type="Resource" path="res://data/trainers/normal.tres" id="6_vdr2j"]
-[ext_resource type="Resource" path="res://data/species/gezeitenschlund.tres" id="7_ymh1n"]
-[ext_resource type="Resource" path="res://data/species/funkenwerk.tres" id="8_o63b7"]
+[ext_resource type="Script" path="res://core/battle/battle_setup.gd" id="1_setup"]
+[ext_resource type="Script" path="res://core/battle/team_setup.gd" id="2_team"]
+[ext_resource type="Script" path="res://core/battle/team_member.gd" id="3_member"]
+[ext_resource type="Resource" path="res://data/species/glutschwinge.tres" id="4_glutschwinge"]
+[ext_resource type="Resource" path="res://data/species/dornranke.tres" id="5_dornranke"]
+[ext_resource type="Resource" path="res://data/species/gezeitenschlund.tres" id="6_gezeitenschlund"]
+[ext_resource type="Resource" path="res://data/species/funkenwerk.tres" id="7_funkenwerk"]
+[ext_resource type="Resource" path="res://data/trainers/normal.tres" id="8_normal"]
 
-[sub_resource type="Resource" id="Resource_v06ua"]
-script = ExtResource("2_d3b0g")
-beasts = Array[ExtResource("3_65kuw")]([ExtResource("4_khumt"), ExtResource("5_t6lbu")])
-trainer = ExtResource("6_vdr2j")
+[sub_resource type="Resource" id="TeamMember_glutschwinge"]
+script = ExtResource("3_member")
+species = ExtResource("4_glutschwinge")
 
-[sub_resource type="Resource" id="Resource_2ue48"]
-script = ExtResource("2_d3b0g")
-beasts = Array[ExtResource("3_65kuw")]([ExtResource("7_ymh1n"), ExtResource("8_o63b7")])
-trainer = ExtResource("6_vdr2j")
+[sub_resource type="Resource" id="TeamMember_dornranke"]
+script = ExtResource("3_member")
+species = ExtResource("5_dornranke")
+
+[sub_resource type="Resource" id="TeamMember_gezeitenschlund"]
+script = ExtResource("3_member")
+species = ExtResource("6_gezeitenschlund")
+
+[sub_resource type="Resource" id="TeamMember_funkenwerk"]
+script = ExtResource("3_member")
+species = ExtResource("7_funkenwerk")
+
+[sub_resource type="Resource" id="TeamSetup_blue"]
+script = ExtResource("2_team")
+members = Array[ExtResource("3_member")]([SubResource("TeamMember_glutschwinge"), SubResource("TeamMember_dornranke")])
+trainer = ExtResource("8_normal")
+
+[sub_resource type="Resource" id="TeamSetup_red"]
+script = ExtResource("2_team")
+members = Array[ExtResource("3_member")]([SubResource("TeamMember_gezeitenschlund"), SubResource("TeamMember_funkenwerk")])
+trainer = ExtResource("8_normal")
 
 [resource]
-script = ExtResource("1_vmrrt")
-teams = Array[ExtResource("2_d3b0g")]([SubResource("Resource_v06ua"), SubResource("Resource_2ue48")])
+script = ExtResource("1_setup")
+teams = Array[ExtResource("2_team")]([SubResource("TeamSetup_blue"), SubResource("TeamSetup_red")])

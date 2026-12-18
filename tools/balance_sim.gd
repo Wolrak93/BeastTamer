@@ -36,11 +36,8 @@ func _init() -> void:
 func _play(lineups: Array, roster: Dictionary, trainer: TrainerProfile, timeout: float) -> void:
 	var setup := BattleSetup.new()
 	for lineup: Array in lineups:
-		var team := TeamSetup.new()
-		for id: StringName in lineup:
-			team.beasts.append(roster[id])
-		team.trainer = trainer
-		setup.teams.append(team)
+		var beasts := lineup.map(func(id: StringName) -> BeastSpeciesData: return roster[id])
+		setup.teams.append(TeamSetup.from_species(beasts, trainer))
 	var scene: Node = (load(SCENE_PATH) as PackedScene).instantiate()
 	scene.setup = setup
 	root.add_child(scene)

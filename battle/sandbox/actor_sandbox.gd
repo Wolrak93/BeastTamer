@@ -10,7 +10,7 @@ extends Node3D
 ## Trainer difficulties for T (data/trainers/<id>.tres); "" = no trainer orders.
 const TRAINER_LEVELS := ["", "easy", "normal", "hard"]
 
-@export var setup: BattleSetup = preload("res://data/battles/sandbox.tres")
+@export var setup: BattleSetup = preload("res://data/battles/default.tres")
 
 var _controller: BeastAIController
 var _manager: BattleManager

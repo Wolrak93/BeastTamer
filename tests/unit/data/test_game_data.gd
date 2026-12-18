@@ -94,5 +94,12 @@ func test_battle_setups_are_valid() -> void:
 	for setup: BattleSetup in setups:
 		assert_eq(DataValidator.validate_battle_setup(setup), [] as Array[String])
 		for team in setup.teams:
-			for species in team.beasts:
-				assert_eq(DataValidator.validate_species(species), [] as Array[String])
+			for member in team.members:
+				if not member.random:
+					assert_eq(DataValidator.validate_species(member.species), [] as Array[String])
+
+
+func test_default_battle_setup_exists() -> void:
+	var setup: BattleSetup = load("res://data/battles/default.tres")
+	assert_not_null(setup)
+	assert_eq(setup.get_player_team(), 0)
