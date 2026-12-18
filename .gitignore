@@ -16,3 +16,6 @@ desktop.ini
 
 # Python tooling caches (gdtoolkit)
 __pycache__/
+
+# Brainstorming companion mockups (local only)
+.superpowers/
