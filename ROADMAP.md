@@ -30,7 +30,7 @@ Design specs:
 * [x] Loadout data — ability pools (6) and default loadouts, team members, battle setup copies,
       game session, battle scene, "Team select" exit
 * [x] New effects — heal (with per-use decay), slow, knockback, weaken
-* [ ] Trainer effects — AI trainer scores the new effects
+* [x] Trainer effects — AI trainer scores the new effects
 * [ ] New abilities — 18 abilities as data, pools of 6, new default loadouts, R slot
 * [ ] Training dummy — immortal passive dummy with a chosen creature type, practice battles,
       damage meter
