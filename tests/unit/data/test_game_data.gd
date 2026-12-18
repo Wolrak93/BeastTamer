@@ -66,7 +66,10 @@ func test_roster_species_are_valid_and_complete() -> void:
 	for species: BeastSpeciesData in roster:
 		assert_eq(DataValidator.validate_species(species), [] as Array[String], str(species.id))
 		assert_not_null(species.model_scene, "%s has a model" % species.id)
-		assert_eq(species.specials.size(), 3, "%s: Q/W/E specials" % species.id)
+		assert_eq(
+			species.specials.size(), BeastSpeciesData.MAX_SPECIALS, "%s: Q/W/E/R" % species.id
+		)
+		assert_eq(species.ability_pool.size(), BeastSpeciesData.MAX_POOL, "%s: pool" % species.id)
 
 
 func test_roster_pools_contain_the_default_loadout() -> void:
@@ -103,3 +106,30 @@ func test_default_battle_setup_exists() -> void:
 	var setup: BattleSetup = load("res://data/battles/default.tres")
 	assert_not_null(setup)
 	assert_eq(setup.get_player_team(), 0)
+
+
+## Spec §8: the ★ ability of every beast joins its default loadout on R.
+func test_default_loadouts_end_with_the_starred_ability() -> void:
+	var starred := {
+		&"glutschwinge": &"thunder_roar",
+		&"felsbrecher": &"rallying_stomp",
+		&"dornranke": &"bramble_snare",
+		&"aschmotte": &"withering_curse",
+		&"gezeitenschlund": &"water_jet",
+		&"funkenwerk": &"repulsor_pulse",
+	}
+	for species: BeastSpeciesData in _load_all("res://data/species"):
+		assert_eq(species.specials[-1].id, starred[species.id], str(species.id))
+
+
+func test_every_new_effect_is_used_by_an_ability() -> void:
+	var used := {}
+	for ability: AbilityData in _load_all("res://data/abilities"):
+		used[ability.effect] = true
+	for effect: AbilityData.Effect in [
+		AbilityData.Effect.HEAL,
+		AbilityData.Effect.SLOW,
+		AbilityData.Effect.KNOCKBACK,
+		AbilityData.Effect.WEAKEN,
+	]:
+		assert_true(used.has(effect), "effect %d is used" % effect)

@@ -9,6 +9,9 @@
 [ext_resource type="Resource" path="res://data/abilities/acid_bite.tres" id="7_is4ee"]
 [ext_resource type="Resource" path="res://data/abilities/necrotic_dust.tres" id="8_7f2kj"]
 [ext_resource type="Resource" path="res://data/abilities/dash.tres" id="9_vjhgk"]
+[ext_resource type="Resource" path="res://data/abilities/withering_curse.tres" id="10_withering_curse"]
+[ext_resource type="Resource" path="res://data/abilities/numbing_sting.tres" id="11_numbing_sting"]
+[ext_resource type="Resource" path="res://data/abilities/chill_touch.tres" id="12_chill_touch"]
 
 [sub_resource type="Resource" id="Resource_6qatv"]
 script = ExtResource("1_p036d")
@@ -28,8 +31,8 @@ defense = 10.0
 move_speed = 5.0
 reflex = 0.7
 basic_attack = SubResource("Resource_6qatv")
-ability_pool = Array[ExtResource("1_p036d")]([ExtResource("7_is4ee"), ExtResource("8_7f2kj"), ExtResource("9_vjhgk")])
-specials = Array[ExtResource("1_p036d")]([ExtResource("7_is4ee"), ExtResource("8_7f2kj"), ExtResource("9_vjhgk")])
+ability_pool = Array[ExtResource("1_p036d")]([ExtResource("7_is4ee"), ExtResource("8_7f2kj"), ExtResource("9_vjhgk"), ExtResource("10_withering_curse"), ExtResource("11_numbing_sting"), ExtResource("12_chill_touch")])
+specials = Array[ExtResource("1_p036d")]([ExtResource("7_is4ee"), ExtResource("8_7f2kj"), ExtResource("9_vjhgk"), ExtResource("10_withering_curse")])
 model_scene = ExtResource("5_yd0l2")
 model_scale = 0.55
 attack = 11.0
