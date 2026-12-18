@@ -28,14 +28,27 @@ func test_running_empty_restores_time() -> void:
 	assert_eq(Engine.time_scale, 1.0)
 
 
+## Sums the (scaled) game time its _process sees.
+class GameClock:
+	extends Node
+	var seconds := 0.0
+
+	func _process(delta: float) -> void:
+		seconds += delta
+
+
+## Compared with the engine's own clock: headless frame deltas do not follow the wall
+## clock. Real (unscaled) time = game time / time_scale.
 func test_drains_on_real_time_not_game_time() -> void:
 	_focus.toggle()
+	var clock := GameClock.new()
+	add_child_autofree(clock)
 	var start_value := _focus.meter.value
-	var start_ms := Time.get_ticks_msec()
-	await wait_process_frames(20)
-	var real_seconds := (Time.get_ticks_msec() - start_ms) / 1000.0
+	await wait_process_frames(30)
+	var real_seconds := clock.seconds / Engine.time_scale
 	var drained := start_value - _focus.meter.value
-	assert_almost_eq(drained, real_seconds, 0.1, "drained %.3f in %.3f s" % [drained, real_seconds])
+	var message := "drained %.3f in %.3f real s" % [drained, real_seconds]
+	assert_almost_eq(drained, real_seconds, real_seconds * 0.15, message)
 
 
 func test_leaving_the_tree_restores_time() -> void:

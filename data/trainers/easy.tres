@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TrainerProfile" format=3]
+
+[ext_resource type="Script" path="res://core/ai/trainer_profile.gd" id="1_it5xb"]
+
+[resource]
+script = ExtResource("1_it5xb")
+id = &"easy"
+display_name = "Easy"
+decision_interval = 1.0
+reaction_delay = 0.8
+decision_quality = 0.3
+special_chance = 0.35
+dodge_chance = 0.15
+focus_fire = false
+manage_stances = false

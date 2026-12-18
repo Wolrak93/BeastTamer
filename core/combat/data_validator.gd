@@ -63,6 +63,26 @@ static func validate_combat_config(config: CombatConfig) -> Array[String]:
 	return errors
 
 
+static func validate_trainer_profile(profile: TrainerProfile) -> Array[String]:
+	var errors: Array[String] = []
+	var label := "TrainerProfile '%s'" % profile.id
+	if profile.id == &"":
+		errors.append("TrainerProfile is missing an id")
+	if profile.decision_interval <= 0.0:
+		errors.append("%s: decision_interval must be > 0" % label)
+	if profile.reaction_delay < 0.0:
+		errors.append("%s: reaction_delay must not be negative" % label)
+	for field in ["decision_quality", "special_chance", "dodge_chance", "low_hp_fraction"]:
+		var value := float(profile.get(field))
+		if value < 0.0 or value > 1.0:
+			errors.append("%s: %s must be in [0, 1]" % [label, field])
+	if profile.manage_stances:
+		for field in ["melee_stance", "ranged_stance", "low_hp_stance"]:
+			if profile.get(field) == &"":
+				errors.append("%s: %s needs a stance id" % [label, field])
+	return errors
+
+
 static func validate_creature_type(creature_type: CreatureTypeData) -> Array[String]:
 	var errors: Array[String] = []
 	var label := "Creature type '%s'" % creature_type.id

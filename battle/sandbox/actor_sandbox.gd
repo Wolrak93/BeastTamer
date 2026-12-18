@@ -1,10 +1,10 @@
 extends Node3D
 ## Manual check scene: 2 vs 2. The player commands the blue team (PlayerCommander);
-## the red team fights on its own. Not part of the real battle flow; replaced by the
-## battle scene in later items.
+## an AI trainer (EnemyCommander) commands the red team. Not part of the real battle flow;
+## replaced by the battle scene in later items.
 ##
-## Debug controls: T = red team uses its specials on its own (until the enemy commander
-## exists), Enter = restart.
+## Debug controls: T = cycle the red trainer's difficulty (off / easy / normal / hard),
+## Enter = restart.
 
 const ACTOR_SCENE := preload("res://battle/beast_actor/beast_actor.tscn")
 const MODEL_DIR := "res://assets/models/quaternius_ultimate_monsters/"
@@ -23,10 +23,9 @@ const SPECIALS := {
 }
 ## The player's team; every other team is AI-only.
 const PLAYER_TEAM := 0
-## Auto specials (red team): every interval, each idle beast uses a random ready special
-## with this chance.
-const AUTO_SPECIAL_INTERVAL := 1.5
-const AUTO_SPECIAL_CHANCE := 0.3
+## Red trainer difficulties for T (data/trainers/<id>.tres); "" = no trainer orders.
+const TRAINER_LEVELS := ["", "easy", "normal", "hard"]
+const DEFAULT_TRAINER_LEVEL := 2
 ## Temporary roster until it exists as data (TODO item 10):
 ## [name, creature types, model, scale, hp, attack, defense, speed, reflex,
 ##  basic attack damage types, power, reach, cooldown]
@@ -111,9 +110,8 @@ const SANDBOX_BEASTS := [
 
 var _controller: BeastAIController
 var _player: PlayerCommander
-var _auto_specials := true
-var _auto_special_timer := 0.0
-var _rng := RandomNumberGenerator.new()
+var _trainers: Array[EnemyCommander] = []
+var _trainer_level := DEFAULT_TRAINER_LEVEL
 
 @onready var _arena: Arena = $Arena
 @onready var _camera_rig: ArenaCamera = $ArenaCamera
@@ -130,6 +128,7 @@ func _ready() -> void:
 	_arena.navigation_ready.connect(func() -> void: _controller.set_physics_process(true))
 	_spawn_teams()
 	_hud.setup(_controller.get_actors())
+	_spawn_trainers()
 	_player = PlayerCommander.new()
 	_player.name = "PlayerCommander"
 	add_child(_player)
@@ -145,17 +144,12 @@ func _ready() -> void:
 	_hud.set_focus(focus.meter)
 
 
-func _process(delta: float) -> void:
-	if _auto_specials and _controller.is_physics_processing():
-		_auto_special_timer -= delta
-		if _auto_special_timer <= 0.0:
-			_auto_special_timer = AUTO_SPECIAL_INTERVAL
-			_use_random_specials()
+func _process(_delta: float) -> void:
 	var alive := [0, 0]
 	for actor in _controller.get_actors():
 		if actor.state.is_alive():
 			alive[actor.state.team] += 1
-	var text := "Red auto specials: %s (T)" % ("ON" if _auto_specials else "OFF")
+	var text := "Red trainer: %s (T)" % _trainer_label()
 	if alive[0] == 0 or alive[1] == 0:
 		text = "%s wins!  (Enter: restart)" % ("Red" if alive[0] == 0 else "Blue")
 	_status_label.text = text
@@ -165,8 +159,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_restart"):
 		get_tree().reload_current_scene()
 		return
-	if event.is_action_pressed("debug_auto_specials"):
-		_auto_specials = not _auto_specials
+	if event.is_action_pressed("debug_trainer_level"):
+		_trainer_level = (_trainer_level + 1) % TRAINER_LEVELS.size()
+		_apply_trainer_level()
 
 
 func _on_hit(
@@ -226,48 +221,31 @@ func _make_species(entry: Array) -> BeastSpeciesData:
 	return species
 
 
-## Debug stand-in for the enemy commander: idle red beasts randomly use a ready special on
-## their current target (or the nearest enemy).
-func _use_random_specials() -> void:
-	for actor in _controller.get_actors():
-		if actor.state.team == PLAYER_TEAM:
+## One AI trainer per non-player team.
+func _spawn_trainers() -> void:
+	for team in TEAMS.size():
+		if team == PLAYER_TEAM:
 			continue
-		if not actor.state.is_alive() or _controller.has_ability_order(actor):
-			continue
-		if _rng.randf() > AUTO_SPECIAL_CHANCE:
-			continue
-		var target := _target_for(actor)
-		var slots: Array = range(actor.state.species.specials.size())
-		slots.shuffle()
-		for slot: int in slots:
-			if not _worth_using(actor, actor.state.species.specials[slot]):
-				continue
-			if _controller.order_ability(actor, slot, target):
-				break
+		var trainer := EnemyCommander.new()
+		trainer.name = "EnemyCommander"
+		add_child(trainer)
+		trainer.setup(_controller, team, _trainer_profile(DEFAULT_TRAINER_LEVEL))
+		_trainers.append(trainer)
 
 
-## Abilities centered on the caster only make sense with an enemy inside their area.
-func _worth_using(actor: BeastActor, ability: AbilityData) -> bool:
-	if AbilityRules.needs_target(ability) or ability.shape != AbilityData.Shape.CIRCLE:
-		return true
-	for other in _controller.get_actors():
-		if other.state.team != actor.state.team and other.state.is_alive():
-			var distance := Perception.flat_distance(actor.global_position, other.global_position)
-			if distance <= ability.area_size:
-				return true
-	return false
+func _apply_trainer_level() -> void:
+	var level_id: String = TRAINER_LEVELS[_trainer_level]
+	for trainer in _trainers:
+		trainer.enabled = level_id != ""
+		if level_id != "":
+			trainer.set_profile(_trainer_profile(_trainer_level))
 
 
-func _target_for(actor: BeastActor) -> BeastActor:
-	var best: BeastActor = null
-	var best_distance := INF
-	for other in _controller.get_actors():
-		if other.state.team == actor.state.team or not other.state.is_alive():
-			continue
-		if other.state == actor.state.current_target:
-			return other
-		var distance := actor.global_position.distance_to(other.global_position)
-		if distance < best_distance:
-			best_distance = distance
-			best = other
-	return best
+func _trainer_profile(level: int) -> TrainerProfile:
+	return load("res://data/trainers/%s.tres" % TRAINER_LEVELS[level]) as TrainerProfile
+
+
+func _trainer_label() -> String:
+	if TRAINER_LEVELS[_trainer_level] == "":
+		return "OFF"
+	return _trainer_profile(_trainer_level).display_name
