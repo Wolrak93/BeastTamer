@@ -46,6 +46,7 @@ func _ready() -> void:
 	_controller.arena_half_size = _arena.half_size
 	_arena.add_child(_controller)
 	_controller.hit.connect(_on_hit)
+	_controller.healed.connect(_on_healed)
 	_manager = BattleManager.new()
 	_manager.name = "BattleManager"
 	add_child(_manager)
@@ -94,6 +95,11 @@ func _on_hit(
 	_ability: AbilityData,
 ) -> void:
 	DamageNumber.spawn(_arena, target.global_position, result)
+
+
+func _on_healed(_healer: BeastActor, target: BeastActor, amount: int) -> void:
+	DamageNumber.spawn_heal(_arena, target.global_position, amount)
+	target.flash_heal()
 
 
 func _on_battle_ended(winner: int) -> void:

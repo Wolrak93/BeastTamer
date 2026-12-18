@@ -30,6 +30,8 @@ const DASH_DURATION := 0.3
 const HP_BAR_GAP := 0.3
 ## Spin speed of the taunt marker (radians per second).
 const TAUNT_SPIN := 3.0
+## Seconds the green glow stays after a heal.
+const HEAL_FLASH_TIME := 0.5
 ## Animation names tried in order (case-insensitive; exact match first, then partial).
 ## Covers Quaternius rigs: ground monsters (Idle/Walk/Run), flyers (Flying_Idle/Fast_Flying).
 const ANIM_IDLE: Array[String] = ["idle", "flying_idle"]
@@ -60,6 +62,7 @@ var _selected := false
 var _hovered := false
 var _targeted := false
 var _status_fx: Dictionary = {}  # AbilityData.Effect -> Node3D
+var _heal_flash_left := 0.0
 
 @onready var _nav_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _model_root: Node3D = $Model
@@ -227,20 +230,32 @@ func _handle_death() -> void:
 
 
 ## Thin HP bar just above the model's head (model heights differ a lot).
-## Whether the visual for a status effect (shield, buff, immobilize, taunt) is shown.
+## Whether the visual for a status effect (or the short heal flash for HEAL) is shown.
 func is_status_shown(effect: AbilityData.Effect) -> bool:
 	return _status_fx.has(effect) and (_status_fx[effect] as Node3D).visible
 
 
+## Shows a short green glow around the beast (a heal reached it).
+func flash_heal() -> void:
+	_heal_flash_left = HEAL_FLASH_TIME
+
+
 func _update_status_fx(delta: float) -> void:
+	_heal_flash_left = maxf(_heal_flash_left - delta, 0.0)
 	for effect: AbilityData.Effect in _status_fx:
-		(_status_fx[effect] as Node3D).visible = not _dead and state.has_status(effect)
+		var active := (
+			_heal_flash_left > 0.0
+			if effect == AbilityData.Effect.HEAL
+			else state.has_status(effect)
+		)
+		(_status_fx[effect] as Node3D).visible = not _dead and active
 	var taunt: Node3D = _status_fx[AbilityData.Effect.TAUNT]
 	if taunt.visible:
 		taunt.rotate_y(TAUNT_SPIN * delta)
 
 
-## Simple shapes per status: shield bubble, buff ring, root ring, taunt marker.
+## Simple shapes per status: shield bubble, buff ring, root ring, taunt marker, slow ring,
+## weaken aura, and the green heal flash.
 func _build_status_fx() -> void:
 	var height := maxf(MeshBounds.of(_model_root).end.y, 1.0)
 	var root := Node3D.new()
@@ -278,6 +293,27 @@ func _build_status_fx() -> void:
 	var taunt := _make_fx(diamond, Color(1.0, 0.25, 0.7, 1.0), 1.5)
 	taunt.position.y = _hp_bar.position.y + 0.4
 	_add_fx(root, AbilityData.Effect.TAUNT, taunt)
+
+	var frost := TorusMesh.new()
+	frost.inner_radius = 0.55
+	frost.outer_radius = 0.68
+	var slow := _make_fx(frost, Color(0.45, 0.7, 1.0, 0.9), 1.2)
+	slow.position.y = 0.1
+	_add_fx(root, AbilityData.Effect.SLOW, slow)
+
+	var haze := SphereMesh.new()
+	haze.radius = maxf(height * 0.55, 0.85)
+	haze.height = haze.radius * 2.0
+	var weaken := _make_fx(haze, Color(0.6, 0.25, 0.9, 0.2), 0.6)
+	weaken.position.y = height * 0.5
+	_add_fx(root, AbilityData.Effect.WEAKEN, weaken)
+
+	var glow := SphereMesh.new()
+	glow.radius = maxf(height * 0.65, 0.95)
+	glow.height = glow.radius * 2.0
+	var heal := _make_fx(glow, Color(0.35, 1.0, 0.45, 0.3), 1.5)
+	heal.position.y = height * 0.5
+	_add_fx(root, AbilityData.Effect.HEAL, heal)
 
 
 func _add_fx(root: Node3D, effect: AbilityData.Effect, node: Node3D) -> void:

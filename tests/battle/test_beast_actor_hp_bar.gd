@@ -62,6 +62,8 @@ func test_status_effects_are_shown_on_the_beast() -> void:
 		AbilityData.Effect.BUFF,
 		AbilityData.Effect.IMMOBILIZE,
 		AbilityData.Effect.TAUNT,
+		AbilityData.Effect.SLOW,
+		AbilityData.Effect.WEAKEN,
 	]:
 		assert_false(actor.is_status_shown(effect))
 		actor.state.add_status(effect, 0.2, 0.3)
@@ -111,3 +113,13 @@ func test_target_marker_hidden_when_dead() -> void:
 	actor.state.apply_damage(9999)
 	await wait_physics_frames(2)
 	assert_false((actor.get_node("TargetMarker") as Node3D).visible)
+
+
+func test_heal_flashes_briefly() -> void:
+	var actor := _spawn()
+	assert_false(actor.is_status_shown(AbilityData.Effect.HEAL))
+	actor.flash_heal()
+	await wait_physics_frames(2)
+	assert_true(actor.is_status_shown(AbilityData.Effect.HEAL))
+	await wait_seconds(BeastActor.HEAL_FLASH_TIME + 0.2)
+	assert_false(actor.is_status_shown(AbilityData.Effect.HEAL))
