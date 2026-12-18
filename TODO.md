@@ -82,5 +82,5 @@ code works, GUT tests pass, `./scripts/lint.ps1` is clean, user has tested and a
 - [x] First balancing pass (`docs/balance.md`)
 
 ## Cycle end
-- [ ] Full playtest + balance pass in `development`
-- [ ] Merge `development` → `master`, tag `v0.1`
+- [x] Full playtest + balance pass in `development`
+- [x] Merge `development` → `master`, tag `v0.1`
