@@ -39,7 +39,10 @@ func set_profile(profile: TrainerProfile) -> void:
 	var errors := DataValidator.validate_trainer_profile(profile)
 	assert(errors.is_empty(), str(errors))
 	_profile = profile
-	_brain = TrainerBrain.new(profile, _controller.get_calculator(), _stances, _rng_seed)
+	var heal_decay := _controller.get_config().heal_decay
+	_brain = TrainerBrain.new(
+		profile, _controller.get_calculator(), _stances, _rng_seed, heal_decay
+	)
 	_time_to_decision = 0.0
 
 

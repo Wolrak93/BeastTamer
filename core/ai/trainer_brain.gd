@@ -11,8 +11,9 @@ extends RefCounted
 ## 3. Focus target: best type matchup for its basic attack, wounded enemies preferred
 ##    (if the profile uses focus fire). Switches only to a clearly better target.
 ## 4. A special, unless the beast is busy with one: every useful option is scored
-##    (expected damage on every enemy hit + value of control / self effects). The best one
-##    is taken with the profile's decision quality, otherwise a random useful one.
+##    (expected damage on every enemy hit + value of its effect; heals by the HP they would
+##    restore). The best one is taken with the profile's decision quality, otherwise a
+##    random useful one.
 
 const Shape = AbilityData.Shape
 const Effect = AbilityData.Effect
@@ -30,21 +31,31 @@ const SHIELD_HP_FRACTION := 0.6
 const ENGAGE_SLACK := 1.0
 ## A new focus target must score this many times better than the current one.
 const FOCUS_SWITCH_MARGIN := 1.25
+## Heals are worth it only once the caster (or an ally in the area) misses at least this
+## share of its max HP.
+const HEAL_MISSING_FRACTION := 0.3
 
 var _profile: TrainerProfile
 var _calculator: DamageCalculator
 var _stances: Dictionary  # StringName -> StanceData
+var _heal_decay: float
 var _rng := RandomNumberGenerator.new()
 var _dodge_rolls: Dictionary = {}  # threat id -> { beast instance id -> bool }
 
 
 ## [param stances]: StanceData by id, for the stance ids named in [param profile].
+## [param heal_decay]: CombatConfig.heal_decay, so the brain sees heals fade (1 = no fading).
 func _init(
-	profile: TrainerProfile, calculator: DamageCalculator, stances: Dictionary, rng_seed: int = -1
+	profile: TrainerProfile,
+	calculator: DamageCalculator,
+	stances: Dictionary,
+	rng_seed: int = -1,
+	heal_decay: float = 1.0,
 ) -> void:
 	_profile = profile
 	_calculator = calculator
 	_stances = stances
+	_heal_decay = heal_decay
 	if rng_seed >= 0:
 		_rng.seed = rng_seed
 	else:
@@ -182,6 +193,9 @@ func _decide_special(p: Perception) -> TrainerOrder:
 func _collect_options(
 	p: Perception, slot: int, ability: AbilityData, options: Array[Array]
 ) -> void:
+	if ability.effect == Effect.HEAL:
+		_add_option(options, _heal_score(p, ability), slot, null)
+		return
 	if ability.shape == Shape.SELF:
 		_add_option(options, _self_score(p, ability), slot, null)
 		return
@@ -238,6 +252,27 @@ func _self_score(p: Perception, ability: AbilityData) -> float:
 	if not worth:
 		return 0.0
 	return ability.effect_duration * ability.effect_magnitude * SELF_SCORE_SCALE
+
+
+## Heal: the HP it would restore (no more than is missing) on the caster and, for an area
+## heal, on the living allies inside it. 0 unless one of them misses at least
+## HEAL_MISSING_FRACTION of its max HP.
+func _heal_score(p: Perception, ability: AbilityData) -> float:
+	var me := p.me.state
+	var targets: Array[BeastState] = [me]
+	if ability.shape == Shape.CIRCLE:
+		for ally in p.allies:
+			var here := p.me.position
+			var inside := AbilityRules.is_hit_by_area(ability, here, here, ally.position)
+			if inside and ally.state.is_alive():
+				targets.append(ally.state)
+	var restored := 0.0
+	var needed := false
+	for target in targets:
+		var missing := target.max_hp - target.hp
+		needed = needed or missing >= target.max_hp * HEAL_MISSING_FRACTION
+		restored += minf(AbilityRules.heal_amount(ability, me, target, _heal_decay), missing)
+	return restored if needed else 0.0
 
 
 func _is_under_attack(p: Perception) -> bool:
