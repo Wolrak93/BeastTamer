@@ -40,10 +40,10 @@ Plan: `docs/superpowers/plans/2026-12-18-loadout-data.md`
       moved to item 4: it needs heal abilities in data)
 
 ## 3. `feature/trainer-effects`
-- [ ] TrainerBrain scores heal (missing HP of caster / allies in the area, threshold),
+- [x] TrainerBrain scores heal (missing HP of caster / allies in the area, threshold),
       slow (per second, bonus vs ranged / fleeing targets), knockback (big bonus vs wind-up,
       ranged caster vs melee target), weaken (per second, bonus on the focus target)
-- [ ] Tests per effect score
+- [x] Tests per effect score
 
 ## 4. `feature/new-abilities`
 - [ ] The 18 abilities of spec §8 as `data/abilities/*.tres` (wind-ups per Cycle 1 conventions)
@@ -81,6 +81,11 @@ Plan: `docs/superpowers/plans/2026-12-18-loadout-data.md`
 - [ ] Balancing pass: beasts 40–60 % (default loadouts), abilities 40–60 % when equipped,
       0 timeouts in both modes; log in `docs/balance.md`
 - [ ] AI-vs-AI smoke test with random loadouts
+- [ ] Check: the AI's knockback interrupt bonus (+30) ignores how much wind-up is left; if knockbacks
+      often land too late, only count it when the wind-up outlasts reaction delay + own wind-up
+      (needs the remaining wind-up time in `Perception.BeastView`)
+- [ ] Note: balance runs vary from run to run (e.g. 25.3 s vs 26.5 s average on the same code);
+      compare several runs (`-Runs 3`) before drawing conclusions
 
 ## Cycle 2 end
 - [ ] Full playtest in `development`

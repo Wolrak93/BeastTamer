@@ -9,6 +9,8 @@ class BeastView:
 	extends RefCounted
 	var state: BeastState
 	var position: Vector3
+	## Whether this beast is winding up a special (a knockback would cancel it).
+	var winding_up := false
 
 	func _init(beast_state: BeastState, world_position: Vector3) -> void:
 		state = beast_state
