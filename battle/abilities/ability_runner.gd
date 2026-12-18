@@ -108,7 +108,8 @@ func _physics_process(delta: float) -> void:
 	for actor: BeastActor in _orders.keys():
 		_advance_order(actor, _orders[actor])
 	for actor: BeastActor in _casts.keys():
-		_advance_cast(actor, _casts[actor], delta)
+		if _casts.has(actor):  # a knockback earlier in this frame may have interrupted it
+			_advance_cast(actor, _casts[actor], delta)
 	for shot in _shots.duplicate():
 		_advance_shot(shot, delta)
 
@@ -313,6 +314,8 @@ func _hit(attacker: BeastActor, target: BeastActor, ability: AbilityData) -> voi
 		ability, attacker.state, target.state, _controller.get_calculator()
 	)
 	hit.emit(attacker, target, result, ability)
+	if ability.effect == Effect.KNOCKBACK and not result.evaded and target.state.is_alive():
+		_controller.knock_back(attacker, target, ability.effect_magnitude)
 
 
 func _living_enemies_of(actor: BeastActor) -> Array[BeastActor]:

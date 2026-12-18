@@ -77,3 +77,56 @@ func test_heal_wind_up_is_no_dodgeable_threat() -> void:
 	await wait_seconds(0.2)
 	assert_true(_controller.is_casting(a))
 	assert_eq(_controller.threats.size(), 0, "enemies must not dodge a heal")
+
+
+func _knockback(distance: float = 3.0) -> AbilityData:
+	var a := Fx.ability(&"shove", [D.BLUDGEONING], 5.0, 10.0)
+	a.reach = 2.5
+	a.effect = Effect.KNOCKBACK
+	a.effect_magnitude = distance
+	return a
+
+
+func test_knockback_pushes_the_target_away() -> void:
+	var a := _spawn(0, Vector3(0, 0, 1), [_knockback(3.0)])
+	var b := _spawn(1, Vector3(0, 0, -1))
+	assert_true(_controller.order_ability(a, 0, b))
+	await wait_seconds(0.6)
+	assert_lt(b.global_position.z, -3.5, "pushed about 3 m away from the caster")
+
+
+func test_knockback_interrupts_a_wind_up() -> void:
+	var blast := Fx.ability(&"blast", [D.FIRE], 10.0, 10.0)
+	blast.shape = Shape.CIRCLE
+	blast.reach = 0.0
+	blast.area_size = 3.0
+	blast.wind_up = 1.0
+	var a := _spawn(0, Vector3(0, 0, 1), [_knockback()])
+	var b := _spawn(1, Vector3(0, 0, -1), [blast])
+	assert_true(_controller.order_ability(b, 0))
+	await wait_seconds(0.1)
+	assert_true(_controller.is_casting(b))
+	assert_true(_controller.order_ability(a, 0, b))
+	await wait_seconds(0.2)
+	assert_false(_controller.is_casting(b), "the wind-up was cancelled")
+	await wait_seconds(1.2)
+	assert_eq(a.state.hp, a.state.max_hp, "the cancelled blast never went off")
+	assert_eq(_controller.threats.size(), 0)
+
+
+func test_knockback_moves_an_immobilized_target() -> void:
+	var a := _spawn(0, Vector3(0, 0, 1), [_knockback(3.0)])
+	var b := _spawn(1, Vector3(0, 0, -1))
+	b.state.add_status(Effect.IMMOBILIZE, 10.0)
+	assert_true(_controller.order_ability(a, 0, b))
+	await wait_seconds(0.6)
+	assert_lt(b.global_position.z, -3.5)
+
+
+func test_knockback_ends_a_move_order() -> void:
+	var a := _spawn(0, Vector3(0, 0, 1), [_knockback(3.0)])
+	var b := _spawn(1, Vector3(0, 0, -1))
+	_controller.order_move(b, Vector3(10, 0, 10))
+	assert_true(_controller.order_ability(a, 0, b))
+	await wait_seconds(0.2)
+	assert_false(_controller.has_manual_order(b), "else its brain would stay paused for good")
