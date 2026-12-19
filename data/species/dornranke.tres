@@ -17,6 +17,7 @@ script = ExtResource("1_25xb7")
 id = &"dornranke_basic"
 display_name = "Basic attack"
 damage_types = Array[int]([1])
+category = 2
 power = 8.0
 cooldown = 1.4
 reach = 7.0

@@ -2,6 +2,10 @@ extends RefCounted
 ## Builders for test data. Use via: const Fx = preload("res://tests/helpers/fixtures.gd")
 
 const D = DamageType.Type
+## Every non-HP stat of Fx.stats(), and its dodge reference: a neutral matchup.
+const NEUTRAL_STAT := 10
+## Move speed of Fx.stats() beasts (m/s).
+const MOVE_SPEED := 4.0
 
 
 static func creature_type(
@@ -32,6 +36,7 @@ static func ability(
 	a.display_name = String(id).capitalize()
 	a.damage_types.assign(damage_types)
 	a.power = power
+	a.category = AbilityData.Category.MELEE
 	a.cooldown = cooldown
 	a.shape = AbilityData.Shape.SINGLE
 	a.reach = 2.0
@@ -47,25 +52,49 @@ static func species(creature_types: Array = []) -> BeastSpeciesData:
 	if creature_types.is_empty():
 		creature_types = [creature_type()]
 	s.creature_types.assign(creature_types)
-	s.move_speed = 4.0
-	s.reflex = 0.5
 	s.basic_attack = ability(&"basic", [D.BLUDGEONING], 5.0, 1.0)
 	return s
 
 
 ## Explicit battle stats: HP [param hp], Strength [param strength], Toughness [param toughness],
-## every other stat 10, level 128 and level factor [param level_factor]. With the defaults a
+## every other stat 10, level 128 and level factor [param level_factor]. [param others] maps
+## further Stat.Type values to values and wins over the other arguments. With the defaults a
 ## neutral hit deals exactly its power.
+## Move speed 4 m/s, cooldown factor 1, dodge reference 10.
 static func stats(
-	hp: int = 100, strength: int = 10, toughness: int = 10, level_factor: float = 1.0
+	hp: int = 100,
+	strength: int = 10,
+	toughness: int = 10,
+	level_factor: float = 1.0,
+	others: Dictionary = {},
 ) -> StatBlock:
 	var values: Array[int] = []
 	values.resize(Stat.Type.size())
-	values.fill(10)
+	values.fill(NEUTRAL_STAT)
 	values[Stat.Type.HP] = hp
 	values[Stat.Type.STRENGTH] = strength
 	values[Stat.Type.TOUGHNESS] = toughness
-	return StatBlock.new(128, values, level_factor)
+	for stat: int in others:
+		values[stat] = others[stat]
+	return StatBlock.new(128, values, level_factor, MOVE_SPEED, 1.0, NEUTRAL_STAT)
+
+
+## Fx.stats() with cooldown factor [param factor] (Speed effect, Combat model v2 spec §3.4).
+static func stats_with_cooldown_factor(factor: float) -> StatBlock:
+	var neutral := stats()
+	var values: Array[int] = []
+	for stat in Stat.all():
+		values.append(neutral.get_value(stat))
+	return StatBlock.new(128, values, 1.0, MOVE_SPEED, factor, NEUTRAL_STAT)
+
+
+## Fx.stats() with dodge reference [param reference] (Combat model v2 spec §3.5).
+static func stats_with_dodge_reference(reference: int) -> StatBlock:
+	var neutral := stats()
+	var values: Array[int] = []
+	for stat in Stat.all():
+		values.append(neutral.get_value(stat))
+	return StatBlock.new(128, values, 1.0, MOVE_SPEED, 1.0, reference)
 
 
 static func beast(
@@ -76,12 +105,12 @@ static func beast(
 	return BeastState.new(species_data, team, stat_block if stat_block != null else stats())
 
 
-## A beast whose basic attack reaches [param reach] meters (2 = melee, 7 = ranged).
-static func beast_with_reach(reach: float, team: int = 0, reflex: float = 0.5) -> BeastState:
+## A beast whose basic attack reaches [param reach] meters (2 = melee, 7 = ranged), with
+## Reflex [param reflex] (NEUTRAL_STAT: dodges a neutral attacker half of the time).
+static func beast_with_reach(reach: float, team: int = 0, reflex: int = NEUTRAL_STAT) -> BeastState:
 	var s := species()
 	s.basic_attack.reach = reach
-	s.reflex = reflex
-	return BeastState.new(s, team, stats())
+	return BeastState.new(s, team, stats(100, 10, 10, 1.0, {Stat.Type.REFLEX: reflex}))
 
 
 ## Builds a Perception for [param me] at [param my_pos].

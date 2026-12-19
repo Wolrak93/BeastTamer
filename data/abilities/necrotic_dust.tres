@@ -7,6 +7,7 @@ script = ExtResource("1_v6c23")
 id = &"necrotic_dust"
 display_name = "Necrotic Dust"
 damage_types = Array[int]([9])
+category = 2
 power = 14.0
 cooldown = 10.0
 wind_up = 0.7

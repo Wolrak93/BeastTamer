@@ -27,6 +27,8 @@ class ThreatView:
 	var radius: float
 	var time_left: float
 	var source_team: int
+	## The caster's StatBlock.dodge_reference: what a defender's Reflex is compared with.
+	var source_dodge_reference: int
 	var direction: Vector3
 	var angle_deg: float
 
@@ -36,6 +38,7 @@ class ThreatView:
 		area_radius: float,
 		seconds_left: float,
 		team: int,
+		source_reference: int,
 		cone_direction: Vector3 = Vector3.ZERO,
 		cone_angle_deg: float = 360.0,
 	) -> void:
@@ -44,6 +47,7 @@ class ThreatView:
 		radius = area_radius
 		time_left = seconds_left
 		source_team = team
+		source_dodge_reference = source_reference
 		direction = cone_direction
 		angle_deg = cone_angle_deg
 

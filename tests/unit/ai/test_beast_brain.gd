@@ -3,6 +3,8 @@ extends GutTest
 
 const Fx = preload("res://tests/helpers/fixtures.gd")
 const Kind = Intent.Kind
+## Reflex that always dodges: the brain caps the chance at 0.95.
+const SURE_REFLEX := 1000000
 
 var _brain: BeastBrain
 
@@ -11,8 +13,10 @@ func before_each() -> void:
 	_brain = BeastBrain.new(12345)
 
 
-func _threat(id: int, center: Vector3, radius: float = 2.0) -> Perception.ThreatView:
-	return Perception.ThreatView.new(id, center, radius, 0.8, 1)
+func _threat(
+	id: int, center: Vector3, radius: float = 2.0, source_reference: int = Fx.NEUTRAL_STAT
+) -> Perception.ThreatView:
+	return Perception.ThreatView.new(id, center, radius, 0.8, 1, source_reference)
 
 
 # --- basics -------------------------------------------------------------------
@@ -153,7 +157,7 @@ func test_protector_engages_enemy_attacking_partner() -> void:
 
 
 func test_dodges_threat_covering_it() -> void:
-	var me := Fx.beast_with_reach(2.0, 0, 1.0)
+	var me := Fx.beast_with_reach(2.0, 0, SURE_REFLEX)
 	me.set_stance(Fx.stance(&"evasive"))
 	var p := Fx.perception(me, Vector3.ZERO, [], [[Fx.beast(null, 1), Vector3(0, 0, -1.5)]])
 	p.threats.append(_threat(1, Vector3(0.5, 0, 0), 2.0))
@@ -163,14 +167,14 @@ func test_dodges_threat_covering_it() -> void:
 
 
 func test_ignores_threat_not_covering_it() -> void:
-	var me := Fx.beast_with_reach(2.0, 0, 1.0)
+	var me := Fx.beast_with_reach(2.0, 0, SURE_REFLEX)
 	var p := Fx.perception(me, Vector3.ZERO, [], [[Fx.beast(null, 1), Vector3(0, 0, -1.5)]])
 	p.threats.append(_threat(1, Vector3(10, 0, 0), 2.0))
 	assert_ne(_brain.decide(p).kind, Kind.DODGE)
 
 
 func test_no_dodge_while_dodge_on_cooldown() -> void:
-	var me := Fx.beast_with_reach(2.0, 0, 1.0)
+	var me := Fx.beast_with_reach(2.0, 0, SURE_REFLEX)
 	me.cooldowns.start(BeastBrain.DODGE_COOLDOWN_KEY, 2.0)
 	var p := Fx.perception(me, Vector3.ZERO, [], [[Fx.beast(null, 1), Vector3(0, 0, -1.5)]])
 	p.threats.append(_threat(1, Vector3.ZERO, 2.0))
@@ -178,28 +182,46 @@ func test_no_dodge_while_dodge_on_cooldown() -> void:
 
 
 func test_dodge_roll_is_made_once_per_threat() -> void:
-	var me := Fx.beast_with_reach(2.0, 0, 0.0)  # reflex 0: the roll fails
+	var me := Fx.beast_with_reach(2.0, 0, 1)
 	var p := Fx.perception(me, Vector3.ZERO, [], [[Fx.beast(null, 1), Vector3(0, 0, -1.5)]])
-	p.threats.append(_threat(7, Vector3.ZERO, 2.0))
+	p.threats.append(_threat(7, Vector3.ZERO, 2.0, SURE_REFLEX))  # chance ~0: the roll fails
 	assert_ne(_brain.decide(p).kind, Kind.DODGE)
-	me.species.reflex = 1.0  # even if it would succeed now, the decision is cached
-	assert_ne(_brain.decide(p).kind, Kind.DODGE)
+	me.stats = Fx.stats(100, 10, 10, 1.0, {Stat.Type.REFLEX: SURE_REFLEX * 1000})  # chance at the cap
+	assert_ne(_brain.decide(p).kind, Kind.DODGE, "the first roll is cached")
 
 
 func test_evasive_dodges_far_more_often_than_reckless() -> void:
 	var evasive_dodges := _count_dodges(&"evasive", 300)
 	var reckless_dodges := _count_dodges(&"reckless", 300)
-	assert_gt(evasive_dodges, 220, "evasive: reflex 0.5 x 1.8 = 0.9")
-	assert_lt(reckless_dodges, 90, "reckless: reflex 0.5 x 0.3 = 0.15")
+	assert_gt(evasive_dodges, 220, "evasive: 10 / (10 + 10) x 1.8 = 0.9")
+	assert_lt(reckless_dodges, 90, "reckless: 0.5 x 0.3 = 0.15")
 
 
 func _count_dodges(stance_id: StringName, trials: int) -> int:
 	var dodges := 0
 	for i in trials:
-		var me := Fx.beast_with_reach(2.0, 0, 0.5)
+		var me := Fx.beast_with_reach(2.0)
 		me.set_stance(Fx.stance(stance_id))
 		var p := Fx.perception(me, Vector3.ZERO, [], [[Fx.beast(null, 1), Vector3(0, 0, -1.5)]])
 		p.threats.append(_threat(i, Vector3.ZERO, 2.0))
+		if _brain.decide(p).kind == Kind.DODGE:
+			dodges += 1
+	return dodges
+
+
+func test_dodge_chance_compares_reflex_with_the_attacker() -> void:
+	var weak := _count_dodges_against(10, 30, 400)  # 10 / 40 = 0.25
+	var strong := _count_dodges_against(30, 10, 400)  # 30 / 40 = 0.75
+	assert_between(weak, 60, 140)
+	assert_between(strong, 260, 340)
+
+
+func _count_dodges_against(reflex: int, source_reference: int, trials: int) -> int:
+	var dodges := 0
+	for i in trials:
+		var me := Fx.beast_with_reach(2.0, 0, reflex)
+		var p := Fx.perception(me, Vector3.ZERO, [], [[Fx.beast(null, 1), Vector3(0, 0, -1.5)]])
+		p.threats.append(_threat(i, Vector3.ZERO, 2.0, source_reference))
 		if _brain.decide(p).kind == Kind.DODGE:
 			dodges += 1
 	return dodges

@@ -42,7 +42,9 @@ func _enemy(creature_types: Array = []) -> BeastState:
 
 func _threatened(me: BeastState, source_team: int = 0, id: int = 1) -> Perception:
 	var p := Fx.perception(me, Vector3.ZERO, [], [[_enemy(), Vector3(0, 0, -3)]])
-	p.threats.append(Perception.ThreatView.new(id, Vector3(0, 0, -1), 2.5, 0.6, source_team))
+	p.threats.append(
+		Perception.ThreatView.new(id, Vector3(0, 0, -1), 2.5, 0.6, source_team, Fx.NEUTRAL_STAT)
+	)
 	return p
 
 

@@ -40,8 +40,9 @@ static func can_cast(caster: BeastState, ability: AbilityData) -> bool:
 	return caster.is_alive() and caster.cooldowns.is_ready(ability.id)
 
 
+## Starts the cooldown of [param ability], scaled by the caster's Speed (cooldown factor).
 static func start_cooldown(caster: BeastState, ability: AbilityData) -> void:
-	caster.cooldowns.start(ability.id, ability.cooldown)
+	caster.cooldowns.start(ability.id, ability.cooldown * caster.stats.cooldown_factor)
 
 
 ## Center of a CIRCLE: the aimed point, or the caster for self-centered circles.

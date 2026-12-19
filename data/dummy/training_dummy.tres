@@ -10,6 +10,7 @@ script = ExtResource("1_ability")
 id = &"training_dummy_basic"
 display_name = "Basic attack"
 damage_types = Array[int]([2])
+category = 1
 power = 1.0
 cooldown = 1.0
 
@@ -19,6 +20,4 @@ id = &"training_dummy"
 display_name = "Training Dummy"
 creature_types = Array[ExtResource("2_type")]([ExtResource("3_beast")])
 training_dummy = true
-move_speed = 1.0
-reflex = 0.0
 basic_attack = SubResource("Resource_basic")

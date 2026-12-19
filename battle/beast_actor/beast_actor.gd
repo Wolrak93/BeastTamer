@@ -212,7 +212,7 @@ func _compute_move_velocity(delta: float) -> Vector3:
 	direction.y = 0.0
 	if direction.length_squared() < 0.0001:
 		return Vector3.ZERO
-	return direction.normalized() * state.species.move_speed * state.get_move_speed_multiplier()
+	return direction.normalized() * state.stats.move_speed * state.get_move_speed_multiplier()
 
 
 func _handle_death() -> void:

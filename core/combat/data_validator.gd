@@ -5,6 +5,7 @@ extends RefCounted
 
 const Shape = AbilityData.Shape
 const Effect = AbilityData.Effect
+const Category = AbilityData.Category
 
 
 static func validate_ability(ability: AbilityData) -> Array[String]:
@@ -22,6 +23,8 @@ static func validate_ability(ability: AbilityData) -> Array[String]:
 		errors.append("%s: non-damaging ability must not have a damage type" % label)
 	if _has_duplicates(ability.damage_types):
 		errors.append("%s: duplicate damage types" % label)
+	if ability.is_damaging():
+		errors.append_array(_validate_category(ability, label))
 
 	if ability.cooldown <= 0.0:
 		errors.append("%s: cooldown must be > 0" % label)
@@ -90,6 +93,16 @@ static func validate_stat_config(config: StatConfig) -> Array[String]:
 				% [StatFormula.MIN_LEVEL, StatFormula.MAX_LEVEL]
 			)
 		)
+	if config.base_move_speed <= 0.0:
+		errors.append("StatConfig: base_move_speed must be > 0")
+	if config.move_exponent < 0.0:
+		errors.append("StatConfig: move_exponent must not be negative")
+	if config.move_min <= 0.0 or config.move_min > config.move_max:
+		errors.append("StatConfig: need 0 < move_min <= move_max")
+	if config.cooldown_exponent < 0.0:
+		errors.append("StatConfig: cooldown_exponent must not be negative")
+	if config.cooldown_min <= 0.0 or config.cooldown_min > config.cooldown_max:
+		errors.append("StatConfig: need 0 < cooldown_min <= cooldown_max")
 	return errors
 
 
@@ -198,8 +211,6 @@ static func validate_species(species: BeastSpeciesData) -> Array[String]:
 	elif _has_duplicates(species.creature_types):
 		errors.append("%s: duplicate creature types" % label)
 
-	if species.move_speed <= 0.0:
-		errors.append("%s: move_speed must be > 0" % label)
 	for stat in Stat.all():
 		var base := species.get_base(stat)
 		if base < StatFormula.MIN_BASE or base > StatFormula.MAX_BASE:
@@ -209,8 +220,6 @@ static func validate_species(species: BeastSpeciesData) -> Array[String]:
 					% [label, Stat.display_name(stat), StatFormula.MIN_BASE, StatFormula.MAX_BASE]
 				)
 			)
-	if species.reflex < 0.0 or species.reflex > 1.0:
-		errors.append("%s: reflex must be between 0 and 1" % label)
 	if species.model_scale <= 0.0:
 		errors.append("%s: model_scale must be > 0" % label)
 
@@ -348,6 +357,19 @@ static func _validate_pool(species: BeastSpeciesData, label: String) -> Array[St
 	for ability in pool:
 		if not species.specials.has(ability):
 			errors.append_array(validate_ability(ability))
+	return errors
+
+
+## Combat model v2 spec §5.1: a damaging ability needs a category; a projectile is never
+## melee, a damaging dash always is.
+static func _validate_category(ability: AbilityData, label: String) -> Array[String]:
+	var errors: Array[String] = []
+	if ability.category == Category.NONE:
+		errors.append("%s: damaging ability needs a category" % label)
+	elif ability.shape == Shape.PROJECTILE and ability.category == Category.MELEE:
+		errors.append("%s: a projectile cannot be a melee attack" % label)
+	elif ability.shape == Shape.DASH and ability.category != Category.MELEE:
+		errors.append("%s: a damaging dash must be a melee attack" % label)
 	return errors
 
 

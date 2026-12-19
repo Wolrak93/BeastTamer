@@ -13,6 +13,44 @@ const BASE_VALUES := {
 	&"aschmotte": [85, 105, 75, 90, 105, 120, 85, 115, 120],
 }
 
+## Combat model v2 spec §5.1: category of every damaging ability (1 melee, 2 ranged, 3 mental).
+const CATEGORIES := {
+	&"acid_bite": 1,
+	&"arc_bolt": 2,
+	&"boulder_toss": 2,
+	&"bramble_snare": 2,
+	&"caustic_seed": 2,
+	&"chill_touch": 1,
+	&"chilling_mist": 2,
+	&"crushing_pressure": 1,
+	&"dash": 1,
+	&"fire_breath": 2,
+	&"flame_blade": 1,
+	&"frost_wave": 2,
+	&"necrotic_dust": 2,
+	&"numbing_sting": 1,
+	&"quake": 1,
+	&"repulsor_pulse": 2,
+	&"rock_smash": 1,
+	&"shock_field": 2,
+	&"shoulder_charge": 1,
+	&"sonic_screech": 2,
+	&"spore_cloud": 2,
+	&"tail_slam": 1,
+	&"thorn_volley": 2,
+	&"thunder_roar": 3,
+	&"tidal_slam": 1,
+	&"water_jet": 2,
+	&"wing_gust": 2,
+	&"withering_curse": 3,
+	&"aschmotte_basic": 1,
+	&"dornranke_basic": 2,
+	&"felsbrecher_basic": 1,
+	&"funkenwerk_basic": 2,
+	&"gezeitenschlund_basic": 1,
+	&"glutschwinge_basic": 1,
+}
+
 
 func _load_all(dir_path: String) -> Array[Resource]:
 	var resources: Array[Resource] = []
@@ -184,3 +222,17 @@ func test_training_dummy_is_average() -> void:
 	var dummy: BeastSpeciesData = load(DUMMY_PATH)
 	for stat in Stat.all():
 		assert_eq(dummy.get_base(stat), 100, Stat.display_name(stat))
+
+
+func test_damaging_abilities_have_their_category() -> void:
+	var damaging: Array[AbilityData] = []
+	for ability: AbilityData in _load_all("res://data/abilities"):
+		if ability.is_damaging():
+			damaging.append(ability)
+	for species: BeastSpeciesData in _load_all("res://data/species"):
+		damaging.append(species.basic_attack)
+	assert_eq(damaging.size(), CATEGORIES.size())
+	for ability in damaging:
+		assert_true(CATEGORIES.has(ability.id), "%s has no expected category" % ability.id)
+		if CATEGORIES.has(ability.id):
+			assert_eq(int(ability.category), CATEGORIES[ability.id], str(ability.id))

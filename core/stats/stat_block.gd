@@ -1,21 +1,40 @@
 class_name StatBlock
 extends RefCounted
 ## The nine computed stats of one beast in battle, with its level and the damage multiplier
-## of its level (Combat model v2 spec §3.2, §4.2).
+## of its level (Combat model v2 spec §3.2, §4.2). It also holds the values derived from them
+## once per beast: move speed, cooldown factor and dodge reference (spec §3.4, §3.5).
 
 var level: int
 ## Multiplies the damage of this beast's attacks (StatFormula.level_factor).
 var level_factor: float
+## Meters per second from Speed (StatFormula.move_speed).
+var move_speed: float
+## Multiplies every cooldown this beast starts (StatFormula.cooldown_factor).
+var cooldown_factor: float
+## The reference stat of this beast's level: a defender whose Reflex equals it dodges this
+## beast's telegraphed attacks half of the time before stance (Combat model v2 spec §3.5).
+var dodge_reference: int
 var _values: Array[int] = []
 
 
-## [param values]: one value per Stat.Type, in Stat.Type order.
-func _init(beast_level: int, values: Array[int], factor: float) -> void:
+## [param values]: one value per Stat.Type, in Stat.Type order. The other arguments are the
+## precomputed values of [method compute].
+func _init(
+	beast_level: int,
+	values: Array[int],
+	factor: float,
+	move: float,
+	cooldown: float,
+	reference: int,
+) -> void:
 	assert(values.size() == Stat.Type.size(), "StatBlock needs one value per stat")
 	assert(values.all(func(v: int) -> bool: return v >= 1), "StatBlock values must be >= 1")
 	level = beast_level
 	_values = values.duplicate()
 	level_factor = factor
+	move_speed = move
+	cooldown_factor = cooldown
+	dodge_reference = reference
 
 
 ## The stats of [param species] at [param beast_level], with the IV and training
@@ -30,7 +49,12 @@ static func compute(species: BeastSpeciesData, beast_level: int, config: StatCon
 			values.append(StatFormula.hp(base, iv, training, beast_level))
 		else:
 			values.append(StatFormula.stat(base, iv, training, beast_level))
-	return StatBlock.new(beast_level, values, StatFormula.level_factor(beast_level, config))
+	var speed := values[Stat.Type.SPEED]
+	var factor := StatFormula.level_factor(beast_level, config)
+	var move := StatFormula.move_speed(speed, beast_level, config)
+	var cooldown := StatFormula.cooldown_factor(speed, beast_level, config)
+	var reference := StatFormula.reference_stat(beast_level, config)
+	return StatBlock.new(beast_level, values, factor, move, cooldown, reference)
 
 
 ## The value of [param stat] (a Stat.Type).

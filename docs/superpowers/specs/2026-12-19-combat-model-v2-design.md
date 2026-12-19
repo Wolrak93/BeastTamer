@@ -95,7 +95,8 @@ move_speed (m/s)  = clamp(StatConfig.base_move_speed · r ^ move_exponent, move_
 cooldown_factor   = clamp(1 / r ^ cooldown_exponent, cooldown_min (0.8), cooldown_max (1.2))
 ```
 
-- `cooldown_factor` multiplies every cooldown the beast starts, both specials and the basic-attack rate.
+- `cooldown_factor` multiplies every ability cooldown the beast starts, both specials and the
+  basic-attack rate. The dodge cooldowns (autonomous and "Dodge now!") are not affected.
   The flat curve keeps Speed from becoming a straight damage-per-second multiplier.
 - Initial values are chosen so that today's move speeds (3.2–5.0 m/s) are reproduced by the new base
   values. They are tuned in the balancing pass.
@@ -104,13 +105,14 @@ cooldown_factor   = clamp(1 / r ^ cooldown_exponent, cooldown_min (0.8), cooldow
 ### 3.5 Reflex
 
 ```
-dodge_chance = clamp(reflex / (reflex + reference(L_attacker)) · stance.dodge_chance_multiplier,
+dodge_chance = clamp(reflex / (reflex + attacker.dodge_reference) · stance.dodge_chance_multiplier,
                      0, MAX_DODGE_CHANCE)
 ```
 
 - At equal level, average reflex gives about 50 %, the same as today's default `reflex = 0.5`.
 - A much stronger attacker is harder to dodge, and a weaker one is easier.
-- The telegraphed threat must therefore carry its caster's level next to its `source_team`.
+- `dodge_reference` is `reference(L)` of the attacker, precomputed in its `StatBlock`. Every
+  telegraphed threat carries it as `source_dodge_reference`, so the brain needs no `StatConfig`.
 - `MAX_DODGE_CHANCE` (0.95) and the stance multipliers stay as they are.
 
 ## 4. Damage
@@ -291,8 +293,8 @@ The training dummy has Reflex 100 in its data, but it never acts or dodges (Cycl
 |---|---|
 | `Stat` | Enum of the nine stats, plus display names |
 | `StatConfig` (Resource, `data/stat_config.tres`) | `reference_base`, `iv_placeholder`, `training_placeholder`, `damage_scale`, `base_move_speed`, `move_exponent`, `move_min`, `move_max`, `cooldown_exponent`, `cooldown_min`, `cooldown_max` |
-| `StatFormula` | Static functions: `stat(base, iv, training, level)`, `hp(...)`, `reference_stat(level)` (not `reference`: that name is taken by `RefCounted`), `reference_hp(level)`, `level_factor(level)`, `move_speed(speed, level)`, `cooldown_factor(speed, level)`, `dodge_chance(reflex, attacker_level, stance_multiplier)`. All take a `StatConfig`. |
-| `StatBlock` | The nine computed values of one beast, built from species base values, level and config |
+| `StatFormula` | Static functions: `stat(base, iv, training, level)`, `hp(...)`, `reference_stat(level)` (not `reference`: that name is taken by `RefCounted`), `reference_hp(level)`, `level_factor(level)`, `move_speed(speed, level)`, `cooldown_factor(speed, level)`, `dodge_chance(reflex, attacker_reference)`. `stat`, `hp` and `dodge_chance` need no `StatConfig`; the others take one. |
+| `StatBlock` | The nine computed values of one beast, built from species base values, level and config, and the precomputed `level_factor`, `move_speed`, `cooldown_factor`, `dodge_reference` |
 
 ### 8.2 Changes to existing code
 
@@ -305,7 +307,7 @@ The training dummy has Reflex 100 in its data, but it never acts or dodges (Cycl
 | `DamageCalculator` | Picks the stat pair by category and applies the level factor |
 | `AbilityRules`, `CombatRules` | Cooldowns and the basic-attack rate are multiplied by the cooldown factor |
 | `BeastActor` | Move speed comes from the Speed stat |
-| `BeastBrain` | Dodge chance from Reflex and the threat caster's level; threats carry `source_level` |
+| `BeastBrain` | Dodge chance from Reflex against the threat's `source_dodge_reference` (the caster's `StatBlock.dodge_reference`) |
 | `DataValidator` | Category rules (§5.1); base values 1–255; level 1–256; `MAX_POOL` 7 |
 | `TeamMember`, `BattleSetup` | `level` per member (1–256), used to build `BeastState` |
 | Team select | Beast level per team (default 128), separate from the trainer level; the info area shows the selected species' nine stats at that level |
