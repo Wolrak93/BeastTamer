@@ -3,8 +3,8 @@ extends Button
 ## A tile of the team select roster: a species (live portrait, name, creature types) or a
 ## text entry (Random, Training Dummy). Disabled = greyed out.
 
-const SIZE := Vector2(150, 160)
-const PORTRAIT_SIZE := 96
+const SIZE := Vector2(140, 120)
+const PORTRAIT_SIZE := 72
 
 ## The species of this tile; null for a text entry.
 var species: BeastSpeciesData

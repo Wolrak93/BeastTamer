@@ -11,12 +11,14 @@ signal reset_requested
 const KEYS: Array[String] = ["Q", "W", "E", "R"]
 const NO_KEY := "–"
 const BUTTON_SIZE := Vector2(150, 52)
+## Buttons per row: two rows of 3 keep the panel narrow enough for the screen.
+const COLUMNS := 3
 const BACKGROUND := Color(0.06, 0.07, 0.09, 0.9)
 const EQUIPPED_COLOR := Color(0.2, 0.45, 0.85)
 const IDLE_COLOR := Color(0.16, 0.17, 0.2)
 
 var _title: Label
-var _row: HBoxContainer
+var _grid: GridContainer
 var _reset: Button
 var _buttons: Array[Button] = []
 
@@ -38,9 +40,11 @@ func _init() -> void:
 	_reset.pressed.connect(func() -> void: reset_requested.emit())
 	header.add_child(_reset)
 	box.add_child(header)
-	_row = HBoxContainer.new()
-	_row.add_theme_constant_override("separation", 6)
-	box.add_child(_row)
+	_grid = GridContainer.new()
+	_grid.columns = COLUMNS
+	_grid.add_theme_constant_override("h_separation", 6)
+	_grid.add_theme_constant_override("v_separation", 6)
+	box.add_child(_grid)
 	add_child(box)
 
 
@@ -94,7 +98,7 @@ func _show_pool(member: TeamMember, editable: bool) -> void:
 		if editable:
 			button.pressed.connect(func() -> void: ability_toggled.emit(ability))
 		button.mouse_entered.connect(func() -> void: ability_hovered.emit(ability))
-		_row.add_child(button)
+		_grid.add_child(button)
 		_buttons.append(button)
 
 
