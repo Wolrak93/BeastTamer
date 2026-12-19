@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"prism_beam"
+display_name = "Prism Beam"
+damage_types = Array[int]([10])
+category = 2
+power = 12.0
+cooldown = 5.0
+wind_up = 0.3
+shape = 1
+reach = 9.0
+projectile_speed = 18.0
