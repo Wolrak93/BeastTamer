@@ -89,6 +89,7 @@ func test_report_sorts_by_win_rate_and_marks_outliers() -> void:
 	assert_true(best_line.ends_with("*"), "100 % is outside the band")
 	assert_false(middle_line.ends_with("*"), "50 % is inside the band")
 	assert_string_contains(_line_of(report, "stray"), "-", "no win rate without games")
+	assert_false(_line_of(report, "stray").ends_with("*"), "never equipped = no outlier")
 
 
 func test_team_loadouts_list_basic_attack_then_loadout() -> void:

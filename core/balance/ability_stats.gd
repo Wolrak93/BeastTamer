@@ -5,7 +5,9 @@ extends RefCounted
 ## - its damage and healing per battle equipped
 ## - how many of its knockback hits interrupted a wind-up
 ## Basic attacks count as equipped by every beast that has them. Abilities are keyed by id,
-## so an ability that two species share adds up over both.
+## so an ability that two species share adds up over both. Games are counted per beast that has
+## the ability: one on both sides of a battle counts one win and one loss. (With the current data
+## the pools share no ids.)
 
 ## Target band for the win rate when equipped (spec §9): no must-pick, no never-pick.
 const TARGET_MIN := 0.4
@@ -21,7 +23,9 @@ var _interrupts: Dictionary = {}  # ability id -> int
 
 ## The ability ids every beast of a battle fights with. Per team (index = team id) there is
 ## one Array per member: its basic attack first, then its loadout (the default loadout when
-## none was chosen). [param setup] must be resolved, so it has no Random members.
+## none was chosen). [param setup] must be resolved, so it has no Random members. Training
+## dummies are not expected (the balance run has none): their listed loadout would be the
+## species' specials, which a dummy does not use in battle.
 static func team_loadouts(setup: BattleSetup) -> Array:
 	var result := []
 	for team in setup.teams:
@@ -54,6 +58,7 @@ func record_damage(id: StringName, amount: int) -> void:
 	_hits[id] = _hits.get(id, 0) + 1
 
 
+## HP that a heal of [param id] restored (all targets).
 func record_healing(id: StringName, amount: int) -> void:
 	_healing[id] = _healing.get(id, 0) + amount
 
@@ -134,7 +139,7 @@ func report() -> String:
 
 func _ids_by_win_rate() -> Array:
 	var seen := {}
-	for source: Dictionary in [_games, _damage, _healing]:
+	for source: Dictionary in [_games, _damage, _healing, _interrupts]:
 		for id: StringName in source:
 			seen[id] = true
 	var ids := seen.keys()

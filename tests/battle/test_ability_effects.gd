@@ -46,7 +46,8 @@ func _heal(shape: Shape, magnitude: float, area: float = 0.0, wind_up: float = 0
 
 
 func test_self_heal_restores_the_caster() -> void:
-	var a := _spawn(0, Vector3.ZERO, [_heal(Shape.SELF, 0.25)])
+	var heal := _heal(Shape.SELF, 0.25)
+	var a := _spawn(0, Vector3.ZERO, [heal])
 	a.state.apply_damage(50)
 	watch_signals(_controller)
 	assert_true(_controller.order_ability(a, 0))
@@ -54,11 +55,12 @@ func test_self_heal_restores_the_caster() -> void:
 	assert_eq(a.state.hp, 75.0)
 	var params: Array = get_signal_parameters(_controller, "healed", 0)
 	assert_eq(params.slice(0, 3), [a, a, 25])
-	assert_eq((params[3] as AbilityData).effect, AbilityData.Effect.HEAL, "the heal is named")
+	assert_eq((params[3] as AbilityData).id, heal.id, "the heal is named")
 
 
 func test_area_heal_reaches_only_allies_in_the_area() -> void:
-	var a := _spawn(0, Vector3.ZERO, [_heal(Shape.CIRCLE, 0.2, 4.0)])
+	var heal := _heal(Shape.CIRCLE, 0.2, 4.0)
+	var a := _spawn(0, Vector3.ZERO, [heal])
 	var near := _spawn(0, Vector3(2, 0, 0))
 	var far := _spawn(0, Vector3(8, 0, 0))
 	var enemy := _spawn(1, Vector3(-2, 0, 0))
@@ -78,7 +80,7 @@ func test_area_heal_reaches_only_allies_in_the_area() -> void:
 	assert_eq(first.slice(0, 3), [a, a, 20])
 	assert_eq(second.slice(0, 3), [a, near, 20])
 	assert_eq(first[3], second[3], "both heals come from the same ability")
-	assert_eq((first[3] as AbilityData).effect, AbilityData.Effect.HEAL)
+	assert_eq((first[3] as AbilityData).id, heal.id)
 
 
 func test_heal_wind_up_is_no_dodgeable_threat() -> void:
