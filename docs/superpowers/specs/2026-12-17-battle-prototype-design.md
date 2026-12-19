@@ -19,6 +19,8 @@ No collecting, training, world, menus beyond the battle.
 
 ### 2.1 Damage types (attacks only) — 12
 
+> Superseded by Combat model v2 (`2026-12-19-combat-model-v2-design.md` §6.1): 13 damage types, Water appended.
+
 | Group | Damage types |
 |---|---|
 | Physical | Slashing, Piercing, Bludgeoning |
@@ -28,6 +30,8 @@ No collecting, training, world, menus beyond the battle.
 An attack has **1–2 damage types** (e.g. Flame Blade = Slashing + Fire).
 
 ### 2.2 Creature types (beasts only) — 10
+
+> Superseded by Combat model v2 (`2026-12-19-combat-model-v2-design.md` §6.2): 16 creature types and a revised matrix.
 
 A beast has **1–2 creature types**. Each creature type defines, per damage type, one relation:
 affinity (attacker side), and resist / vulnerable / immune (defender side).
