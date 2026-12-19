@@ -314,8 +314,8 @@ The training dummy has Reflex 100 in its data, but it never acts or dodges (Cycl
 | `BeastActor` | Move speed comes from the Speed stat |
 | `BeastBrain` | Dodge chance from Reflex against the threat's `source_dodge_reference` (the caster's `StatBlock.dodge_reference`) |
 | `DataValidator` | Category rules (§5.1); base values 1–255; level 1–256; `MAX_POOL` 7 |
-| `TeamMember`, `BattleSetup` | `level` per member (1–256), used to build `BeastState` |
-| Team select | Beast level per team (default 128), separate from the trainer level; the info area shows the selected species' nine stats at that level |
+| `TeamMember`, `BattleSetup` | `level` per member (1–256; 0 = `StatConfig.default_level`, so battle files need no level). `BattleSetup.get_lineups` returns a `Combatant` (battle copy of the species + level) per beast; `BattleManager` builds its `StatBlock` at that level and takes an optional `StatConfig` |
+| Team select | Beast level per team (default 128) in each team's title row, separate from the trainer level. The info box shows the selected beast's nine stats at that level (`BeastInfo`), and hovered abilities show their cooldown scaled by the beast's Speed |
 | `AbilityInfo` | Shows the category |
 | `data/` | 6 new creature-type files, updated existing ones, new and re-typed abilities, migrated species |
 
