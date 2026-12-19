@@ -93,6 +93,16 @@ static func validate_stat_config(config: StatConfig) -> Array[String]:
 				% [StatFormula.MIN_LEVEL, StatFormula.MAX_LEVEL]
 			)
 		)
+	if config.base_move_speed <= 0.0:
+		errors.append("StatConfig: base_move_speed must be > 0")
+	if config.move_exponent < 0.0:
+		errors.append("StatConfig: move_exponent must not be negative")
+	if config.move_min <= 0.0 or config.move_min > config.move_max:
+		errors.append("StatConfig: need 0 < move_min <= move_max")
+	if config.cooldown_exponent < 0.0:
+		errors.append("StatConfig: cooldown_exponent must not be negative")
+	if config.cooldown_min <= 0.0 or config.cooldown_min > config.cooldown_max:
+		errors.append("StatConfig: need 0 < cooldown_min <= cooldown_max")
 	return errors
 
 

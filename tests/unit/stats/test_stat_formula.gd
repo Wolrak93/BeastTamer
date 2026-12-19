@@ -54,3 +54,36 @@ func test_level_factor_follows_damage_scale() -> void:
 	var config := StatConfig.new()
 	config.damage_scale = 1.0
 	assert_almost_eq(StatFormula.level_factor(128, config), 2.45, 0.0001)
+
+
+func test_move_speed_of_an_average_beast_is_the_base() -> void:
+	assert_almost_eq(StatFormula.move_speed(112, 128, _config), 4.4, 0.0001)
+
+
+func test_move_speed_follows_the_speed_ratio() -> void:
+	assert_almost_eq(StatFormula.move_speed(72, 128, _config), 3.0900, 0.001)
+
+
+func test_move_speed_is_clamped() -> void:
+	assert_almost_eq(StatFormula.move_speed(5, 128, _config), 2.5, 0.0001)
+	assert_almost_eq(StatFormula.move_speed(609, 128, _config), 6.5, 0.0001)
+
+
+func test_move_speed_compares_with_the_own_level() -> void:
+	for level in [1, 64, 256]:
+		var average := StatFormula.reference_stat(level, _config)
+		assert_almost_eq(StatFormula.move_speed(average, level, _config), 4.4, 0.0001, str(level))
+
+
+func test_cooldown_factor_follows_the_speed_ratio_within_bounds() -> void:
+	assert_almost_eq(StatFormula.cooldown_factor(112, 128, _config), 1.0, 0.0001)
+	assert_almost_eq(StatFormula.cooldown_factor(92, 128, _config), 1.1034, 0.0005)
+	assert_almost_eq(StatFormula.cooldown_factor(127, 128, _config), 0.9391, 0.0005)
+	assert_almost_eq(StatFormula.cooldown_factor(72, 128, _config), 1.2, 0.0001)
+	assert_almost_eq(StatFormula.cooldown_factor(609, 128, _config), 0.8, 0.0001)
+
+
+func test_dodge_chance_compares_reflex_with_the_attacker_reference() -> void:
+	assert_almost_eq(StatFormula.dodge_chance(10, 10), 0.5, 0.0001)
+	assert_almost_eq(StatFormula.dodge_chance(30, 10), 0.75, 0.0001)
+	assert_lt(StatFormula.dodge_chance(1, 1000000), 0.0001)

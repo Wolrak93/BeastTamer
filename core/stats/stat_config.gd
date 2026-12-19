@@ -13,3 +13,15 @@ extends Resource
 @export var damage_scale: float = 0.67
 ## Level of every battle beast until levels are chosen per team member.
 @export_range(1, 256) var default_level: int = 128
+
+@export_group("Speed")
+## Move speed (m/s) of a beast whose Speed equals the reference for its level (spec §3.4).
+@export var base_move_speed: float = 4.4
+## move speed = base_move_speed * (Speed / reference) ^ move_exponent, clamped.
+@export var move_exponent: float = 0.8
+@export var move_min: float = 2.5
+@export var move_max: float = 6.5
+## cooldown factor = 1 / (Speed / reference) ^ cooldown_exponent, clamped.
+@export var cooldown_exponent: float = 0.5
+@export var cooldown_min: float = 0.8
+@export var cooldown_max: float = 1.2

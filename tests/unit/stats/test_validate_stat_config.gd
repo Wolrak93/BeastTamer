@@ -43,3 +43,27 @@ func test_damage_scale_must_be_positive() -> void:
 func test_default_level_must_be_a_valid_level() -> void:
 	assert_eq(_errors("default_level", 0).size(), 1)
 	assert_eq(_errors("default_level", 257).size(), 1)
+
+
+func test_speed_defaults_match_the_plan() -> void:
+	var config := StatConfig.new()
+	assert_almost_eq(config.base_move_speed, 4.4, 0.0001)
+	assert_almost_eq(config.move_exponent, 0.8, 0.0001)
+	assert_almost_eq(config.move_min, 2.5, 0.0001)
+	assert_almost_eq(config.move_max, 6.5, 0.0001)
+	assert_almost_eq(config.cooldown_exponent, 0.5, 0.0001)
+	assert_almost_eq(config.cooldown_min, 0.8, 0.0001)
+	assert_almost_eq(config.cooldown_max, 1.2, 0.0001)
+
+
+func test_move_values_must_make_sense() -> void:
+	assert_eq(_errors("base_move_speed", 0.0).size(), 1)
+	assert_eq(_errors("move_exponent", -0.1).size(), 1)
+	assert_eq(_errors("move_min", 0.0).size(), 1)
+	assert_eq(_errors("move_min", 7.0).size(), 1, "min above max")
+
+
+func test_cooldown_values_must_make_sense() -> void:
+	assert_eq(_errors("cooldown_exponent", -0.1).size(), 1)
+	assert_eq(_errors("cooldown_min", 0.0).size(), 1)
+	assert_eq(_errors("cooldown_min", 1.3).size(), 1, "min above max")
