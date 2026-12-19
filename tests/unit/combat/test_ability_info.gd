@@ -167,3 +167,9 @@ func test_describe_names_the_category() -> void:
 		ability.category = case[0]
 		var expected := "\nFire + Slashing · %s\n" % case[1]
 		assert_string_contains(AbilityInfo.describe(ability, 0.95), expected)
+
+
+func test_describe_scales_the_cooldown_by_the_cooldown_factor() -> void:
+	var ability := Fx.ability(&"strike", [D.SLASHING], 10.0, 7.0)
+	assert_string_contains(AbilityInfo.describe(ability, 0.95), "Cooldown 7 s")
+	assert_string_contains(AbilityInfo.describe(ability, 0.95, 1.2), "Cooldown 8.4 s")
