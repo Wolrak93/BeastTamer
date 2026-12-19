@@ -102,13 +102,28 @@ func test_circle_hits_enemies_in_area_but_not_allies() -> void:
 
 func test_telegraph_is_a_threat_during_wind_up() -> void:
 	var a := _spawn(0, Vector3(0, 0, 0), [_special(Shape.CIRCLE, 0.0, 3.0, 0.8)])
+	a.state.stats = Fx.stats_with_dodge_reference(77)
 	_spawn(1, Vector3(8, 0, 0))
 	assert_true(_controller.order_ability(a, 0))
 	await wait_seconds(0.2)
 	assert_eq(_controller.threats.size(), 1)
 	assert_eq(_controller.threats[0].source_team, 0)
+	assert_eq(_controller.threats[0].source_dodge_reference, 77, "the caster's reference")
 	await wait_seconds(0.9)
 	assert_eq(_controller.threats.size(), 0)
+
+
+func test_cone_telegraph_carries_the_casters_dodge_reference() -> void:
+	var cone := _special(Shape.CONE, 0.0, 5.0, 0.8)
+	cone.cone_angle = 60.0
+	var a := _spawn(0, Vector3(0, 0, 0), [cone])
+	a.state.stats = Fx.stats_with_dodge_reference(77)
+	var b := _spawn(1, Vector3(4, 0, 0))
+	assert_true(_controller.order_ability(a, 0, b))
+	await wait_seconds(0.2)
+	assert_eq(_controller.threats.size(), 1)
+	assert_eq(_controller.threats[0].source_team, 0)
+	assert_eq(_controller.threats[0].source_dodge_reference, 77, "the caster's reference")
 
 
 func test_self_shield_applies_to_caster() -> void:

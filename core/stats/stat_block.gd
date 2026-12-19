@@ -1,7 +1,8 @@
 class_name StatBlock
 extends RefCounted
 ## The nine computed stats of one beast in battle, with its level and the damage multiplier
-## of its level (Combat model v2 spec §3.2, §4.2).
+## of its level (Combat model v2 spec §3.2, §4.2). It also holds the values derived from them
+## once per beast: move speed, cooldown factor and dodge reference (spec §3.4, §3.5).
 
 var level: int
 ## Multiplies the damage of this beast's attacks (StatFormula.level_factor).
@@ -49,17 +50,11 @@ static func compute(species: BeastSpeciesData, beast_level: int, config: StatCon
 		else:
 			values.append(StatFormula.stat(base, iv, training, beast_level))
 	var speed := values[Stat.Type.SPEED]
-	return (
-		StatBlock
-		. new(
-			beast_level,
-			values,
-			StatFormula.level_factor(beast_level, config),
-			StatFormula.move_speed(speed, beast_level, config),
-			StatFormula.cooldown_factor(speed, beast_level, config),
-			StatFormula.reference_stat(beast_level, config),
-		)
-	)
+	var factor := StatFormula.level_factor(beast_level, config)
+	var move := StatFormula.move_speed(speed, beast_level, config)
+	var cooldown := StatFormula.cooldown_factor(speed, beast_level, config)
+	var reference := StatFormula.reference_stat(beast_level, config)
+	return StatBlock.new(beast_level, values, factor, move, cooldown, reference)
 
 
 ## The value of [param stat] (a Stat.Type).

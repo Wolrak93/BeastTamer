@@ -18,7 +18,7 @@ enum MovementMode {
 @export var attack_rate_multiplier: float = 1.0
 @export var damage_dealt_multiplier: float = 1.0
 @export var damage_taken_multiplier: float = 1.0
-## Multiplies the species' reflex to get the chance of dodging a telegraphed attack.
+## Multiplies the Reflex-based chance of dodging a telegraphed attack (Combat model v2 spec §3.5).
 @export var dodge_chance_multiplier: float = 1.0
 ## KEEP_AWAY: minimum distance to the target in meters.
 @export var keep_away_distance: float = 6.0

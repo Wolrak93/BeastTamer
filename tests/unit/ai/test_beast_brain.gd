@@ -186,7 +186,7 @@ func test_dodge_roll_is_made_once_per_threat() -> void:
 	var p := Fx.perception(me, Vector3.ZERO, [], [[Fx.beast(null, 1), Vector3(0, 0, -1.5)]])
 	p.threats.append(_threat(7, Vector3.ZERO, 2.0, SURE_REFLEX))  # chance ~0: the roll fails
 	assert_ne(_brain.decide(p).kind, Kind.DODGE)
-	me.stats = Fx.stats(100, 10, 10, 1.0, {Stat.Type.REFLEX: SURE_REFLEX * 10})
+	me.stats = Fx.stats(100, 10, 10, 1.0, {Stat.Type.REFLEX: SURE_REFLEX * 1000})  # chance at the cap
 	assert_ne(_brain.decide(p).kind, Kind.DODGE, "the first roll is cached")
 
 

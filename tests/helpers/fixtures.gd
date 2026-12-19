@@ -88,6 +88,15 @@ static func stats_with_cooldown_factor(factor: float) -> StatBlock:
 	return StatBlock.new(128, values, 1.0, MOVE_SPEED, factor, NEUTRAL_STAT)
 
 
+## Fx.stats() with dodge reference [param reference] (Combat model v2 spec §3.5).
+static func stats_with_dodge_reference(reference: int) -> StatBlock:
+	var neutral := stats()
+	var values: Array[int] = []
+	for stat in Stat.all():
+		values.append(neutral.get_value(stat))
+	return StatBlock.new(128, values, 1.0, MOVE_SPEED, 1.0, reference)
+
+
 static func beast(
 	species_data: BeastSpeciesData = null, team: int = 0, stat_block: StatBlock = null
 ) -> BeastState:
