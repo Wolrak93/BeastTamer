@@ -2,9 +2,10 @@ class_name BattleManager
 extends Node
 ## Runs one battle (design spec §5.2): spawns the teams (any number of teams, any size),
 ## counts down "3, 2, 1, Fight!" once the arena's navigation is ready, then lets the beasts
-## fight and ends the battle when at most one team is left (BattleRules). Owns the player's
-## Focus slow motion, which it switches off when the battle ends. The countdown starts in
-## the frame after setup at the earliest, so signals connected right after setup see all of it.
+## fight and ends the battle when at most one team is left (BattleRules); a practice battle
+## against training dummies never ends. Owns the player's Focus slow motion, which it switches
+## off when the battle ends. The countdown starts in the frame after setup at the earliest, so
+## signals connected right after setup see all of it.
 
 signal countdown_changed(seconds_left: int)
 signal battle_started
@@ -71,6 +72,11 @@ func get_focus() -> FocusController:
 	return _focus
 
 
+## Whether this is a practice battle against training dummies (it never ends on its own).
+func is_practice() -> bool:
+	return BattleRules.is_practice(_states())
+
+
 ## Starts the same battle again from the beginning.
 func restart() -> void:
 	get_tree().reload_current_scene()
@@ -114,13 +120,17 @@ func _announce_countdown() -> void:
 
 
 func _check_winner() -> void:
-	var states: Array[BeastState] = []
-	for actor in _actors:
-		states.append(actor.state)
-	var winner := BattleRules.winner(states)
+	var winner := BattleRules.winner(_states())
 	if winner == BattleRules.ONGOING:
 		return
 	_winner = winner
 	_phase = Phase.OVER
 	_focus.stop()
 	battle_ended.emit(winner)
+
+
+func _states() -> Array[BeastState]:
+	var states: Array[BeastState] = []
+	for actor in _actors:
+		states.append(actor.state)
+	return states

@@ -109,3 +109,19 @@ func test_fight_time_excludes_the_countdown() -> void:
 	_kill_team(1)
 	await wait_physics_frames(3)
 	assert_between(_manager.get_fight_time(), 0.2, 0.6)
+
+
+func test_battle_against_dummies_is_practice_and_does_not_end() -> void:
+	var config := CombatConfig.new()
+	config.battle_countdown = 0.1
+	_manager = BattleManager.new()
+	add_child_autofree(_manager)
+	watch_signals(_manager)
+	_manager.setup(_arena, _controller, [[Fx.species()], [Fx.dummy_species()]], config)
+	assert_true(_manager.is_practice())
+	await wait_seconds(0.3)
+	# A "lethal" hit on the only dummy must not end a practice battle either.
+	_manager.get_actors()[1].state.apply_damage(99999)
+	await wait_physics_frames(3)
+	assert_eq(_manager.get_phase(), BattleManager.Phase.FIGHTING)
+	assert_signal_not_emitted(_manager, "battle_ended")

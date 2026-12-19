@@ -124,3 +124,19 @@ static func battle_setup(teams: Array) -> BattleSetup:
 	var setup := BattleSetup.new()
 	setup.teams.assign(teams)
 	return setup
+
+
+## A training dummy species (passive, never dies) for tests.
+static func dummy_species() -> BeastSpeciesData:
+	var s := species()
+	s.id = &"training_dummy"
+	s.display_name = "Training Dummy"
+	s.training_dummy = true
+	return s
+
+
+## A team member that is a training dummy of [param dummy_type].
+static func dummy_member(dummy_type: CreatureTypeData) -> TeamMember:
+	var member := TeamMember.of(dummy_species())
+	member.dummy_type = dummy_type
+	return member

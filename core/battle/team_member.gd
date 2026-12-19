@@ -10,6 +10,9 @@ extends Resource
 @export var loadout: Array[AbilityData] = []
 ## The species is drawn from the roster when the battle starts (with its default loadout).
 @export var random := false
+## The creature type of a training dummy in this slot; used only when [member species] is a
+## training dummy.
+@export var dummy_type: CreatureTypeData
 
 
 ## A member with [param beast] and [param abilities] (empty = default loadout).

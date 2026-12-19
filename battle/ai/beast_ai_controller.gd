@@ -65,7 +65,7 @@ func get_actors() -> Array[BeastActor]:
 
 ## Instant order: walk to [param point]; the beast's AI pauses until it arrives.
 func order_move(actor: BeastActor, point: Vector3) -> void:
-	if not actor.state.is_alive():
+	if not actor.state.is_alive() or _is_dummy(actor):
 		return
 	_abilities.cancel_order(actor)
 	_manual_orders[actor] = true
@@ -86,7 +86,7 @@ func clear_manual_order(actor: BeastActor) -> void:
 ## briefly invulnerable. Interrupts the beast's own wind-up. Has its own cooldown.
 func order_dodge(actor: BeastActor) -> bool:
 	var state := actor.state
-	if not state.is_alive() or state.is_immobilized() or actor.is_dashing():
+	if not state.is_alive() or state.is_immobilized() or actor.is_dashing() or _is_dummy(actor):
 		return false
 	if not state.cooldowns.is_ready(BeastBrain.DODGE_NOW_COOLDOWN_KEY):
 		return false
@@ -118,7 +118,7 @@ func get_config() -> CombatConfig:
 ## without a target). The beast walks into reach first. Returns false if not possible now.
 func order_ability(actor: BeastActor, slot: int, target: BeastActor = null) -> bool:
 	var specials := actor.state.species.specials
-	if slot < 0 or slot >= specials.size() or not actor.state.is_alive():
+	if slot < 0 or slot >= specials.size() or not actor.state.is_alive() or _is_dummy(actor):
 		return false
 	if not _abilities.order(actor, specials[slot], target):
 		return false
@@ -151,6 +151,8 @@ func _physics_process(delta: float) -> void:
 		if not is_instance_valid(actor) or not actor.state.is_alive():
 			continue
 		if actor.is_dashing() or _manual_orders.has(actor) or _abilities.is_busy(actor):
+			continue
+		if _is_dummy(actor):
 			continue
 		var brain: BeastBrain = _brains[actor]
 		_execute(actor, brain.decide(build_perception(actor)))
@@ -224,3 +226,9 @@ func _position_of(state: BeastState) -> Variant:
 
 func _on_actor_arrived(actor: BeastActor) -> void:
 	_manual_orders.erase(actor)
+
+
+## Training dummies (Cycle 2 spec §7) never act: no brain, no orders. Effects such as a
+## knockback still move them.
+func _is_dummy(actor: BeastActor) -> bool:
+	return actor.state.species.training_dummy

@@ -10,6 +10,9 @@ const MAX_POOL := 6
 @export var display_name: String
 ## 1–2 creature types.
 @export var creature_types: Array[CreatureTypeData] = []
+## A training dummy (Cycle 2 spec §7): never dies, never acts. Its creature type is set per
+## team slot (TeamMember.dummy_type). Lives in data/dummy, so it is never in the roster.
+@export var training_dummy := false
 
 @export_group("Stats")
 @export var max_hp: float = 100.0

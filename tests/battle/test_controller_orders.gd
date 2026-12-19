@@ -113,3 +113,13 @@ func test_commander_move_and_dodge_reach_the_battle() -> void:
 	assert_true(_controller.has_manual_order(a))
 	assert_true(_commander.dodge_now(a.state))
 	assert_true(a.is_dashing())
+
+
+func test_commander_stance_never_reaches_a_dummy() -> void:
+	var dummy: BeastActor = ACTOR_SCENE.instantiate()
+	dummy.setup(Fx.dummy_species(), 0)
+	_arena.add_child(dummy)
+	_controller.register(dummy, 3)
+	var before := dummy.state.stance
+	assert_false(_commander.set_stance(dummy.state, Fx.stance(&"evasive")))
+	assert_eq(dummy.state.stance, before, "the dummy keeps its stance")

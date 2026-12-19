@@ -52,13 +52,15 @@ Plan: `docs/superpowers/plans/2026-12-18-loadout-data.md`
 - [x] Test: a heal-heavy AI-vs-AI battle still ends (moved here from item 2)
 
 ## 5. `feature/training-dummy`
-- [ ] `BeastSpeciesData.training_dummy` flag, `data/dummy/training_dummy.tres` (placeholder mesh)
-- [ ] `TeamMember.dummy_type`; `get_lineups` gives the dummy copy `creature_types = [dummy_type]`;
+Plan: `docs/superpowers/plans/2026-12-19-training-dummy.md`
+- [x] `BeastSpeciesData.training_dummy` flag, `data/dummy/training_dummy.tres` (placeholder mesh)
+- [x] `TeamMember.dummy_type`; `get_lineups` gives the dummy copy `creature_types = [dummy_type]`;
       random draws and `Roster.load_species()` never include the dummy
-- [ ] Dummy `BeastState` never dies (HP refills), controller skips its brain (passive)
-- [ ] `BattleRules`: all-dummy team = practice battle (never ends, no result, Esc leaves);
+- [x] Dummy `BeastState` never dies (HP refills), controller skips its brain (passive)
+- [x] `BattleRules`: all-dummy team = practice battle (never ends, no result, Esc leaves);
       otherwise dummies are ignored in the win check
-- [ ] Damage meter HUD panel in practice battles: total damage + DPS over the last 5 s
+- [x] Damage meter HUD panel in practice battles: total damage + DPS over the last 5 s
+- [x] `data/battles/practice.tres` (player vs. a rock and an aquatic dummy) to try it
 
 ## 6. `feature/team-select-screen`
 - [ ] `ui/team_select/team_select_screen.tscn` as main scene (layout A): own team (blue),
@@ -73,6 +75,8 @@ Plan: `docs/superpowers/plans/2026-12-18-loadout-data.md`
       selection kept; `GameSession` team select target switches to this screen
 - [ ] Decide: should Restart (Enter) keep the drawn random beasts or draw anew? (today: draws
       anew, because the reloaded battle scene calls `get_lineups` again)
+- [ ] Decide: may an enemy team mix real beasts and training dummies? Dummies there never die
+      and stay valid targets for the whole battle (the win check ignores them)
 
 ## 7. `feature/loadout-balancing`
 - [ ] `balance.ps1 -Loadouts default|random`; random mode equips 4 random pool abilities per battle

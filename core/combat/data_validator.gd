@@ -105,7 +105,28 @@ static func validate_battle_setup(setup: BattleSetup) -> Array[String]:
 		errors.append(
 			"BattleSetup: at most one team without trainer (player), has %d" % player_teams
 		)
+	if not setup.teams.is_empty() and not _has_real_beast(setup):
+		errors.append(
+			(
+				"BattleSetup: a battle needs at least one team with a beast that is not a "
+				+ "training dummy"
+			)
+		)
 	return errors
+
+
+## Whether some member is a beast that is not a training dummy. Random members count:
+## draws never pick dummies.
+static func _has_real_beast(setup: BattleSetup) -> bool:
+	for team in setup.teams:
+		if team == null:
+			continue
+		for member in team.members:
+			if member == null:
+				continue
+			if member.random or (member.species != null and not member.species.training_dummy):
+				return true
+	return false
 
 
 static func validate_creature_type(creature_type: CreatureTypeData) -> Array[String]:
@@ -219,6 +240,10 @@ static func _validate_team(team: TeamSetup, label: String) -> Array[String]:
 			continue
 		if member == null or member.species == null:
 			errors.append("%s has an empty beast slot" % label)
+			continue
+		if member.species.training_dummy:
+			if member.dummy_type == null:
+				errors.append("%s: a training dummy needs a dummy_type" % label)
 			continue
 		species_ids.append(member.species.id)
 		errors.append_array(_validate_loadout(member, "%s, %s" % [label, member.species.id]))

@@ -133,3 +133,14 @@ func test_every_new_effect_is_used_by_an_ability() -> void:
 		AbilityData.Effect.WEAKEN,
 	]:
 		assert_true(used.has(effect), "effect %d is used" % effect)
+
+
+func test_training_dummy_is_valid_and_not_in_the_roster() -> void:
+	var dummy: BeastSpeciesData = load("res://data/dummy/training_dummy.tres")
+	assert_not_null(dummy)
+	assert_eq(DataValidator.validate_species(dummy), [] as Array[String])
+	assert_true(dummy.training_dummy)
+	assert_eq(dummy.id, &"training_dummy")
+	assert_eq(dummy.specials.size(), 0, "a dummy has no specials")
+	for species in Roster.load_species():
+		assert_false(species.training_dummy, "%s is no dummy" % species.id)
