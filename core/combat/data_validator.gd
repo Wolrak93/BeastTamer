@@ -260,9 +260,9 @@ static func _mixes_dummies(team: TeamSetup) -> bool:
 	var dummies := 0
 	var others := 0
 	for member in team.members:
-		if member == null:
-			continue
-		if not member.random and member.species != null and member.species.training_dummy:
+		if member == null or (not member.random and member.species == null):
+			continue  # an empty slot, reported on its own
+		if not member.random and member.species.training_dummy:
 			dummies += 1
 		else:
 			others += 1

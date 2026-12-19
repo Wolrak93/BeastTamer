@@ -46,11 +46,14 @@ var _resolved: BattleSetup
 func _ready() -> void:
 	var replay := _take_replay()
 	if replay != null:
+		# Not validated again: the replay was resolved from a setup that passed, and its draws
+		# may legitimately break team rules (a team larger than the roster repeats a species).
 		setup = replay
-	elif setup == null:
-		setup = _session_setup()
-	var errors := DataValidator.validate_battle_setup(setup)
-	assert(errors.is_empty(), str(errors))
+	else:
+		if setup == null:
+			setup = _session_setup()
+		var errors := DataValidator.validate_battle_setup(setup)
+		assert(errors.is_empty(), str(errors))
 	_player_team = setup.get_player_team()
 	_controller = BeastAIController.new()
 	_controller.arena_half_size = _arena.half_size

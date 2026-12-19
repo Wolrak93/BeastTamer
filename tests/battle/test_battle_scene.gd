@@ -187,3 +187,32 @@ func test_restart_replays_the_drawn_random_beasts() -> void:
 	var second := await _spawn()
 	assert_eq(_team_species(second, 0), drawn, "the same beasts fight again")
 	assert_null(GameSession.replay_setup, "a replay is taken once")
+
+
+## More random members than playable roster species: the drawn team repeats a species, which
+## the validator would reject. The replay was derived from a valid setup and is not re-checked.
+func test_restart_of_a_team_larger_than_the_roster_works() -> void:
+	var targets := _record_scene_changes()
+	var player := TeamSetup.new()
+	for i in Roster.load_species().size() + 1:
+		player.members.append(TeamMember.random_pick())
+	var enemy := TeamSetup.from_species([FELSBRECHER], NORMAL_TRAINER)
+	var first := await _spawn(Fx.battle_setup([player, enemy]))
+	var drawn := _team_species(first, 0)
+	assert_eq(drawn.size(), player.members.size())
+	(first.get_node("BattleHud") as BattleHud).get_restart_button().pressed.emit()
+	assert_eq(targets, [GameSession.BATTLE_SCENE])
+	var second := await _spawn()
+	assert_eq(_team_species(second, 0), drawn, "the same beasts fight again")
+
+
+func test_enter_restarts_with_the_same_beasts() -> void:
+	var targets := _record_scene_changes()
+	await _spawn()
+	var enter := InputEventAction.new()
+	enter.action = "debug_restart"
+	enter.pressed = true
+	Input.parse_input_event(enter)
+	await wait_process_frames(2)
+	assert_eq(targets, [GameSession.BATTLE_SCENE])
+	assert_not_null(GameSession.replay_setup, "Enter replays via the session")
