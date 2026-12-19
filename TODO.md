@@ -103,8 +103,8 @@ Plan: `docs/superpowers/plans/2026-12-19-team-select-screen.md`
 - [ ] Open: average battle now 23.6 s (default), a bit below the Cycle 1 goal of about 25 s
 
 ## Cycle 2 end
-- [ ] Full playtest in `development`
-- [ ] Merge `development` → `master`, tag `v0.2`
+- [x] Full playtest in `development`
+- [x] Merge `development` → `master`, tag `v0.2`
 
 # Cycle 1: Battle prototype (done, released as v0.1)
 

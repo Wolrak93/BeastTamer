@@ -35,7 +35,7 @@ Design specs:
 * [x] Training dummy — immortal passive dummy with a chosen creature type, practice battles,
       damage meter
 * [x] Team select screen — the new main scene: teams, enemy and trainer level, loadouts, FIGHT
-* [ ] Loadout balancing — random-loadout balance runs, per-ability and healing stats, tuning pass
+* [x] Loadout balancing — random-loadout balance runs, per-ability and healing stats, tuning pass
 
 ### Cycle 3 — Collecting & training
 
