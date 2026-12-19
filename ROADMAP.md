@@ -34,7 +34,7 @@ Design specs:
 * [x] New abilities — 18 abilities as data, pools of 6, new default loadouts, R slot
 * [x] Training dummy — immortal passive dummy with a chosen creature type, practice battles,
       damage meter
-* [ ] Team select screen — the new main scene: teams, enemy and trainer level, loadouts, FIGHT
+* [x] Team select screen — the new main scene: teams, enemy and trainer level, loadouts, FIGHT
 * [ ] Loadout balancing — random-loadout balance runs, per-ability and healing stats, tuning pass
 
 ### Cycle 3 — Collecting & training
