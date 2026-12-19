@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BattleSetup" format=3]
+
+[ext_resource type="Script" path="res://core/battle/battle_setup.gd" id="1_setup"]
+[ext_resource type="Script" path="res://core/battle/team_setup.gd" id="2_team"]
+[ext_resource type="Script" path="res://core/battle/team_member.gd" id="3_member"]
+[ext_resource type="Resource" path="res://data/species/glutschwinge.tres" id="4_glutschwinge"]
+[ext_resource type="Resource" path="res://data/species/dornranke.tres" id="5_dornranke"]
+[ext_resource type="Resource" path="res://data/dummy/training_dummy.tres" id="6_dummy"]
+[ext_resource type="Resource" path="res://data/creature_types/rock.tres" id="7_rock"]
+[ext_resource type="Resource" path="res://data/creature_types/aquatic.tres" id="8_aquatic"]
+[ext_resource type="Resource" path="res://data/trainers/normal.tres" id="9_normal"]
+
+[sub_resource type="Resource" id="TeamMember_glutschwinge"]
+script = ExtResource("3_member")
+species = ExtResource("4_glutschwinge")
+
+[sub_resource type="Resource" id="TeamMember_dornranke"]
+script = ExtResource("3_member")
+species = ExtResource("5_dornranke")
+
+[sub_resource type="Resource" id="TeamMember_dummy_rock"]
+script = ExtResource("3_member")
+species = ExtResource("6_dummy")
+dummy_type = ExtResource("7_rock")
+
+[sub_resource type="Resource" id="TeamMember_dummy_aquatic"]
+script = ExtResource("3_member")
+species = ExtResource("6_dummy")
+dummy_type = ExtResource("8_aquatic")
+
+[sub_resource type="Resource" id="TeamSetup_player"]
+script = ExtResource("2_team")
+members = Array[ExtResource("3_member")]([SubResource("TeamMember_glutschwinge"), SubResource("TeamMember_dornranke")])
+
+[sub_resource type="Resource" id="TeamSetup_dummies"]
+script = ExtResource("2_team")
+members = Array[ExtResource("3_member")]([SubResource("TeamMember_dummy_rock"), SubResource("TeamMember_dummy_aquatic")])
+trainer = ExtResource("9_normal")
+
+[resource]
+script = ExtResource("1_setup")
+teams = Array[ExtResource("2_team")]([SubResource("TeamSetup_player"), SubResource("TeamSetup_dummies")])
