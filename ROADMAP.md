@@ -47,9 +47,8 @@ Split into four sub-projects, each with its own spec and plan.
 * [x] Stat model — nine stats, stat formula (levels 1–256), StatConfig, base values, level per beast
 * [x] Attack categories — melee / ranged / mental, new damage formula, Speed and Reflex effects
 * [x] Type system v2 — Water damage type, 6 new creature types, revised matrix, re-typed species
-* [ ] New abilities — 6 new abilities (Mental, Radiant, Psychic), pool of 7, Water conversion;
-  Prism Beam joins Funkenwerk's default loadout (Charged is immune to all of its Lightning damage,
-  so a Funkenwerk mirror match cannot end today)
+* [x] New abilities — 6 new abilities (Mental, Radiant, Psychic), pool of 7, Water conversion;
+  Prism Beam replaces Arc Bolt in Funkenwerk's default loadout, so a Funkenwerk mirror match can end
 * [ ] Beast level UI — level per team and stat display in team select
 * [ ] Stat balancing — balance runs at level 128 and with a level gap, tuning pass
 
