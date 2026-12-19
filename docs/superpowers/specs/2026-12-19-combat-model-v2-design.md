@@ -179,8 +179,13 @@ Categories of the existing abilities:
 
 ### 5.3 New abilities
 
-`BeastSpeciesData.MAX_POOL` grows from 6 to 7. Default loadouts keep 4 abilities. Power, cooldown and
-reach start close to comparable existing abilities and are tuned in the balancing pass.
+`BeastSpeciesData.MAX_POOL` grows from 6 to 7; the new ability is the 7th pool entry of its species.
+Default loadouts keep 4 abilities and stay unchanged, except one: Prism Beam replaces Arc Bolt in
+Funkenwerk's default loadout. Charged is immune to Lightning, so without it two Funkenwerk could not
+damage each other. A data test checks that every species can damage every species with its default
+loadout. Power, cooldown and reach start close to comparable existing abilities (see the data files)
+and are tuned in the balancing pass. The team select shows the pool of 7 in three rows of flatter
+buttons.
 
 | Species | Ability | Category | Damage type | Shape | Effect |
 |---|---|---|---|---|---|
