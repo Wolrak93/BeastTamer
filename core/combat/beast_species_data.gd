@@ -27,12 +27,9 @@ const MAX_POOL := 6
 @export_range(1, 255) var base_reflex: int = 100
 
 @export_group("Stats")
-@export var max_hp: float = 100.0
-@export var attack: float = 10.0
-@export var defense: float = 10.0
-## Meters per second.
+## Meters per second. Replaced by the Speed stat with attack categories (spec §3.4).
 @export var move_speed: float = 4.0
-## 0..1 — how well the beast dodges autonomously.
+## 0..1 — how well the beast dodges autonomously. Replaced by the Reflex stat (spec §3.5).
 @export_range(0.0, 1.0) var reflex: float = 0.5
 
 @export_group("Abilities")

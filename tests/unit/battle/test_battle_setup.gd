@@ -49,7 +49,7 @@ func test_lineup_copies_leave_the_species_untouched() -> void:
 	var member := TeamMember.of(beast, beast.ability_pool.slice(3, 6))
 	var copy: BeastSpeciesData = _player_team([member]).get_lineups()[0][0]
 	assert_ne(copy, beast, "a copy, not the species resource itself")
-	assert_eq(copy.max_hp, beast.max_hp)
+	assert_eq(copy.base_hp, beast.base_hp)
 	assert_eq(Fx.ids(beast.specials), default_ids)
 
 

@@ -297,7 +297,8 @@ func test_fight_against_two_dummies_is_a_practice_battle() -> void:
 	var lineups := setup.get_lineups(Roster.load_species())
 	for team in lineups.size():
 		for species: BeastSpeciesData in lineups[team]:
-			beasts.append(BeastState.new(species, team))
+			var stats := StatBlock.compute(species, 128, StatConfig.new())
+			beasts.append(BeastState.new(species, team, stats))
 	assert_true(BattleRules.is_practice(beasts))
 
 

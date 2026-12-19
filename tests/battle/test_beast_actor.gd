@@ -1,5 +1,6 @@
 extends GutTest
-## Tests for BeastActor: setup, model handling and navigation movement inside the arena.
+## Tests for BeastActor: model handling and navigation movement inside the arena.
+## Setup and battle stats: test_beast_actor_setup.gd.
 
 const Fx = preload("res://tests/helpers/fixtures.gd")
 const ARENA_SCENE := preload("res://battle/arena/arena.tscn")
@@ -26,15 +27,6 @@ func _spawn(
 
 func _wait_for_navigation() -> void:
 	await wait_until(func() -> bool: return _arena.is_navigation_ready, 3.0)
-
-
-func test_setup_creates_runtime_state() -> void:
-	var species := Fx.species([], 10.0, 10.0, 120.0)
-	var actor := _spawn(1, Vector3.ZERO, species)
-	assert_not_null(actor.state)
-	assert_eq(actor.state.species, species)
-	assert_eq(actor.state.team, 1)
-	assert_eq(actor.state.hp, 120.0)
 
 
 func test_uses_placeholder_without_model() -> void:

@@ -6,7 +6,7 @@ const Effect = AbilityData.Effect
 
 
 func test_starts_alive_at_full_hp() -> void:
-	var b := Fx.beast(Fx.species([], 10.0, 10.0, 80.0))
+	var b := Fx.beast(Fx.species(), 0, Fx.stats(80))
 	assert_eq(b.hp, 80.0)
 	assert_eq(b.max_hp, 80.0)
 	assert_true(b.is_alive())
@@ -14,9 +14,21 @@ func test_starts_alive_at_full_hp() -> void:
 
 func test_keeps_species_and_team() -> void:
 	var s := Fx.species()
-	var b := BeastState.new(s, 1)
+	var b := BeastState.new(s, 1, Fx.stats())
 	assert_eq(b.species, s)
 	assert_eq(b.team, 1)
+
+
+func test_keeps_its_stats() -> void:
+	var stats := Fx.stats(80, 20, 30)
+	var b := BeastState.new(Fx.species(), 0, stats)
+	assert_eq(b.stats, stats)
+
+
+func test_max_hp_comes_from_the_hp_stat() -> void:
+	var stats := StatBlock.compute(Fx.species(), 128, StatConfig.new())
+	var b := BeastState.new(Fx.species(), 0, stats)
+	assert_eq(b.max_hp, 245.0)
 
 
 func test_apply_damage_reduces_hp_and_returns_applied() -> void:

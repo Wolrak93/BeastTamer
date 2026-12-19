@@ -40,6 +40,7 @@ const ANIM_ATTACK: Array[String] = ["punch", "bite_front", "headbutt", "weapon"]
 const ANIM_DEATH: Array[String] = ["death"]
 ## glTF models face +Z, Godot nodes face -Z: turn imported models around.
 const MODEL_YAW_OFFSET := PI
+const STAT_CONFIG_PATH := "res://data/stat_config.tres"
 
 static var _arrow_texture: Texture2D
 
@@ -69,8 +70,12 @@ var _heal_flash_left := 0.0  # HEAL has no status; its fx shows while this timer
 @onready var _team_ring: MeshInstance3D = $TeamRing
 
 
-func setup(species: BeastSpeciesData, team: int) -> void:
-	state = BeastState.new(species, team)
+## [param stats] null = computed from the species' base values at StatConfig.default_level.
+func setup(species: BeastSpeciesData, team: int, stats: StatBlock = null) -> void:
+	if stats == null:
+		var config := load(STAT_CONFIG_PATH) as StatConfig
+		stats = StatBlock.compute(species, config.default_level, config)
+	state = BeastState.new(species, team, stats)
 
 
 func _ready() -> void:

@@ -14,10 +14,13 @@ func before_each() -> void:
 
 
 func _spawn(
-	team: int = 0, at: Vector3 = Vector3.ZERO, species: BeastSpeciesData = null
+	team: int = 0,
+	at: Vector3 = Vector3.ZERO,
+	species: BeastSpeciesData = null,
+	stats: StatBlock = null,
 ) -> BeastActor:
 	var actor: BeastActor = ACTOR_SCENE.instantiate()
-	actor.setup(species if species else Fx.species(), team)
+	actor.setup(species if species else Fx.species(), team, stats)
 	_world.add_child(actor)
 	actor.position = at
 	return actor
@@ -29,7 +32,7 @@ func test_shows_no_text_above_beast() -> void:
 
 
 func test_hp_bar_shows_hp_fraction() -> void:
-	var actor := _spawn(0, Vector3.ZERO, Fx.species([], 10.0, 10.0, 80.0))
+	var actor := _spawn(0, Vector3.ZERO, null, Fx.stats(80))
 	var bar := actor.get_node("HpBar") as HpBar3D
 	assert_almost_eq(bar.fill, 1.0, 0.001)
 	actor.state.apply_damage(30)

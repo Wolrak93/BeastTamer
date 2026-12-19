@@ -30,11 +30,10 @@ func test_species_creature_types_are_distinct() -> void:
 	_assert_error(DataValidator.validate_species(Fx.species([t, t])), "duplicate")
 
 
-func test_species_stats_must_be_positive() -> void:
-	for stat in ["max_hp", "attack", "defense", "move_speed"]:
-		var s := Fx.species()
-		s.set(stat, 0.0)
-		_assert_error(DataValidator.validate_species(s), stat)
+func test_species_move_speed_must_be_positive() -> void:
+	var s := Fx.species()
+	s.move_speed = 0.0
+	_assert_error(DataValidator.validate_species(s), "move_speed")
 
 
 func test_species_reflex_between_zero_and_one() -> void:

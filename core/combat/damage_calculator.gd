@@ -1,10 +1,12 @@
 class_name DamageCalculator
 extends RefCounted
-## Computes damage of an ability hit (design spec §2.4):
+## Computes damage of an ability hit (Combat model v2 spec §4.1):
 ##
-##   raw = power * (attacker.attack / defender.defense) * type_multiplier
-##         * attacker damage-dealt multiplier * defender damage-taken multiplier
+##   raw = power * (attacker Strength / defender Toughness) * attacker level factor
+##         * type_multiplier * attacker damage-dealt multiplier * defender damage-taken multiplier
 ##   amount = 0 if raw <= 0, else max(1, round(raw)); 0 and evaded if the defender is invulnerable
+##
+## Until attack categories exist, every hit uses Strength vs Toughness.
 
 
 ## Outcome of one hit. [member type_multiplier] lets the UI show "super effective" etc.
@@ -36,7 +38,8 @@ func calculate(ability: AbilityData, attacker: BeastState, defender: BeastState)
 
 	var raw := (
 		ability.power
-		* (attacker.species.attack / defender.species.defense)
+		* _stat_ratio(attacker, defender)
+		* attacker.stats.level_factor
 		* result.type_multiplier
 		* attacker.get_damage_dealt_multiplier()
 		* defender.get_damage_taken_multiplier()
@@ -44,3 +47,8 @@ func calculate(ability: AbilityData, attacker: BeastState, defender: BeastState)
 	if raw > 0.0:
 		result.amount = maxi(1, roundi(raw))
 	return result
+
+
+static func _stat_ratio(attacker: BeastState, defender: BeastState) -> float:
+	var attack := float(attacker.stats.get_value(Stat.Type.STRENGTH))
+	return attack / defender.stats.get_value(Stat.Type.TOUGHNESS)

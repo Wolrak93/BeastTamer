@@ -10,6 +10,8 @@ var species: BeastSpeciesData
 var team: int
 var max_hp: float
 var hp: float
+## Computed battle stats (level, nine values, level factor).
+var stats: StatBlock
 var cooldowns := CooldownTracker.new()
 ## Active stance (persistent order). Change it via [method set_stance].
 var stance: StanceData = StanceData.new()
@@ -28,10 +30,12 @@ var _external_taken := 1.0
 var _invulnerable_time := 0.0
 
 
-func _init(species_data: BeastSpeciesData, team_id: int) -> void:
+## [param stat_block]: the beast's battle stats, e.g. StatBlock.compute(species, level, config).
+func _init(species_data: BeastSpeciesData, team_id: int, stat_block: StatBlock) -> void:
 	species = species_data
 	team = team_id
-	max_hp = species_data.max_hp
+	stats = stat_block
+	max_hp = stat_block.get_value(Stat.Type.HP)
 	hp = max_hp
 
 
