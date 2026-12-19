@@ -32,3 +32,31 @@ func test_three_teams_with_two_alive_is_ongoing() -> void:
 func test_draw_when_everyone_is_down() -> void:
 	var beasts := [_kill(Fx.beast(null, 0)), _kill(Fx.beast(null, 1))]
 	assert_eq(BattleRules.winner(beasts), BattleRules.DRAW)
+
+
+func _dummy(team: int) -> BeastState:
+	return Fx.beast(Fx.dummy_species(), team)
+
+
+func test_dummy_refills_instead_of_dying() -> void:
+	var dummy := _dummy(1)
+	assert_eq(dummy.apply_damage(30), 30)
+	assert_eq(dummy.hp, dummy.max_hp - 30.0)
+	assert_eq(dummy.apply_damage(9999), 9999, "a dummy takes every point of damage")
+	assert_true(dummy.is_alive())
+	assert_eq(dummy.hp, dummy.max_hp)
+
+
+func test_battle_against_only_dummies_is_practice_and_never_ends() -> void:
+	var beasts := [Fx.beast(null, 0), _dummy(1), _dummy(1)]
+	assert_true(BattleRules.is_practice(beasts))
+	assert_eq(BattleRules.winner(beasts), BattleRules.ONGOING)
+	_kill(beasts[0])
+	assert_eq(BattleRules.winner(beasts), BattleRules.ONGOING, "not even when the player is down")
+
+
+func test_dummies_are_ignored_in_a_real_battle() -> void:
+	var beasts := [Fx.beast(null, 0), Fx.beast(null, 1), _dummy(1)]
+	assert_false(BattleRules.is_practice(beasts))
+	_kill(beasts[1])
+	assert_eq(BattleRules.winner(beasts), 0, "the dummy does not keep team 1 in the battle")

@@ -46,9 +46,15 @@ func set_stance(new_stance: StanceData) -> void:
 
 
 ## Reduces HP and returns the damage actually applied (capped at remaining HP).
+## A training dummy takes all of it and refills to max HP instead of dying.
 func apply_damage(amount: int) -> int:
 	if amount <= 0 or not is_alive():
 		return 0
+	if species.training_dummy:
+		hp -= amount
+		if hp <= 0.0:
+			hp = max_hp
+		return amount
 	var applied := mini(amount, ceili(hp))
 	hp = maxf(hp - amount, 0.0)
 	return applied
