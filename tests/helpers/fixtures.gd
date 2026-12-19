@@ -32,6 +32,7 @@ static func ability(
 	a.display_name = String(id).capitalize()
 	a.damage_types.assign(damage_types)
 	a.power = power
+	a.category = AbilityData.Category.MELEE
 	a.cooldown = cooldown
 	a.shape = AbilityData.Shape.SINGLE
 	a.reach = 2.0

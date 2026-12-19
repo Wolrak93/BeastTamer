@@ -31,9 +31,20 @@ enum Effect {
 	WEAKEN,  ## damage taken increased by magnitude (0.25 = +25 %) for the duration
 }
 
+## Which attack and defence stats a damaging ability uses (Combat model v2 spec §2, §5.1).
+## New values are appended at the end: data files store the category as a number.
+enum Category {
+	NONE,  ## non-damaging abilities
+	MELEE,  ## Strength vs Toughness
+	RANGED,  ## Precision vs Agility
+	MENTAL,  ## Willpower vs Resolve
+}
+
 @export var id: StringName
 @export var display_name: String
 @export var damage_types: Array[DamageType.Type] = []
+## Required for damaging abilities; ignored by non-damaging ones.
+@export var category: Category = Category.NONE
 @export var power: float = 0.0
 ## Seconds until the ability can be used again. Cooldowns are the only ability limiter.
 @export var cooldown: float = 1.0
