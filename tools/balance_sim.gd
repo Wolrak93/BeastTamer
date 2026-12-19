@@ -93,7 +93,8 @@ func _on_hit(
 	_stats.record_damage_taken(target.state.species.id, result.amount)
 	_stats.abilities.record_damage(ability.id, result.amount)
 	# The hit signal comes before the knockback, so a target that is still casting now is
-	# interrupted by this hit.
+	# interrupted by this hit. The knockback condition mirrors AbilityRunner._hit
+	# (battle/abilities/ability_runner.gd) and must stay in step with it.
 	var knocks_back := ability.effect == AbilityData.Effect.KNOCKBACK and not result.evaded
 	if knocks_back and target.state.is_alive() and _controller.is_casting(target):
 		_stats.abilities.record_interrupt(ability.id)
@@ -143,5 +144,5 @@ func _parse_args() -> Dictionary:
 			"timeout":
 				options.timeout = float(parts[1])
 			"loadouts":
-				options.loadouts = parts[1]
+				options.loadouts = parts[1].to_lower()
 	return options

@@ -36,13 +36,12 @@ func test_ai_vs_ai_battle_ends_with_a_result() -> void:
 
 ## Spec §5/§9: heals fade (heal_decay), so even two teams that all heal reach a result.
 func test_heal_heavy_ai_battle_still_ends() -> void:
-	var trainer: TrainerProfile = TRAINER
 	var blue := TeamSetup.new()
 	blue.members.assign([_healer(&"felsbrecher"), _healer(&"dornranke")])
-	blue.trainer = trainer
+	blue.trainer = TRAINER
 	var red := TeamSetup.new()
 	red.members.assign([_healer(&"glutschwinge"), _healer(&"funkenwerk")])
-	red.trainer = trainer
+	red.trainer = TRAINER
 	var setup := BattleSetup.new()
 	setup.teams.assign([blue, red])
 	var manager := await _run(setup)
@@ -54,16 +53,16 @@ func test_heal_heavy_ai_battle_still_ends() -> void:
 func test_random_loadout_ai_battle_ends() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
-	var trainer: TrainerProfile = TRAINER
 	var roster := Roster.load_species()
 	var setup := BattleSetup.new()
 	for team in 2:
 		var team_setup := TeamSetup.new()
 		for species in roster.slice(team * 2, team * 2 + 2):
 			team_setup.members.append(TeamMember.of(species, RandomLoadout.draw(species, rng)))
-		team_setup.trainer = trainer
+		team_setup.trainer = TRAINER
 		setup.teams.append(team_setup)
 	assert_eq(DataValidator.validate_battle_setup(setup), [] as Array[String])
+	gut.p("Loadouts: %s" % [AbilityStats.team_loadouts(setup)])
 	var manager := await _run(setup)
 	assert_eq(manager.get_phase(), BattleManager.Phase.OVER)
 	assert_ne(manager.get_winner(), BattleRules.ONGOING)
