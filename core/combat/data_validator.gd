@@ -5,6 +5,7 @@ extends RefCounted
 
 const Shape = AbilityData.Shape
 const Effect = AbilityData.Effect
+const Category = AbilityData.Category
 
 
 static func validate_ability(ability: AbilityData) -> Array[String]:
@@ -22,6 +23,8 @@ static func validate_ability(ability: AbilityData) -> Array[String]:
 		errors.append("%s: non-damaging ability must not have a damage type" % label)
 	if _has_duplicates(ability.damage_types):
 		errors.append("%s: duplicate damage types" % label)
+	if ability.is_damaging():
+		errors.append_array(_validate_category(ability, label))
 
 	if ability.cooldown <= 0.0:
 		errors.append("%s: cooldown must be > 0" % label)
@@ -348,6 +351,19 @@ static func _validate_pool(species: BeastSpeciesData, label: String) -> Array[St
 	for ability in pool:
 		if not species.specials.has(ability):
 			errors.append_array(validate_ability(ability))
+	return errors
+
+
+## Combat model v2 spec §5.1: a damaging ability needs a category; a projectile is never
+## melee, a damaging dash always is.
+static func _validate_category(ability: AbilityData, label: String) -> Array[String]:
+	var errors: Array[String] = []
+	if ability.category == Category.NONE:
+		errors.append("%s: damaging ability needs a category" % label)
+	elif ability.shape == Shape.PROJECTILE and ability.category == Category.MELEE:
+		errors.append("%s: a projectile cannot be a melee attack" % label)
+	elif ability.shape == Shape.DASH and ability.category != Category.MELEE:
+		errors.append("%s: a damaging dash must be a melee attack" % label)
 	return errors
 
 

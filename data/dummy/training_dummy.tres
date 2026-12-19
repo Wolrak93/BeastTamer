@@ -10,6 +10,7 @@ script = ExtResource("1_ability")
 id = &"training_dummy_basic"
 display_name = "Basic attack"
 damage_types = Array[int]([2])
+category = 1
 power = 1.0
 cooldown = 1.0
 
