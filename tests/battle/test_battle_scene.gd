@@ -5,6 +5,7 @@ const SCENE := preload("res://battle/battle_scene.tscn")
 const AI_VS_AI := preload("res://data/battles/ai_vs_ai.tres")
 const Fx = preload("res://tests/helpers/fixtures.gd")
 const NORMAL_TRAINER := preload("res://data/trainers/normal.tres")
+const FELSBRECHER := preload("res://data/species/felsbrecher.tres")
 
 
 func _spawn(setup: BattleSetup = null) -> BattleScene:
@@ -18,6 +19,7 @@ func _spawn(setup: BattleSetup = null) -> BattleScene:
 
 func after_each() -> void:
 	GameSession.battle_setup = null
+	GameSession.replay_setup = null
 	GameSession.scene_changer = Callable()
 
 
@@ -36,9 +38,7 @@ func test_random_members_are_drawn_from_the_roster() -> void:
 	var player := TeamSetup.new()
 	player.members.append(TeamMember.random_pick())
 	player.members.append(TeamMember.random_pick())
-	var enemy := TeamSetup.from_species(
-		[load("res://data/species/felsbrecher.tres")], NORMAL_TRAINER
-	)
+	var enemy := TeamSetup.from_species([FELSBRECHER], NORMAL_TRAINER)
 	var scene := await _spawn(Fx.battle_setup([player, enemy]))
 	var roster_ids := Fx.ids(Roster.load_species())
 	var blue := scene.find_children("*", "BeastActor", true, false).filter(
@@ -161,3 +161,29 @@ func test_normal_battle_has_no_damage_meter() -> void:
 	var hud: BattleHud = scene.find_children("*", "BattleHud", true, false)[0]
 	assert_false(hud.get_damage_meter_panel().visible)
 	assert_true(scene.get_node("HelpOverlay/StatusLabel").visible, "the trainer status shows")
+
+
+func _team_species(scene: BattleScene, team: int) -> Array:
+	var ids := []
+	for actor: BeastActor in scene.find_children("*", "BeastActor", true, false):
+		if actor.state.team == team:
+			ids.append(actor.state.species.id)
+	return ids
+
+
+## User decision 2026-12-19: Restart fights the same battle again, random beasts included.
+func test_restart_replays_the_drawn_random_beasts() -> void:
+	var targets := _record_scene_changes()
+	var player := TeamSetup.new()
+	player.members.append(TeamMember.random_pick())
+	player.members.append(TeamMember.random_pick())
+	var enemy := TeamSetup.from_species([FELSBRECHER], NORMAL_TRAINER)
+	var first := await _spawn(Fx.battle_setup([player, enemy]))
+	var drawn := _team_species(first, 0)
+	var hud: BattleHud = first.get_node("BattleHud")
+	hud.get_restart_button().pressed.emit()
+	assert_eq(targets, [GameSession.BATTLE_SCENE], "restart opens the battle scene again")
+	assert_eq(Fx.ids(GameSession.replay_setup.get_lineups()[0]), drawn)
+	var second := await _spawn()
+	assert_eq(_team_species(second, 0), drawn, "the same beasts fight again")
+	assert_null(GameSession.replay_setup, "a replay is taken once")

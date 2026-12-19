@@ -77,6 +77,10 @@ The following are out of scope for this cycle:
   - The battle scene reads it. When it is empty, because the battle scene was started directly from
     the editor, it falls back to `data/battles/default.tres`.
   - Returning to the team select screen restores the last selection. Nothing is saved to disk.
+- **Restart (Enter)** fights the same battle again, including the beasts drawn for Random slots
+  (user decision 2026-12-19). The battle scene fights `BattleSetup.resolved()` (random members
+  drawn once) and hands it to `GameSession.replay()`. A new draw happens only via the team select
+  screen.
 - The result screen gets a second button: **Team select (Esc)**, next to **Restart (Enter)**.
   Esc also works during a battle.
 
