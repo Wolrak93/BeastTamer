@@ -242,7 +242,7 @@ func test_killing_knockback_does_not_push() -> void:
 	assert_gt(b.global_position.z, -1.5, "corpses are not pushed")
 
 
-func test_perception_shows_who_is_winding_up() -> void:
+func test_perception_shows_how_long_a_wind_up_lasts() -> void:
 	var blast := Fx.ability(&"blast", [D.FIRE], 10.0, 10.0)
 	blast.shape = Shape.CIRCLE
 	blast.reach = 0.0
@@ -250,10 +250,10 @@ func test_perception_shows_who_is_winding_up() -> void:
 	blast.wind_up = 1.0
 	var a := _spawn(0, Vector3(0, 0, 4))
 	var b := _spawn(1, Vector3(0, 0, -4), [blast])
-	assert_false(_controller.build_perception(a).enemies[0].winding_up)
+	assert_eq(_controller.build_perception(a).enemies[0].wind_up_left, 0.0)
 	assert_true(_controller.order_ability(b, 0))
 	await wait_seconds(0.1)
 	var seen_by_a := _controller.build_perception(a)
-	assert_true(seen_by_a.enemies[0].winding_up)
-	assert_false(seen_by_a.me.winding_up)
-	assert_true(_controller.build_perception(b).me.winding_up)
+	assert_between(seen_by_a.enemies[0].wind_up_left, 0.5, 0.95, "about 0.9 s of 1 s left")
+	assert_eq(seen_by_a.me.wind_up_left, 0.0)
+	assert_gt(_controller.build_perception(b).me.wind_up_left, 0.0)

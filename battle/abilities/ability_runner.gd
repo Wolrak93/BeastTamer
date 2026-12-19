@@ -93,6 +93,11 @@ func is_casting(actor: BeastActor) -> bool:
 	return _casts.has(actor)
 
 
+## Seconds until the actor's wind-up resolves; 0 when it is not winding up.
+func get_wind_up_left(actor: BeastActor) -> float:
+	return (_casts[actor] as Cast).time_left if _casts.has(actor) else 0.0
+
+
 func cancel_order(actor: BeastActor) -> void:
 	_orders.erase(actor)
 

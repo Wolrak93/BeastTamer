@@ -177,7 +177,7 @@ func build_perception(actor: BeastActor) -> Perception:
 
 func _view_of(actor: BeastActor) -> Perception.BeastView:
 	var view := Perception.BeastView.new(actor.state, actor.global_position)
-	view.winding_up = _abilities.is_casting(actor)
+	view.wind_up_left = _abilities.get_wind_up_left(actor)
 	return view
 
 

@@ -39,7 +39,8 @@ const HEAL_MISSING_FRACTION := 0.3
 const SLOW_CHASE_BONUS := 2.0
 ## Stances in which a beast keeps away from its enemies.
 const KITING_STANCES: Array[StringName] = [&"keep_distance", &"evasive"]
-## Value of knocking back a beast that is winding up a special (the wind-up is cancelled).
+## Value of knocking back a beast that is winding up a special (the wind-up is cancelled), if
+## the knockback can land before the wind-up resolves.
 const KNOCKBACK_INTERRUPT_SCORE := 30.0
 ## Value per meter of pushing a melee attacker away from a ranged caster.
 const KNOCKBACK_SCORE_PER_METER := 3.0
@@ -273,11 +274,13 @@ func _effect_value(p: Perception, enemy: Perception.BeastView, ability: AbilityD
 	return value
 
 
-## A knockback cancels a wind-up; a ranged caster also gains room by pushing a melee
+## A knockback cancels a wind-up, but only if it can land in time. The order takes effect after
+## the trainer's reaction delay, then the caster winds up itself. Walking into reach and
+## projectile flight are not counted. A ranged caster also gains room by pushing a melee
 ## attacker away.
 func _knockback_value(p: Perception, enemy: Perception.BeastView, ability: AbilityData) -> float:
 	var value := 0.0
-	if enemy.winding_up:
+	if enemy.wind_up_left > _profile.reaction_delay + ability.wind_up:
 		value += KNOCKBACK_INTERRUPT_SCORE
 	var enemy_reach := enemy.state.species.basic_attack.reach
 	var i_am_ranged := p.me.state.species.basic_attack.reach > RANGED_REACH
