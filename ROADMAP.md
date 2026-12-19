@@ -32,7 +32,7 @@ Design specs:
 * [x] New effects — heal (with per-use decay), slow, knockback, weaken
 * [x] Trainer effects — AI trainer scores the new effects
 * [x] New abilities — 18 abilities as data, pools of 6, new default loadouts, R slot
-* [ ] Training dummy — immortal passive dummy with a chosen creature type, practice battles,
+* [x] Training dummy — immortal passive dummy with a chosen creature type, practice battles,
       damage meter
 * [ ] Team select screen — the new main scene: teams, enemy and trainer level, loadouts, FIGHT
 * [ ] Loadout balancing — random-loadout balance runs, per-ability and healing stats, tuning pass
