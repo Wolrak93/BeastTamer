@@ -27,9 +27,10 @@ const MAX_POOL := 6
 @export_range(1, 255) var base_reflex: int = 100
 
 @export_group("Stats")
-## Meters per second. Replaced by the Speed stat with attack categories (spec §3.4).
+## Meters per second. Will be replaced by the Speed stat with attack categories
+## (Combat model v2 spec §3.4).
 @export var move_speed: float = 4.0
-## 0..1 — how well the beast dodges autonomously. Replaced by the Reflex stat (spec §3.5).
+## 0..1 — how well the beast dodges autonomously. Will be replaced by the Reflex stat (spec §3.5).
 @export_range(0.0, 1.0) var reflex: float = 0.5
 
 @export_group("Abilities")
@@ -62,4 +63,5 @@ func get_base(stat: int) -> int:
 		base_speed,
 		base_reflex,
 	]
+	assert(stat >= 0 and stat < bases.size(), "Unknown stat %d" % stat)
 	return bases[stat]

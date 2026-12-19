@@ -72,6 +72,8 @@ Consequence (accepted): immunity against either damage type of a dual-type attac
 
 ### 2.4 Damage formula
 
+> Superseded by Combat model v2 (`2026-12-19-combat-model-v2-design.md` §4.1): stats are level-based and chosen by attack category.
+
 ```
 damage = ability.power × (attacker.attack / defender.defense) × type_mult × stance_mult × other_mods
 ```
@@ -220,7 +222,8 @@ res://
 - `AbilityData`: id, display_name, damage_types[1..2] (0 for non-damaging abilities), power, reach, cooldown, wind_up (telegraph),
   area_size, cone_angle, projectile_speed,
   shape (single / projectile / cone / circle / dash / self), effect (none / immobilize / taunt / shield / buff), effect params.
-- `BeastSpeciesData`: id, display_name, creature_types[1..2], stats (max_hp, attack, defense, move_speed, reflex),
+- `BeastSpeciesData`: id, display_name, creature_types[1..2], stats (max_hp, attack, defense, move_speed, reflex)
+  — superseded by Combat model v2 §8.2 (nine base values),
   basic_attack: AbilityData, specials[0..4]: AbilityData, model scene.
 - `DataValidator` checks on load: 1–2 creature types, 1–2 damage types, cooldown > 0, power ≥ 0, ≤ 4 specials,
   no contradictory relations within one creature type. Fails loudly with a clear message.

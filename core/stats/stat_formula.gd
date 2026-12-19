@@ -19,6 +19,8 @@ const STAT_BONUS := 5
 const HP_BONUS := 10
 ## Reference HP at which the level factor equals StatConfig.damage_scale.
 const LEVEL_FACTOR_HP := 100.0
+## Divisor of the stat formula (levels are measured in 256ths).
+const LEVEL_DIVISOR := 256.0
 
 
 static func stat(base: int, iv: int, training: int, level: int) -> int:
@@ -46,4 +48,4 @@ static func level_factor(level: int, config: StatConfig) -> float:
 
 
 static func _scaled(base: int, iv: int, training: int, level: int) -> int:
-	return floori(float(2 * base + iv + training) * level / MAX_LEVEL)
+	return floori(float(2 * base + iv + training) * level / LEVEL_DIVISOR)

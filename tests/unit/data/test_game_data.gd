@@ -164,11 +164,20 @@ func test_training_dummy_is_valid_and_not_in_the_roster() -> void:
 
 
 func test_roster_species_have_their_base_values() -> void:
-	for species: BeastSpeciesData in _load_all("res://data/species"):
+	var all_species := _load_all("res://data/species")
+	assert_eq(all_species.size(), BASE_VALUES.size(), "one base value row per species")
+	for species: BeastSpeciesData in all_species:
+		assert_true(BASE_VALUES.has(species.id), "no base values listed for %s" % species.id)
+		if not BASE_VALUES.has(species.id):
+			continue
 		var bases := []
 		for stat in Stat.all():
 			bases.append(species.get_base(stat))
 		assert_eq(bases, BASE_VALUES[species.id], str(species.id))
+		var total := 0
+		for value: int in bases:
+			total += value
+		assert_eq(total, 900, "%s base values sum to 900" % species.id)
 
 
 func test_training_dummy_is_average() -> void:

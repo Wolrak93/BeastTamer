@@ -12,6 +12,7 @@ var _values: Array[int] = []
 ## [param values]: one value per Stat.Type, in Stat.Type order.
 func _init(beast_level: int, values: Array[int], factor: float) -> void:
 	assert(values.size() == Stat.Type.size(), "StatBlock needs one value per stat")
+	assert(values.all(func(v: int) -> bool: return v >= 1), "StatBlock values must be >= 1")
 	level = beast_level
 	_values = values.duplicate()
 	level_factor = factor
@@ -34,4 +35,5 @@ static func compute(species: BeastSpeciesData, beast_level: int, config: StatCon
 
 ## The value of [param stat] (a Stat.Type).
 func get_value(stat: int) -> int:
+	assert(stat >= 0 and stat < _values.size(), "Unknown stat %d" % stat)
 	return _values[stat]

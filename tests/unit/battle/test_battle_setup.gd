@@ -45,6 +45,7 @@ func test_lineup_copy_without_loadout_takes_the_default_loadout() -> void:
 
 func test_lineup_copies_leave_the_species_untouched() -> void:
 	var beast := Fx.species_with_pool(&"glut", 6, 3)
+	beast.base_hp = 130
 	var default_ids := Fx.ids(beast.specials)
 	var member := TeamMember.of(beast, beast.ability_pool.slice(3, 6))
 	var copy: BeastSpeciesData = _player_team([member]).get_lineups()[0][0]
