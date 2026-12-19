@@ -12,8 +12,8 @@ signal hit(
 	result: DamageCalculator.Result,
 	ability: AbilityData,
 )
-## Emitted for every beast a HEAL restored HP to.
-signal healed(healer: BeastActor, target: BeastActor, amount: int)
+## Emitted for every beast a HEAL restored HP to; [param ability] is the heal.
+signal healed(healer: BeastActor, target: BeastActor, amount: int, ability: AbilityData)
 
 const Shape = AbilityData.Shape
 const Effect = AbilityData.Effect
@@ -253,7 +253,7 @@ func _resolve_heal(actor: BeastActor, cast: Cast) -> void:
 	var restored := AbilityRules.resolve_heal(cast.ability, actor.state, states, decay)
 	for i in targets.size():
 		if restored[i] > 0:
-			healed.emit(actor, targets[i], restored[i])
+			healed.emit(actor, targets[i], restored[i], cast.ability)
 
 
 func _resolve_dash(actor: BeastActor, cast: Cast) -> void:

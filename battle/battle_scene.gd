@@ -135,7 +135,9 @@ func _on_hit(
 		_meter.record(_manager.get_fight_time(), result.amount)
 
 
-func _on_healed(_healer: BeastActor, target: BeastActor, amount: int) -> void:
+func _on_healed(
+	_healer: BeastActor, target: BeastActor, amount: int, _ability: AbilityData
+) -> void:
 	DamageNumber.spawn_heal(_arena, target.global_position, amount)
 	target.flash_heal()
 

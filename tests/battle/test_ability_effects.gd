@@ -52,7 +52,9 @@ func test_self_heal_restores_the_caster() -> void:
 	assert_true(_controller.order_ability(a, 0))
 	await wait_physics_frames(3)
 	assert_eq(a.state.hp, 75.0)
-	assert_signal_emitted_with_parameters(_controller, "healed", [a, a, 25])
+	var params: Array = get_signal_parameters(_controller, "healed", 0)
+	assert_eq(params.slice(0, 3), [a, a, 25])
+	assert_eq((params[3] as AbilityData).effect, AbilityData.Effect.HEAL, "the heal is named")
 
 
 func test_area_heal_reaches_only_allies_in_the_area() -> void:
@@ -71,8 +73,12 @@ func test_area_heal_reaches_only_allies_in_the_area() -> void:
 	assert_eq(enemy.state.hp, 50.0, "heals never reach enemies")
 	assert_eq(a.state.heals_cast, 1)
 	assert_signal_emit_count(_controller, "healed", 2)
-	assert_signal_emitted_with_parameters(_controller, "healed", [a, a, 20], 0)
-	assert_signal_emitted_with_parameters(_controller, "healed", [a, near, 20], 1)
+	var first: Array = get_signal_parameters(_controller, "healed", 0)
+	var second: Array = get_signal_parameters(_controller, "healed", 1)
+	assert_eq(first.slice(0, 3), [a, a, 20])
+	assert_eq(second.slice(0, 3), [a, near, 20])
+	assert_eq(first[3], second[3], "both heals come from the same ability")
+	assert_eq((first[3] as AbilityData).effect, AbilityData.Effect.HEAL)
 
 
 func test_heal_wind_up_is_no_dodgeable_threat() -> void:

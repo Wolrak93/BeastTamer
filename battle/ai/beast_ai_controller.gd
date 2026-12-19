@@ -14,8 +14,8 @@ signal hit(
 	result: DamageCalculator.Result,
 	ability: AbilityData,
 )
-## Emitted for every beast a HEAL restored HP to.
-signal healed(healer: BeastActor, target: BeastActor, amount: int)
+## Emitted for every beast a HEAL restored HP to; [param ability] is the heal.
+signal healed(healer: BeastActor, target: BeastActor, amount: int, ability: AbilityData)
 
 const TYPE_CONFIG_PATH := "res://data/type_config.tres"
 const COMBAT_CONFIG_PATH := "res://data/combat_config.tres"
@@ -46,8 +46,8 @@ func _init() -> void:
 			hit.emit(a, t, r, ab)
 	)
 	_abilities.healed.connect(
-		func(healer: BeastActor, target: BeastActor, amount: int) -> void:
-			healed.emit(healer, target, amount)
+		func(healer: BeastActor, target: BeastActor, amount: int, ability: AbilityData) -> void:
+			healed.emit(healer, target, amount, ability)
 	)
 	add_child(_abilities)
 
