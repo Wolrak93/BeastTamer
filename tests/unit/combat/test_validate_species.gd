@@ -113,3 +113,12 @@ func test_pool_abilities_are_validated() -> void:
 	var s := Fx.species_with_pool(&"test_beast", 1)
 	s.ability_pool[0].cooldown = 0.0
 	_assert_error(DataValidator.validate_species(s), "cooldown")
+
+
+func test_species_base_values_between_1_and_255() -> void:
+	var s := Fx.species()
+	s.base_strength = 0
+	_assert_error(DataValidator.validate_species(s), "Strength")
+	s = Fx.species()
+	s.base_hp = 256
+	_assert_error(DataValidator.validate_species(s), "HP")

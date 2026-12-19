@@ -201,6 +201,15 @@ static func validate_species(species: BeastSpeciesData) -> Array[String]:
 	for stat in ["max_hp", "attack", "defense", "move_speed"]:
 		if float(species.get(stat)) <= 0.0:
 			errors.append("%s: %s must be > 0" % [label, stat])
+	for stat in Stat.all():
+		var base := species.get_base(stat)
+		if base < StatFormula.MIN_BASE or base > StatFormula.MAX_BASE:
+			errors.append(
+				(
+					"%s: base %s must be %d-%d"
+					% [label, Stat.display_name(stat), StatFormula.MIN_BASE, StatFormula.MAX_BASE]
+				)
+			)
 	if species.reflex < 0.0 or species.reflex > 1.0:
 		errors.append("%s: reflex must be between 0 and 1" % label)
 	if species.model_scale <= 0.0:

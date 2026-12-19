@@ -14,6 +14,18 @@ const MAX_POOL := 6
 ## team slot (TeamMember.dummy_type). Lives in data/dummy, so it is never in the roster.
 @export var training_dummy := false
 
+@export_group("Base stats")
+## Base values 1–255 (Combat model v2 spec §3.2); 100 is an average beast.
+@export_range(1, 255) var base_hp: int = 100
+@export_range(1, 255) var base_strength: int = 100
+@export_range(1, 255) var base_toughness: int = 100
+@export_range(1, 255) var base_precision: int = 100
+@export_range(1, 255) var base_agility: int = 100
+@export_range(1, 255) var base_willpower: int = 100
+@export_range(1, 255) var base_resolve: int = 100
+@export_range(1, 255) var base_speed: int = 100
+@export_range(1, 255) var base_reflex: int = 100
+
 @export_group("Stats")
 @export var max_hp: float = 100.0
 @export var attack: float = 10.0
@@ -37,3 +49,20 @@ const MAX_POOL := 6
 @export var model_scene: PackedScene
 ## Uniform scale applied to the model (CC0 monster models are ~3-4 units tall).
 @export var model_scale: float = 1.0
+
+
+## Base value of [param stat] (a Stat.Type).
+func get_base(stat: int) -> int:
+	# Same order as Stat.Type.
+	var bases: Array[int] = [
+		base_hp,
+		base_strength,
+		base_toughness,
+		base_precision,
+		base_agility,
+		base_willpower,
+		base_resolve,
+		base_speed,
+		base_reflex,
+	]
+	return bases[stat]
