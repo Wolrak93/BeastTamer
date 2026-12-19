@@ -9,21 +9,40 @@ func _values(value: int) -> Array[int]:
 	return values
 
 
-func test_holds_given_values_level_and_factor() -> void:
+func test_holds_given_values() -> void:
 	var values := _values(10)
 	values[Stat.Type.REFLEX] = 42
-	var block := StatBlock.new(50, values, 1.5)
+	var block := StatBlock.new(50, values, 1.5, 3.0, 0.9, 77)
 	assert_eq(block.level, 50)
 	assert_eq(block.level_factor, 1.5)
+	assert_eq(block.move_speed, 3.0)
+	assert_eq(block.cooldown_factor, 0.9)
+	assert_eq(block.dodge_reference, 77)
 	assert_eq(block.get_value(Stat.Type.REFLEX), 42)
 	assert_eq(block.get_value(Stat.Type.HP), 10)
 
 
 func test_keeps_its_own_copy_of_the_values() -> void:
 	var values := _values(10)
-	var block := StatBlock.new(1, values, 1.0)
+	var block := StatBlock.new(1, values, 1.0, 4.0, 1.0, 10)
 	values[Stat.Type.HP] = 99
 	assert_eq(block.get_value(Stat.Type.HP), 10)
+
+
+func test_compute_derives_speed_values_and_dodge_reference() -> void:
+	var config := StatConfig.new()
+	var block := StatBlock.compute(BeastSpeciesData.new(), 128, config)
+	assert_almost_eq(block.move_speed, 4.4, 0.0001)
+	assert_almost_eq(block.cooldown_factor, 1.0, 0.0001)
+	assert_eq(block.dodge_reference, 112)
+
+
+func test_compute_uses_the_species_speed() -> void:
+	var species := BeastSpeciesData.new()
+	species.base_speed = 60
+	var block := StatBlock.compute(species, 128, StatConfig.new())
+	assert_almost_eq(block.move_speed, 3.0900, 0.001)
+	assert_almost_eq(block.cooldown_factor, 1.2, 0.0001)
 
 
 func test_compute_uses_the_formula_per_stat() -> void:

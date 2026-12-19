@@ -2,6 +2,10 @@ extends RefCounted
 ## Builders for test data. Use via: const Fx = preload("res://tests/helpers/fixtures.gd")
 
 const D = DamageType.Type
+## Every non-HP stat of Fx.stats(), and its dodge reference: a neutral matchup.
+const NEUTRAL_STAT := 10
+## Move speed of Fx.stats() beasts (m/s).
+const MOVE_SPEED := 4.0
 
 
 static func creature_type(
@@ -58,6 +62,7 @@ static func species(creature_types: Array = []) -> BeastSpeciesData:
 ## every other stat 10, level 128 and level factor [param level_factor]. [param others] maps
 ## further Stat.Type values to values and wins over the other arguments. With the defaults a
 ## neutral hit deals exactly its power.
+## Move speed 4 m/s, cooldown factor 1, dodge reference 10.
 static func stats(
 	hp: int = 100,
 	strength: int = 10,
@@ -67,13 +72,13 @@ static func stats(
 ) -> StatBlock:
 	var values: Array[int] = []
 	values.resize(Stat.Type.size())
-	values.fill(10)
+	values.fill(NEUTRAL_STAT)
 	values[Stat.Type.HP] = hp
 	values[Stat.Type.STRENGTH] = strength
 	values[Stat.Type.TOUGHNESS] = toughness
 	for stat: int in others:
 		values[stat] = others[stat]
-	return StatBlock.new(128, values, level_factor)
+	return StatBlock.new(128, values, level_factor, MOVE_SPEED, 1.0, NEUTRAL_STAT)
 
 
 static func beast(

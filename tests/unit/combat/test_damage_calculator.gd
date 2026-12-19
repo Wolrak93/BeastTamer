@@ -74,7 +74,7 @@ func test_other_stats_do_not_change_melee_damage() -> void:
 	values.fill(200)
 	values[Stat.Type.STRENGTH] = 10
 	values[Stat.Type.TOUGHNESS] = 10
-	var attacker := Fx.beast(Fx.species(), 0, StatBlock.new(128, values, 1.0))
+	var attacker := Fx.beast(Fx.species(), 0, StatBlock.new(128, values, 1.0, 4.0, 1.0, 10))
 	var result := _calc.calculate(Fx.ability(&"a", [D.FIRE], 10.0), attacker, _beast())
 	assert_eq(result.amount, 10)
 
