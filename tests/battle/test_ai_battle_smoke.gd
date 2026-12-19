@@ -7,6 +7,7 @@ const SCENE := preload("res://battle/battle_scene.tscn")
 const SPEED := 4.0
 ## Game seconds until the test gives up (countdown + a long battle).
 const TIMEOUT := 150.0
+const TRAINER := preload("res://data/trainers/normal.tres")
 
 var _ticks := 60
 var _max_steps := 8
@@ -27,14 +28,7 @@ func after_each() -> void:
 
 
 func test_ai_vs_ai_battle_ends_with_a_result() -> void:
-	var scene: Node = SCENE.instantiate()
-	scene.setup = load("res://data/battles/ai_vs_ai.tres")
-	add_child_autofree(scene)
-	await wait_physics_frames(1)
-	var manager: BattleManager = scene.find_children("*", "BattleManager", true, false)[0]
-	await wait_until(
-		func() -> bool: return manager.get_phase() == BattleManager.Phase.OVER, TIMEOUT
-	)
+	var manager := await _run(load("res://data/battles/ai_vs_ai.tres"))
 	assert_eq(manager.get_phase(), BattleManager.Phase.OVER)
 	assert_ne(manager.get_winner(), BattleRules.ONGOING)
 	gut.p("AI vs AI: winner %d after %.1f s" % [manager.get_winner(), manager.get_fight_time()])
@@ -42,7 +36,7 @@ func test_ai_vs_ai_battle_ends_with_a_result() -> void:
 
 ## Spec §5/§9: heals fade (heal_decay), so even two teams that all heal reach a result.
 func test_heal_heavy_ai_battle_still_ends() -> void:
-	var trainer: TrainerProfile = load("res://data/trainers/normal.tres")
+	var trainer: TrainerProfile = TRAINER
 	var blue := TeamSetup.new()
 	blue.members.assign([_healer(&"felsbrecher"), _healer(&"dornranke")])
 	blue.trainer = trainer
@@ -51,6 +45,35 @@ func test_heal_heavy_ai_battle_still_ends() -> void:
 	red.trainer = trainer
 	var setup := BattleSetup.new()
 	setup.teams.assign([blue, red])
+	var manager := await _run(setup)
+	assert_eq(manager.get_phase(), BattleManager.Phase.OVER)
+	gut.p("Heal-heavy: winner %d after %.1f s" % [manager.get_winner(), manager.get_fight_time()])
+
+
+## Spec §10: a battle where every beast has a random loadout also ends.
+func test_random_loadout_ai_battle_ends() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var trainer: TrainerProfile = TRAINER
+	var roster := Roster.load_species()
+	var setup := BattleSetup.new()
+	for team in 2:
+		var team_setup := TeamSetup.new()
+		for species in roster.slice(team * 2, team * 2 + 2):
+			team_setup.members.append(TeamMember.of(species, RandomLoadout.draw(species, rng)))
+		team_setup.trainer = trainer
+		setup.teams.append(team_setup)
+	assert_eq(DataValidator.validate_battle_setup(setup), [] as Array[String])
+	var manager := await _run(setup)
+	assert_eq(manager.get_phase(), BattleManager.Phase.OVER)
+	assert_ne(manager.get_winner(), BattleRules.ONGOING)
+	gut.p(
+		"Random loadouts: winner %d after %.1f s" % [manager.get_winner(), manager.get_fight_time()]
+	)
+
+
+## Plays [param setup] until the battle is over or TIMEOUT game seconds have passed.
+func _run(setup: BattleSetup) -> BattleManager:
 	var scene: Node = SCENE.instantiate()
 	scene.setup = setup
 	add_child_autofree(scene)
@@ -59,8 +82,7 @@ func test_heal_heavy_ai_battle_still_ends() -> void:
 	await wait_until(
 		func() -> bool: return manager.get_phase() == BattleManager.Phase.OVER, TIMEOUT
 	)
-	assert_eq(manager.get_phase(), BattleManager.Phase.OVER)
-	gut.p("Heal-heavy: winner %d after %.1f s" % [manager.get_winner(), manager.get_fight_time()])
+	return manager
 
 
 ## A member of [param species_id] whose loadout is its heal plus its first three specials.
