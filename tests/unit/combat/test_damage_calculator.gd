@@ -12,8 +12,8 @@ func before_each() -> void:
 	_calc = DamageCalculator.new(TypeChart.new(TypeConfig.new()))
 
 
-func _beast(types: Array = [], attack: float = 10.0, defense: float = 10.0) -> BeastState:
-	return Fx.beast(Fx.species(types, attack, defense))
+func _beast(types: Array = [], strength: int = 10, toughness: int = 10) -> BeastState:
+	return Fx.beast(Fx.species(types), 0, Fx.stats(100, strength, toughness))
 
 
 func test_neutral_damage_equals_power() -> void:
@@ -22,8 +22,8 @@ func test_neutral_damage_equals_power() -> void:
 	assert_eq(result.type_multiplier, 1.0)
 
 
-func test_attack_defense_ratio_scales_damage() -> void:
-	var result := _calc.calculate(Fx.ability(&"a", [D.FIRE], 10.0), _beast([], 20.0), _beast())
+func test_strength_toughness_ratio_scales_damage() -> void:
+	var result := _calc.calculate(Fx.ability(&"a", [D.FIRE], 10.0), _beast([], 20), _beast())
 	assert_eq(result.amount, 20)
 
 
@@ -48,17 +48,35 @@ func test_immunity_deals_zero() -> void:
 
 
 func test_minimum_damage_is_one() -> void:
-	var defender := _beast([Fx.creature_type(&"r", [], [D.FIRE])], 10.0, 100.0)
-	var result := _calc.calculate(Fx.ability(&"a", [D.FIRE], 1.0), _beast([], 1.0), defender)
+	var defender := _beast([Fx.creature_type(&"r", [], [D.FIRE])], 10, 100)
+	var result := _calc.calculate(Fx.ability(&"a", [D.FIRE], 1.0), _beast([], 1), defender)
 	assert_eq(result.amount, 1)
 
 
 func test_damage_is_rounded_to_nearest() -> void:
 	# 10 * 10 / 30 = 3.33 -> 3 ; 10 * 10 / 6 = 16.67 -> 17
-	var weak := _calc.calculate(Fx.ability(&"a", [D.FIRE], 10.0), _beast(), _beast([], 10.0, 30.0))
-	var strong := _calc.calculate(Fx.ability(&"a", [D.FIRE], 10.0), _beast(), _beast([], 10.0, 6.0))
+	var weak := _calc.calculate(Fx.ability(&"a", [D.FIRE], 10.0), _beast(), _beast([], 10, 30))
+	var strong := _calc.calculate(Fx.ability(&"a", [D.FIRE], 10.0), _beast(), _beast([], 10, 6))
 	assert_eq(weak.amount, 3)
 	assert_eq(strong.amount, 17)
+
+
+func test_level_factor_of_the_attacker_scales_damage() -> void:
+	var attacker := Fx.beast(Fx.species(), 0, Fx.stats(100, 10, 10, 2.0))
+	var defender := Fx.beast(Fx.species(), 1, Fx.stats(100, 10, 10, 5.0))
+	var result := _calc.calculate(Fx.ability(&"a", [D.FIRE], 10.0), attacker, defender)
+	assert_eq(result.amount, 20, "only the attacker's level factor counts")
+
+
+func test_other_stats_do_not_change_melee_damage() -> void:
+	var values: Array[int] = []
+	values.resize(Stat.Type.size())
+	values.fill(200)
+	values[Stat.Type.STRENGTH] = 10
+	values[Stat.Type.TOUGHNESS] = 10
+	var attacker := Fx.beast(Fx.species(), 0, StatBlock.new(128, values, 1.0))
+	var result := _calc.calculate(Fx.ability(&"a", [D.FIRE], 10.0), attacker, _beast())
+	assert_eq(result.amount, 10)
 
 
 func test_attacker_and_defender_modifiers_apply() -> void:

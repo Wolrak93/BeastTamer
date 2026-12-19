@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="StatConfig" format=3]
+
+[ext_resource type="Script" path="res://core/stats/stat_config.gd" id="1_statcfg"]
+
+[resource]
+script = ExtResource("1_statcfg")

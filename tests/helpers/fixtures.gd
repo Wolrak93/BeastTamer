@@ -38,31 +38,42 @@ static func ability(
 	return a
 
 
-static func species(
-	creature_types: Array = [],
-	attack: float = 10.0,
-	defense: float = 10.0,
-	max_hp: float = 100.0,
-) -> BeastSpeciesData:
+## A test species with default base values (all 100). Battle numbers in tests come from
+## [method stats], not from the base values.
+static func species(creature_types: Array = []) -> BeastSpeciesData:
 	var s := BeastSpeciesData.new()
 	s.id = &"test_beast"
 	s.display_name = "Test Beast"
 	if creature_types.is_empty():
 		creature_types = [creature_type()]
 	s.creature_types.assign(creature_types)
-	s.max_hp = max_hp
-	s.attack = attack
-	s.defense = defense
 	s.move_speed = 4.0
 	s.reflex = 0.5
 	s.basic_attack = ability(&"basic", [D.BLUDGEONING], 5.0, 1.0)
 	return s
 
 
-static func beast(species_data: BeastSpeciesData = null, team: int = 0) -> BeastState:
+## Explicit battle stats: HP [param hp], Strength [param strength], Toughness [param toughness],
+## every other stat 10, level 128 and level factor [param level_factor]. With the defaults a
+## neutral hit deals exactly its power.
+static func stats(
+	hp: int = 100, strength: int = 10, toughness: int = 10, level_factor: float = 1.0
+) -> StatBlock:
+	var values: Array[int] = []
+	values.resize(Stat.Type.size())
+	values.fill(10)
+	values[Stat.Type.HP] = hp
+	values[Stat.Type.STRENGTH] = strength
+	values[Stat.Type.TOUGHNESS] = toughness
+	return StatBlock.new(128, values, level_factor)
+
+
+static func beast(
+	species_data: BeastSpeciesData = null, team: int = 0, stat_block: StatBlock = null
+) -> BeastState:
 	if species_data == null:
 		species_data = species()
-	return BeastState.new(species_data, team)
+	return BeastState.new(species_data, team, stat_block if stat_block != null else stats())
 
 
 ## A beast whose basic attack reaches [param reach] meters (2 = melee, 7 = ranged).
@@ -70,7 +81,7 @@ static func beast_with_reach(reach: float, team: int = 0, reflex: float = 0.5) -
 	var s := species()
 	s.basic_attack.reach = reach
 	s.reflex = reflex
-	return BeastState.new(s, team)
+	return BeastState.new(s, team, stats())
 
 
 ## Builds a Perception for [param me] at [param my_pos].

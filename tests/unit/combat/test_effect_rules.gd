@@ -67,7 +67,7 @@ func _states(beasts: Array) -> Array[BeastState]:
 
 func test_heal_amount_is_a_share_of_the_targets_max_hp() -> void:
 	var caster := Fx.beast()
-	var target := Fx.beast(Fx.species([], 10.0, 10.0, 200.0))
+	var target := Fx.beast(Fx.species(), 0, Fx.stats(200))
 	assert_eq(AbilityRules.heal_amount(_heal(0.25), caster, target, DECAY), 50)
 
 

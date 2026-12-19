@@ -44,7 +44,7 @@ Split into four sub-projects, each with its own spec and plan.
 
 #### 3.1 Combat model v2 (spec: `docs/superpowers/specs/2026-12-19-combat-model-v2-design.md`)
 
-* [ ] Stat model — nine stats, stat formula (levels 1–256), StatConfig, base values, level per beast
+* [x] Stat model — nine stats, stat formula (levels 1–256), StatConfig, base values, level per beast
 * [ ] Attack categories — melee / ranged / mental, new damage formula, Speed and Reflex effects
 * [ ] Type system v2 — Water damage type, 6 new creature types, revised matrix, re-typed species
 * [ ] New abilities — 6 new abilities (Mental, Radiant, Psychic), pool of 7, Water conversion

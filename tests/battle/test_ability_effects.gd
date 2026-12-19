@@ -27,7 +27,7 @@ func _spawn(team: int, at: Vector3, specials: Array = []) -> BeastActor:
 	var actor: BeastActor = ACTOR_SCENE.instantiate()
 	var species := Fx.species()
 	species.specials.assign(specials)
-	actor.setup(species, team)
+	actor.setup(species, team, Fx.stats())
 	_arena.add_child(actor)
 	actor.global_position = at
 	_controller.register(actor, 7 + team)

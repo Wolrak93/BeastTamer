@@ -432,7 +432,7 @@ func test_stat_rounds_down() -> void:
 
 
 func test_reference_is_the_stat_of_an_average_beast() -> void:
-	assert_eq(StatFormula.reference(128, _config), 112)
+	assert_eq(StatFormula.reference_stat(128, _config), 112)
 	assert_eq(StatFormula.reference_hp(128, _config), 245)
 	assert_eq(StatFormula.reference_hp(256, _config), 481)
 
@@ -440,7 +440,7 @@ func test_reference_is_the_stat_of_an_average_beast() -> void:
 func test_reference_ignores_the_training_placeholder() -> void:
 	var config := StatConfig.new()
 	config.training_placeholder = 63
-	assert_eq(StatFormula.reference(128, config), 112)
+	assert_eq(StatFormula.reference_stat(128, config), 112)
 
 
 func test_level_factor_at_level_128() -> void:
@@ -500,7 +500,7 @@ static func hp(base: int, iv: int, training: int, level: int) -> int:
 
 
 ## A non-HP stat of an average beast (base = reference_base, IV placeholder, no training).
-static func reference(level: int, config: StatConfig) -> int:
+static func reference_stat(level: int, config: StatConfig) -> int:
 	return stat(config.reference_base, config.iv_placeholder, 0, level)
 
 

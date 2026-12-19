@@ -13,9 +13,9 @@ func before_each() -> void:
 	add_child_autofree(_world)
 
 
-func _actor(team: int, species: BeastSpeciesData = null) -> BeastActor:
+func _actor(team: int, species: BeastSpeciesData = null, stats: StatBlock = null) -> BeastActor:
 	var actor: BeastActor = ACTOR_SCENE.instantiate()
-	actor.setup(species if species else Fx.species(), team)
+	actor.setup(species if species else Fx.species(), team, stats)
 	_world.add_child(actor)
 	return actor
 
@@ -47,7 +47,7 @@ func test_right_team_cards_are_mirrored() -> void:
 
 
 func test_card_shows_name_and_hp() -> void:
-	var hud := _hud([_actor(0, Fx.species([], 10.0, 10.0, 80.0))])
+	var hud := _hud([_actor(0, null, Fx.stats(80))])
 	var card := hud.get_cards(0)[0]
 	assert_eq(card.get_display_name(), "Test Beast")
 	assert_eq(card.get_hp_text(), "80 / 80")
@@ -55,7 +55,7 @@ func test_card_shows_name_and_hp() -> void:
 
 
 func test_card_follows_damage() -> void:
-	var actor := _actor(0, Fx.species([], 10.0, 10.0, 80.0))
+	var actor := _actor(0, null, Fx.stats(80))
 	var card := _hud([actor]).get_cards(0)[0]
 	actor.state.apply_damage(30)
 	await wait_process_frames(2)

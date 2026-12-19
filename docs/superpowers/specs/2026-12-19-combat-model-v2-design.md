@@ -291,7 +291,7 @@ The training dummy has Reflex 100 in its data, but it never acts or dodges (Cycl
 |---|---|
 | `Stat` | Enum of the nine stats, plus display names |
 | `StatConfig` (Resource, `data/stat_config.tres`) | `reference_base`, `iv_placeholder`, `training_placeholder`, `damage_scale`, `base_move_speed`, `move_exponent`, `move_min`, `move_max`, `cooldown_exponent`, `cooldown_min`, `cooldown_max` |
-| `StatFormula` | Static functions: `stat(base, iv, training, level)`, `hp(...)`, `reference(level)`, `reference_hp(level)`, `level_factor(level)`, `move_speed(speed, level)`, `cooldown_factor(speed, level)`, `dodge_chance(reflex, attacker_level, stance_multiplier)`. All take a `StatConfig`. |
+| `StatFormula` | Static functions: `stat(base, iv, training, level)`, `hp(...)`, `reference_stat(level)` (not `reference`: that name is taken by `RefCounted`), `reference_hp(level)`, `level_factor(level)`, `move_speed(speed, level)`, `cooldown_factor(speed, level)`, `dodge_chance(reflex, attacker_level, stance_multiplier)`. All take a `StatConfig`. |
 | `StatBlock` | The nine computed values of one beast, built from species base values, level and config |
 
 ### 8.2 Changes to existing code
@@ -318,12 +318,14 @@ basic attack's reach.
 ## 9. Delivery (feature branches)
 
 1. `feature/stat-model`: `Stat`, `StatConfig`, `StatFormula`, `StatBlock`, base values for the 6 species
-   and the dummy, level in `BeastState` and `TeamMember`
+   and the dummy, stats and level in `BeastState` (every battle beast at `StatConfig.default_level`).
+   Until item 2, every hit uses Strength vs Toughness; `move_speed` and `reflex` stay on the species.
 2. `feature/attack-categories`: category field, new damage formula, Speed and Reflex effects
 3. `feature/type-system-v2`: Water, 6 new creature types, revised matrix, re-typed Glutschwinge and
    Funkenwerk
 4. `feature/new-abilities`: 6 new abilities, pool of 7, Water conversion
-5. `feature/beast-level-ui`: level selection and stat display in team select
+5. `feature/beast-level-ui`: `TeamMember.level` and the lineup plumbing, level selection and stat
+   display in team select
 6. `feature/stat-balancing`: balance runs at level 128 and with a level gap (e.g. 128 vs 140), type
    tally script, tuning of base values and `StatConfig`
 
