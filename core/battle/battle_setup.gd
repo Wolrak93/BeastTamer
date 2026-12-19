@@ -18,7 +18,8 @@ func get_player_team() -> int:
 ## battle copy of the member's species whose specials are the member's loadout. Random
 ## members are drawn from [param roster] with [param rng]: a species not yet in their team,
 ## with its default loadout. A training dummy's copy gets the member's
-## [member TeamMember.dummy_type] as its only creature type.
+## [member TeamMember.dummy_type] as its only creature type and no specials (a dummy never
+## acts, and its loadout is not validated).
 func get_lineups(roster: Array = [], rng: RandomNumberGenerator = null) -> Array:
 	if rng == null:
 		rng = RandomNumberGenerator.new()
@@ -38,9 +39,8 @@ func _team_lineup(team: TeamSetup, roster: Array, rng: RandomNumberGenerator) ->
 	for member in team.members:
 		if not member.random:
 			var copy := _battle_copy(member.species, member.get_loadout())
-			if copy.training_dummy and member.dummy_type != null:
-				var types: Array[CreatureTypeData] = [member.dummy_type]
-				copy.creature_types = types
+			if copy.training_dummy:
+				_make_dummy(copy, member.dummy_type)
 			lineup.append(copy)
 			continue
 		var drawn := _draw(roster, used, rng)
@@ -69,6 +69,17 @@ static func _draw(
 	if candidates.is_empty():
 		candidates = playable
 	return candidates[rng.randi_range(0, candidates.size() - 1)]
+
+
+## Turns the battle copy [param copy] into a dummy of [param dummy_type]: no specials, and
+## [param dummy_type] (if set) as its only creature type. Assigns new arrays: the copy shares
+## its arrays with the species.
+static func _make_dummy(copy: BeastSpeciesData, dummy_type: CreatureTypeData) -> void:
+	var no_specials: Array[AbilityData] = []
+	copy.specials = no_specials
+	if dummy_type != null:
+		var types: Array[CreatureTypeData] = [dummy_type]
+		copy.creature_types = types
 
 
 ## A copy of [param beast] for one battle; the species resource itself stays untouched.

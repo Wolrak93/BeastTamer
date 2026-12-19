@@ -47,6 +47,13 @@ func test_dummy_refills_instead_of_dying() -> void:
 	assert_eq(dummy.hp, dummy.max_hp)
 
 
+func test_dummy_refills_at_exactly_zero_hp() -> void:
+	var dummy := _dummy(1)
+	assert_eq(dummy.apply_damage(int(dummy.max_hp)), int(dummy.max_hp))
+	assert_true(dummy.is_alive())
+	assert_eq(dummy.hp, dummy.max_hp)
+
+
 func test_battle_against_only_dummies_is_practice_and_never_ends() -> void:
 	var beasts := [Fx.beast(null, 0), _dummy(1), _dummy(1)]
 	assert_true(BattleRules.is_practice(beasts))

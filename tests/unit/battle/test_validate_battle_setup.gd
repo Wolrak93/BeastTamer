@@ -112,3 +112,22 @@ func test_several_dummies_in_one_team_are_fine() -> void:
 	team.trainer = TrainerProfile.new()
 	var setup := Fx.battle_setup([Fx.team_setup(1), team])
 	assert_eq(DataValidator.validate_battle_setup(setup), [] as Array[String])
+
+
+func _dummy_team(trainer: TrainerProfile = TrainerProfile.new()) -> TeamSetup:
+	var team := TeamSetup.new()
+	team.members.assign([Fx.dummy_member(Fx.creature_type(&"fishy"))])
+	team.trainer = trainer
+	return team
+
+
+func test_a_battle_of_only_dummies_is_rejected() -> void:
+	var setup := Fx.battle_setup([_dummy_team(null), _dummy_team()])
+	_assert_error(DataValidator.validate_battle_setup(setup), "not a training dummy")
+
+
+func test_a_random_member_counts_as_a_real_beast_against_dummies() -> void:
+	var player := TeamSetup.new()
+	player.members.append(TeamMember.random_pick())
+	var setup := Fx.battle_setup([player, _dummy_team()])
+	assert_eq(DataValidator.validate_battle_setup(setup), [] as Array[String])

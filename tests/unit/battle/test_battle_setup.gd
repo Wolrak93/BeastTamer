@@ -112,3 +112,11 @@ func test_random_draws_never_pick_a_dummy() -> void:
 			_player_team([TeamMember.random_pick()]).get_lineups(roster, rng)[0][0]
 		)
 		assert_eq(copy.id, &"real")
+
+
+func test_dummy_copy_has_no_specials() -> void:
+	var member := TeamMember.of(Fx.dummy_species(), [Fx.ability(&"leaked")])
+	member.dummy_type = Fx.creature_type(&"fishy")
+	var copy: BeastSpeciesData = _player_team([member]).get_lineups()[0][0]
+	assert_true(copy.specials.is_empty(), "a dummy's loadout never reaches the battle")
+	assert_eq(member.loadout.size(), 1, "the member stays untouched")

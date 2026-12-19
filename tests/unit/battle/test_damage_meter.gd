@@ -37,3 +37,11 @@ func test_reset_clears_everything() -> void:
 	meter.reset()
 	assert_eq(meter.get_total(), 0)
 	assert_eq(meter.get_dps(2.0), 0.0)
+
+
+func test_a_hit_exactly_one_window_old_does_not_count() -> void:
+	var meter := DamageMeter.new()
+	meter.record(1.0, 100)
+	meter.record(2.0, 50)
+	# At 6 s the window is (1 s, 6 s]: the hit at 1 s is out, the one at 2 s is in.
+	assert_almost_eq(meter.get_dps(1.0 + DamageMeter.WINDOW), 50.0 / DamageMeter.WINDOW, 0.001)
