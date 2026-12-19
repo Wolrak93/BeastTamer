@@ -1,6 +1,18 @@
 extends GutTest
 ## Every game data file under data/ must load and pass DataValidator.
 
+const DUMMY_PATH := "res://data/dummy/training_dummy.tres"
+
+## Combat model v2 spec §7.2: initial base values, 900 in total per species.
+const BASE_VALUES := {
+	&"felsbrecher": [130, 130, 140, 80, 120, 60, 120, 60, 60],
+	&"glutschwinge": [120, 125, 110, 95, 95, 115, 100, 90, 50],
+	&"gezeitenschlund": [135, 100, 120, 100, 100, 90, 120, 80, 55],
+	&"dornranke": [105, 80, 75, 125, 100, 110, 125, 80, 100],
+	&"funkenwerk": [100, 85, 100, 130, 125, 75, 75, 100, 110],
+	&"aschmotte": [85, 105, 75, 90, 105, 120, 85, 115, 120],
+}
+
 
 func _load_all(dir_path: String) -> Array[Resource]:
 	var resources: Array[Resource] = []
@@ -141,7 +153,7 @@ func test_every_new_effect_is_used_by_an_ability() -> void:
 
 
 func test_training_dummy_is_valid_and_not_in_the_roster() -> void:
-	var dummy: BeastSpeciesData = load("res://data/dummy/training_dummy.tres")
+	var dummy: BeastSpeciesData = load(DUMMY_PATH)
 	assert_not_null(dummy)
 	assert_eq(DataValidator.validate_species(dummy), [] as Array[String])
 	assert_true(dummy.training_dummy)
@@ -149,3 +161,17 @@ func test_training_dummy_is_valid_and_not_in_the_roster() -> void:
 	assert_eq(dummy.specials.size(), 0, "a dummy has no specials")
 	for species in Roster.load_species():
 		assert_false(species.training_dummy, "%s is no dummy" % species.id)
+
+
+func test_roster_species_have_their_base_values() -> void:
+	for species: BeastSpeciesData in _load_all("res://data/species"):
+		var bases := []
+		for stat in Stat.all():
+			bases.append(species.get_base(stat))
+		assert_eq(bases, BASE_VALUES[species.id], str(species.id))
+
+
+func test_training_dummy_is_average() -> void:
+	var dummy: BeastSpeciesData = load(DUMMY_PATH)
+	for stat in Stat.all():
+		assert_eq(dummy.get_base(stat), 100, Stat.display_name(stat))
