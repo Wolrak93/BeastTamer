@@ -247,9 +247,26 @@ static func _validate_team(team: TeamSetup, label: String) -> Array[String]:
 			continue
 		species_ids.append(member.species.id)
 		errors.append_array(_validate_loadout(member, "%s, %s" % [label, member.species.id]))
+	if _mixes_dummies(team):
+		errors.append("%s mixes training dummies with other beasts" % label)
 	if _has_duplicates(species_ids):
 		errors.append("%s has the same species twice" % label)
 	return errors
+
+
+## Whether [param team] has training dummies and other members (beasts or random ones):
+## a team is either all dummies (practice) or has none (user decision 2026-12-19).
+static func _mixes_dummies(team: TeamSetup) -> bool:
+	var dummies := 0
+	var others := 0
+	for member in team.members:
+		if member == null:
+			continue
+		if not member.random and member.species != null and member.species.training_dummy:
+			dummies += 1
+		else:
+			others += 1
+	return dummies > 0 and others > 0
 
 
 ## A chosen loadout: at most MAX_SPECIALS distinct abilities from the species' pool.

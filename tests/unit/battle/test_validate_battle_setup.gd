@@ -131,3 +131,18 @@ func test_a_random_member_counts_as_a_real_beast_against_dummies() -> void:
 	player.members.append(TeamMember.random_pick())
 	var setup := Fx.battle_setup([player, _dummy_team()])
 	assert_eq(DataValidator.validate_battle_setup(setup), [] as Array[String])
+
+
+## User decision 2026-12-19: an enemy team is all training dummies or has none.
+func test_a_team_mixing_dummies_and_beasts_is_rejected() -> void:
+	var enemy := Fx.team_setup(1, TrainerProfile.new())
+	enemy.members.append(Fx.dummy_member(Fx.creature_type(&"fishy")))
+	var setup := Fx.battle_setup([Fx.team_setup(1), enemy])
+	_assert_error(DataValidator.validate_battle_setup(setup), "mixes training dummies")
+
+
+func test_a_team_mixing_dummies_and_random_members_is_rejected() -> void:
+	var enemy := _dummy_team()
+	enemy.members.append(TeamMember.random_pick())
+	var setup := Fx.battle_setup([Fx.team_setup(1), enemy])
+	_assert_error(DataValidator.validate_battle_setup(setup), "mixes training dummies")
