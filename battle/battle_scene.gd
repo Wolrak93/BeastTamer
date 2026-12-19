@@ -4,6 +4,8 @@ extends Node3D
 ## A BattleManager runs the battle (countdown, win detection); the team without trainer is
 ## commanded by the player (PlayerCommander), every other team by its AI trainer
 ## (EnemyCommander). With a trainer on every team it is an AI-vs-AI battle to watch.
+## A battle against a team of training dummies is a practice battle: it never ends, and the
+## HUD shows a damage meter.
 ##
 ## Debug controls: T = cycle all trainers' difficulty (off / easy / normal / hard),
 ## Enter = restart, Esc = team select.
@@ -29,6 +31,8 @@ var _player_team := -1
 var _trainers: Array[EnemyCommander] = []
 ## Index into TRAINER_LEVELS, or -1 while the trainers play as set up.
 var _trainer_level := -1
+## Damage dealt to training dummies; null outside practice battles.
+var _meter: DamageMeter
 
 @onready var _arena: Arena = $Arena
 @onready var _camera_rig: ArenaCamera = $ArenaCamera
@@ -52,6 +56,9 @@ func _ready() -> void:
 	add_child(_manager)
 	_manager.setup(_arena, _controller, setup.get_lineups(Roster.load_species()))
 	_hud.setup(_manager.get_actors())
+	if _manager.is_practice():
+		_meter = DamageMeter.new()
+		_hud.show_damage_meter(0, 0.0)
 	_spawn_trainers()
 	if _player_team >= 0:
 		_spawn_player()
@@ -74,6 +81,9 @@ func _session_setup() -> BattleSetup:
 
 func _process(_delta: float) -> void:
 	_status_label.text = "AI trainer: %s (T)" % _trainer_label()
+	if _meter != null:
+		var now := _manager.get_fight_time()
+		_hud.show_damage_meter(_meter.get_total(), _meter.get_dps(now))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -95,6 +105,8 @@ func _on_hit(
 	_ability: AbilityData,
 ) -> void:
 	DamageNumber.spawn(_arena, target.global_position, result)
+	if _meter != null and target.state.species.training_dummy:
+		_meter.record(_manager.get_fight_time(), result.amount)
 
 
 func _on_healed(_healer: BeastActor, target: BeastActor, amount: int) -> void:

@@ -5,6 +5,7 @@ extends CanvasLayer
 ## At the bottom: the Focus gauge and the ability bar of the player's selected beast.
 ## A faint blue tint covers the screen while Focus slow motion is active.
 ## In the middle: the "3, 2, 1, Fight!" countdown and the result screen at the end.
+## In practice battles a damage meter sits at the top centre.
 
 signal restart_requested
 signal team_select_requested
@@ -29,6 +30,7 @@ var _bottom: VBoxContainer
 var _countdown: Label
 var _countdown_serial := 0
 var _result: BattleResultPanel
+var _damage_meter: DamageMeterPanel
 
 
 func setup(actors: Array) -> void:
@@ -76,6 +78,12 @@ func setup(actors: Array) -> void:
 	_result.restart_requested.connect(func() -> void: restart_requested.emit())
 	_result.team_select_requested.connect(func() -> void: team_select_requested.emit())
 	add_child(_result)
+	_damage_meter = DamageMeterPanel.new()
+	_damage_meter.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_damage_meter.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_damage_meter.offset_top = EDGE_MARGIN
+	_damage_meter.visible = false
+	add_child(_damage_meter)
 
 
 ## [param seconds_left] > 0: the big number; 0: "Fight!", which then fades out.
@@ -156,6 +164,16 @@ func set_focus(meter: FocusMeter) -> void:
 
 func get_focus_gauge() -> FocusGauge:
 	return _focus_gauge
+
+
+## Shows the practice battle's damage meter with [param total] and [param dps].
+func show_damage_meter(total: int, dps: float) -> void:
+	_damage_meter.set_values(total, dps)
+	_damage_meter.visible = true
+
+
+func get_damage_meter_panel() -> DamageMeterPanel:
+	return _damage_meter
 
 
 func _process(_delta: float) -> void:

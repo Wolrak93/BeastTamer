@@ -4,6 +4,7 @@ extends GutTest
 const SCENE := preload("res://battle/battle_scene.tscn")
 const AI_VS_AI := preload("res://data/battles/ai_vs_ai.tres")
 const Fx = preload("res://tests/helpers/fixtures.gd")
+const NORMAL_TRAINER := preload("res://data/trainers/normal.tres")
 
 
 func _spawn(setup: BattleSetup = null) -> BattleScene:
@@ -36,7 +37,7 @@ func test_random_members_are_drawn_from_the_roster() -> void:
 	player.members.append(TeamMember.random_pick())
 	player.members.append(TeamMember.random_pick())
 	var enemy := TeamSetup.from_species(
-		[load("res://data/species/felsbrecher.tres")], load("res://data/trainers/normal.tres")
+		[load("res://data/species/felsbrecher.tres")], NORMAL_TRAINER
 	)
 	var scene := await _spawn(Fx.battle_setup([player, enemy]))
 	var roster_ids := Fx.ids(Roster.load_species())
@@ -125,3 +126,36 @@ func test_heals_show_a_number_and_a_flash() -> void:
 	)
 	assert_has(texts, "+12")
 	assert_true(actor.is_status_shown(AbilityData.Effect.HEAL))
+
+
+func _practice_setup() -> BattleSetup:
+	var dummies := TeamSetup.new()
+	dummies.members.assign([Fx.dummy_member(Fx.creature_type(&"fishy"))])
+	dummies.trainer = NORMAL_TRAINER
+	return Fx.battle_setup([Fx.team_setup(1), dummies])
+
+
+func test_practice_battle_shows_the_damage_meter() -> void:
+	var scene := await _spawn(_practice_setup())
+	var hud: BattleHud = scene.find_children("*", "BattleHud", true, false)[0]
+	assert_true(hud.get_damage_meter_panel().visible)
+	var controller: BeastAIController = (
+		scene.find_children("*", "BeastAIController", true, false)[0]
+	)
+	var actors: Array = controller.get_actors()
+	var beast: BeastActor = actors[0]
+	var dummy: BeastActor = actors[1]
+	var result := DamageCalculator.Result.new()
+	result.amount = 40
+	result.type_multiplier = 1.0
+	controller.hit.emit(beast, dummy, result, beast.state.species.basic_attack)
+	controller.hit.emit(dummy, beast, result, beast.state.species.basic_attack)
+	await wait_process_frames(2)
+	assert_string_contains(hud.get_damage_meter_panel().get_text(), "40")
+	assert_false(hud.get_damage_meter_panel().get_text().contains("80"), "only damage on dummies")
+
+
+func test_normal_battle_has_no_damage_meter() -> void:
+	var scene := await _spawn()
+	var hud: BattleHud = scene.find_children("*", "BattleHud", true, false)[0]
+	assert_false(hud.get_damage_meter_panel().visible)
