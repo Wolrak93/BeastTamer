@@ -220,6 +220,10 @@ static func _validate_team(team: TeamSetup, label: String) -> Array[String]:
 		if member == null or member.species == null:
 			errors.append("%s has an empty beast slot" % label)
 			continue
+		if member.species.training_dummy:
+			if member.dummy_type == null:
+				errors.append("%s: a training dummy needs a dummy_type" % label)
+			continue
 		species_ids.append(member.species.id)
 		errors.append_array(_validate_loadout(member, "%s, %s" % [label, member.species.id]))
 	if _has_duplicates(species_ids):

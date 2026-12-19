@@ -90,3 +90,25 @@ func test_random_member_takes_the_default_loadout() -> void:
 	var setup := _player_team([TeamMember.random_pick()])
 	var copy: BeastSpeciesData = setup.get_lineups(roster, _rng(1))[0][0]
 	assert_eq(Fx.ids(copy.specials), Fx.ids((roster[0] as BeastSpeciesData).specials))
+
+
+func test_dummy_copy_takes_the_chosen_creature_type() -> void:
+	var fishy := Fx.creature_type(&"fishy")
+	var member := Fx.dummy_member(fishy)
+	var original_types := member.species.creature_types.duplicate()
+	var copy: BeastSpeciesData = _player_team([member]).get_lineups()[0][0]
+	assert_true(copy.training_dummy)
+	assert_eq(copy.creature_types.size(), 1)
+	assert_eq(copy.creature_types[0], fishy)
+	assert_eq(member.species.creature_types, original_types, "the species stays untouched")
+
+
+func test_random_draws_never_pick_a_dummy() -> void:
+	var roster := [Fx.dummy_species(), Fx.species_with_pool(&"real", 3, 3)]
+	var rng := RandomNumberGenerator.new()
+	for i in 20:
+		rng.seed = i
+		var copy: BeastSpeciesData = (
+			_player_team([TeamMember.random_pick()]).get_lineups(roster, rng)[0][0]
+		)
+		assert_eq(copy.id, &"real")

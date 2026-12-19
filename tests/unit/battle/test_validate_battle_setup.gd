@@ -95,3 +95,20 @@ func test_mirror_match_across_teams_is_allowed() -> void:
 func test_random_member_needs_no_species() -> void:
 	var setup := _with_player_member(TeamMember.random_pick())
 	assert_eq(DataValidator.validate_battle_setup(setup), [] as Array[String])
+
+
+func test_dummy_needs_a_creature_type() -> void:
+	var team := TeamSetup.new()
+	team.members.assign([Fx.dummy_member(null)])
+	team.trainer = TrainerProfile.new()
+	var setup := Fx.battle_setup([Fx.team_setup(1), team])
+	_assert_error(DataValidator.validate_battle_setup(setup), "dummy_type")
+
+
+func test_several_dummies_in_one_team_are_fine() -> void:
+	var team := TeamSetup.new()
+	var fishy := Fx.creature_type(&"fishy")
+	team.members.assign([Fx.dummy_member(fishy), Fx.dummy_member(fishy)])
+	team.trainer = TrainerProfile.new()
+	var setup := Fx.battle_setup([Fx.team_setup(1), team])
+	assert_eq(DataValidator.validate_battle_setup(setup), [] as Array[String])

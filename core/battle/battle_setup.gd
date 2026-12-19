@@ -17,7 +17,8 @@ func get_player_team() -> int:
 ## One Array of BeastSpeciesData per team, as BattleManager.setup takes it. Every entry is a
 ## battle copy of the member's species whose specials are the member's loadout. Random
 ## members are drawn from [param roster] with [param rng]: a species not yet in their team,
-## with its default loadout.
+## with its default loadout. A training dummy's copy gets the member's
+## [member TeamMember.dummy_type] as its only creature type.
 func get_lineups(roster: Array = [], rng: RandomNumberGenerator = null) -> Array:
 	if rng == null:
 		rng = RandomNumberGenerator.new()
@@ -36,7 +37,11 @@ func _team_lineup(team: TeamSetup, roster: Array, rng: RandomNumberGenerator) ->
 	var lineup := []
 	for member in team.members:
 		if not member.random:
-			lineup.append(_battle_copy(member.species, member.get_loadout()))
+			var copy := _battle_copy(member.species, member.get_loadout())
+			if copy.training_dummy and member.dummy_type != null:
+				var types: Array[CreatureTypeData] = [member.dummy_type]
+				copy.creature_types = types
+			lineup.append(copy)
 			continue
 		var drawn := _draw(roster, used, rng)
 		if drawn == null:
@@ -48,17 +53,21 @@ func _team_lineup(team: TeamSetup, roster: Array, rng: RandomNumberGenerator) ->
 
 
 ## A random roster species whose id is not in [param used]; any roster species when all are
-## used (team larger than the roster). Null for an empty roster.
+## used (team larger than the roster). Training dummies are never drawn. Null when there is
+## nothing to draw.
 static func _draw(
 	roster: Array, used: Array[StringName], rng: RandomNumberGenerator
 ) -> BeastSpeciesData:
-	if roster.is_empty():
+	var playable := roster.filter(
+		func(beast: BeastSpeciesData) -> bool: return not beast.training_dummy
+	)
+	if playable.is_empty():
 		return null
-	var candidates := roster.filter(
+	var candidates := playable.filter(
 		func(beast: BeastSpeciesData) -> bool: return not used.has(beast.id)
 	)
 	if candidates.is_empty():
-		candidates = roster
+		candidates = playable
 	return candidates[rng.randi_range(0, candidates.size() - 1)]
 
 
