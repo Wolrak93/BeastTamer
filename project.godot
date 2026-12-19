@@ -12,7 +12,7 @@ config_version=5
 
 config/name="BeastTamer"
 config/description="Real-time 3D beast battler: conduct your beasts with tactical orders."
-run/main_scene="res://battle/battle_scene.tscn"
+run/main_scene="res://ui/team_select/team_select_screen.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
 [autoload]

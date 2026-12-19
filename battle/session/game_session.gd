@@ -5,9 +5,7 @@ extends Node
 ## The battle scene (BattleScene).
 const BATTLE_SCENE := "res://battle/battle_scene.tscn"
 ## Where "Team select (Esc)" leads.
-## TODO(team-select-screen): res://ui/team_select/team_select_screen.tscn once it exists
-## (plan Task 10); until then the battle scene simply starts again.
-const TEAM_SELECT_SCENE := "res://battle/battle_scene.tscn"
+const TEAM_SELECT_SCENE := "res://ui/team_select/team_select_screen.tscn"
 
 ## The battle the team select screen set up; null until the player picked one.
 var battle_setup: BattleSetup

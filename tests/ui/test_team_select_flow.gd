@@ -1,0 +1,56 @@
+extends GutTest
+## Flow tests: team select → battle → Esc → team select with the selection kept.
+
+const SCREEN := preload("res://ui/team_select/team_select_screen.tscn")
+const BATTLE := preload("res://battle/battle_scene.tscn")
+
+var _targets := []
+
+
+func before_each() -> void:
+	_targets = []
+	GameSession.scene_changer = func(path: String) -> void: _targets.append(path)
+
+
+func after_each() -> void:
+	GameSession.battle_setup = null
+	GameSession.replay_setup = null
+	GameSession.scene_changer = Callable()
+
+
+func test_the_team_select_screen_is_the_main_scene() -> void:
+	assert_eq(GameSession.TEAM_SELECT_SCENE, "res://ui/team_select/team_select_screen.tscn")
+	assert_eq(
+		ProjectSettings.get_setting("application/run/main_scene"), GameSession.TEAM_SELECT_SCENE
+	)
+
+
+func test_esc_from_battle_returns_to_the_last_selection() -> void:
+	var screen: TeamSelectScreen = SCREEN.instantiate()
+	add_child_autofree(screen)
+	await wait_process_frames(1)
+	screen.get_slot_card(TeamSelection.OWN, 1).pressed.emit()
+	screen.get_roster_tile(&"felsbrecher").pressed.emit()
+	screen.get_fight_button().pressed.emit()
+	assert_eq(_targets, [GameSession.BATTLE_SCENE])
+	screen.queue_free()
+
+	var battle: BattleScene = BATTLE.instantiate()
+	add_child_autofree(battle)
+	await wait_physics_frames(2)
+	var names := battle.find_children("*", "BeastActor", true, false).map(
+		func(a: BeastActor) -> StringName: return a.state.species.id
+	)
+	assert_has(names, &"felsbrecher", "the battle fights the selection")
+	var esc := InputEventAction.new()
+	esc.action = "leave_battle"
+	esc.pressed = true
+	Input.parse_input_event(esc)
+	await wait_process_frames(2)
+	assert_eq(_targets, [GameSession.BATTLE_SCENE, GameSession.TEAM_SELECT_SCENE])
+	battle.queue_free()
+
+	var again: TeamSelectScreen = SCREEN.instantiate()
+	add_child_autofree(again)
+	await wait_process_frames(1)
+	assert_eq(again.get_slot_card(TeamSelection.OWN, 1).get_title(), "Felsbrecher")
