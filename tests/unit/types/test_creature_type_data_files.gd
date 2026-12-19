@@ -47,6 +47,18 @@ const EXPECTED := {
 	&"fiend": [[D.FIRE, D.NECROTIC], [D.FIRE, D.NECROTIC], [D.RADIANT, D.COLD], []],
 }
 
+const SPECIES_DIR := "res://data/species/"
+
+## Combat model v2 spec §7.1: creature types of every roster species, in data order.
+const SPECIES_TYPES := {
+	&"aschmotte": [&"insect", &"undead"],
+	&"dornranke": [&"plant"],
+	&"felsbrecher": [&"rock"],
+	&"funkenwerk": [&"construct", &"charged"],
+	&"gezeitenschlund": [&"aquatic"],
+	&"glutschwinge": [&"dragon", &"blaze"],
+}
+
 
 func _load(id: StringName) -> CreatureTypeData:
 	return load(DIR + String(id) + ".tres") as CreatureTypeData
@@ -80,6 +92,18 @@ func test_every_creature_type_matches_spec() -> void:
 		_assert_same_set(data.resistances, row[1], "%s resistances" % id)
 		_assert_same_set(data.vulnerabilities, row[2], "%s vulnerabilities" % id)
 		_assert_same_set(data.immunities, row[3], "%s immunities" % id)
+
+
+func test_species_have_their_creature_types() -> void:
+	for species_id: StringName in SPECIES_TYPES:
+		var species := load(SPECIES_DIR + String(species_id) + ".tres") as BeastSpeciesData
+		assert_not_null(species, "missing %s.tres" % species_id)
+		if species == null:
+			continue
+		var ids: Array = species.creature_types.map(
+			func(t: CreatureTypeData) -> StringName: return t.id
+		)
+		assert_eq(ids, SPECIES_TYPES[species_id], "creature types of %s" % species_id)
 
 
 func test_shipped_type_config_uses_spec_defaults() -> void:
