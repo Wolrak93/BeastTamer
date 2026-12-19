@@ -1,0 +1,45 @@
+extends GutTest
+## Tests for DataValidator.validate_stat_config (Combat model v2 spec §3, §4.2).
+
+
+func _errors(property: String, value: Variant) -> Array[String]:
+	var config := StatConfig.new()
+	config.set(property, value)
+	return DataValidator.validate_stat_config(config)
+
+
+func test_defaults_are_valid() -> void:
+	assert_eq(DataValidator.validate_stat_config(StatConfig.new()), [] as Array[String])
+
+
+func test_default_values_match_the_spec() -> void:
+	var config := StatConfig.new()
+	assert_eq(config.reference_base, 100)
+	assert_eq(config.iv_placeholder, 15)
+	assert_eq(config.training_placeholder, 0)
+	assert_almost_eq(config.damage_scale, 0.67, 0.0001)
+	assert_eq(config.default_level, 128)
+
+
+func test_reference_base_must_be_a_valid_base_value() -> void:
+	assert_eq(_errors("reference_base", 0).size(), 1)
+	assert_eq(_errors("reference_base", 256).size(), 1)
+
+
+func test_iv_placeholder_must_be_a_valid_iv() -> void:
+	assert_eq(_errors("iv_placeholder", -1).size(), 1)
+	assert_eq(_errors("iv_placeholder", 32).size(), 1)
+
+
+func test_training_placeholder_must_be_a_valid_training_value() -> void:
+	assert_eq(_errors("training_placeholder", -1).size(), 1)
+	assert_eq(_errors("training_placeholder", 64).size(), 1)
+
+
+func test_damage_scale_must_be_positive() -> void:
+	assert_eq(_errors("damage_scale", 0.0).size(), 1)
+
+
+func test_default_level_must_be_a_valid_level() -> void:
+	assert_eq(_errors("default_level", 0).size(), 1)
+	assert_eq(_errors("default_level", 257).size(), 1)

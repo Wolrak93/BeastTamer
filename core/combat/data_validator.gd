@@ -68,6 +68,31 @@ static func validate_combat_config(config: CombatConfig) -> Array[String]:
 	return errors
 
 
+static func validate_stat_config(config: StatConfig) -> Array[String]:
+	var errors: Array[String] = []
+	if config.reference_base < StatFormula.MIN_BASE or config.reference_base > StatFormula.MAX_BASE:
+		errors.append(
+			(
+				"StatConfig: reference_base must be %d-%d"
+				% [StatFormula.MIN_BASE, StatFormula.MAX_BASE]
+			)
+		)
+	if config.iv_placeholder < 0 or config.iv_placeholder > StatFormula.MAX_IV:
+		errors.append("StatConfig: iv_placeholder must be 0-%d" % StatFormula.MAX_IV)
+	if config.training_placeholder < 0 or config.training_placeholder > StatFormula.MAX_TRAINING:
+		errors.append("StatConfig: training_placeholder must be 0-%d" % StatFormula.MAX_TRAINING)
+	if config.damage_scale <= 0.0:
+		errors.append("StatConfig: damage_scale must be > 0")
+	if config.default_level < StatFormula.MIN_LEVEL or config.default_level > StatFormula.MAX_LEVEL:
+		errors.append(
+			(
+				"StatConfig: default_level must be %d-%d"
+				% [StatFormula.MIN_LEVEL, StatFormula.MAX_LEVEL]
+			)
+		)
+	return errors
+
+
 static func validate_trainer_profile(profile: TrainerProfile) -> Array[String]:
 	var errors: Array[String] = []
 	var label := "TrainerProfile '%s'" % profile.id
