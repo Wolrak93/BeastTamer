@@ -7,5 +7,5 @@ script = ExtResource("1_k6xl5")
 id = &"fey"
 display_name = "Fey"
 affinities = Array[int]([11, 10])
-resistances = Array[int]([11])
-vulnerabilities = Array[int]([9, 7])
+resistances = Array[int]([11, 10])
+vulnerabilities = Array[int]([9, 7, 0])

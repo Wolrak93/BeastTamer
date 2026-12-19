@@ -8,5 +8,5 @@ id = &"construct"
 display_name = "Construct"
 affinities = Array[int]([2, 5])
 resistances = Array[int]([1, 11])
-vulnerabilities = Array[int]([6, 5])
+vulnerabilities = Array[int]([6, 5, 12])
 immunities = Array[int]([7])

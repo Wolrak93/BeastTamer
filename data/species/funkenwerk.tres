@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/abilities/repulsor_pulse.tres" id="9_repulsor_pulse"]
 [ext_resource type="Resource" path="res://data/abilities/sonic_screech.tres" id="10_sonic_screech"]
 [ext_resource type="Resource" path="res://data/abilities/self_repair.tres" id="11_self_repair"]
+[ext_resource type="Resource" path="res://data/creature_types/charged.tres" id="12_charged"]
 
 [sub_resource type="Resource" id="Resource_mh8tf"]
 script = ExtResource("1_gwbq6")
@@ -26,7 +27,7 @@ reach = 7.0
 script = ExtResource("5_i3qj1")
 id = &"funkenwerk"
 display_name = "Funkenwerk"
-creature_types = Array[ExtResource("2_a2jg4")]([ExtResource("3_j507s")])
+creature_types = Array[ExtResource("2_a2jg4")]([ExtResource("3_j507s"), ExtResource("12_charged")])
 base_hp = 100
 base_strength = 85
 base_toughness = 100

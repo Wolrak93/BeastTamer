@@ -1,6 +1,6 @@
 extends GutTest
-## Verifies the shipped creature type data matches the approved spec table (design spec §2.2).
-## Rows: [affinities, resistances, vulnerabilities, immunities].
+## Verifies the shipped creature type data matches the approved spec table
+## (Combat model v2 spec §6.2). Rows: [affinities, resistances, vulnerabilities, immunities].
 ## When balancing changes the data on purpose, update this table AND the spec together.
 
 const D = DamageType.Type
@@ -8,24 +8,55 @@ const DIR := "res://data/creature_types/"
 const TYPE_CONFIG_PATH := "res://data/type_config.tres"
 
 const EXPECTED := {
-	&"beast": [[D.SLASHING, D.PIERCING], [D.PSYCHIC], [D.POISON], []],
+	&"beast": [[D.SLASHING, D.PIERCING], [D.BLUDGEONING, D.NECROTIC], [D.PSYCHIC, D.POISON], []],
 	&"dragon": [[D.FIRE, D.SLASHING], [D.FIRE, D.SLASHING], [D.COLD, D.PIERCING], []],
 	&"rock":
-	[[D.BLUDGEONING], [D.SLASHING, D.PIERCING, D.FIRE], [D.BLUDGEONING, D.SONIC], [D.POISON]],
-	&"plant": [[D.POISON, D.PIERCING], [D.BLUDGEONING, D.POISON], [D.FIRE, D.SLASHING], []],
-	&"insect": [[D.PIERCING, D.ACID], [D.SLASHING], [D.BLUDGEONING, D.COLD], []],
-	&"aquatic": [[D.COLD, D.BLUDGEONING], [D.FIRE, D.COLD], [D.LIGHTNING], []],
-	&"undead":
 	[
-		[D.NECROTIC, D.COLD],
-		[D.NECROTIC, D.PIERCING, D.COLD],
-		[D.RADIANT, D.BLUDGEONING],
+		[D.BLUDGEONING, D.PIERCING],
+		[D.SLASHING, D.POISON, D.LIGHTNING],
+		[D.BLUDGEONING, D.SONIC, D.WATER],
+		[],
+	],
+	&"plant":
+	[
+		[D.POISON, D.PIERCING],
+		[D.BLUDGEONING, D.WATER, D.LIGHTNING],
+		[D.FIRE, D.COLD, D.NECROTIC],
+		[]
+	],
+	&"insect": [[D.PIERCING, D.ACID], [D.PIERCING, D.ACID], [D.FIRE, D.PSYCHIC], []],
+	&"aquatic": [[D.WATER, D.COLD], [D.FIRE, D.COLD, D.WATER], [D.LIGHTNING, D.POISON], []],
+	&"undead":
+	[[D.NECROTIC, D.COLD], [D.NECROTIC, D.COLD], [D.RADIANT, D.BLUDGEONING, D.FIRE], [D.POISON]],
+	&"fey":
+	[[D.PSYCHIC, D.RADIANT], [D.PSYCHIC, D.RADIANT], [D.NECROTIC, D.POISON, D.SLASHING], []],
+	&"construct":
+	[
+		[D.BLUDGEONING, D.LIGHTNING],
+		[D.PIERCING, D.PSYCHIC],
+		[D.ACID, D.LIGHTNING, D.WATER],
 		[D.POISON],
 	],
-	&"fey": [[D.PSYCHIC, D.RADIANT], [D.PSYCHIC], [D.NECROTIC, D.POISON], []],
-	&"construct":
-	[[D.BLUDGEONING, D.LIGHTNING], [D.PIERCING, D.PSYCHIC], [D.ACID, D.LIGHTNING], [D.POISON]],
 	&"aberration": [[D.PSYCHIC, D.ACID], [D.PSYCHIC, D.ACID], [D.RADIANT, D.SONIC], []],
+	&"blaze": [[D.FIRE, D.RADIANT], [D.RADIANT], [D.WATER, D.COLD], [D.FIRE]],
+	&"frost": [[D.COLD, D.PIERCING], [D.WATER], [D.FIRE, D.BLUDGEONING], [D.COLD]],
+	&"charged": [[D.LIGHTNING, D.SONIC], [D.SONIC], [D.WATER, D.ACID], [D.LIGHTNING]],
+	&"avian":
+	[[D.SLASHING, D.SONIC], [D.BLUDGEONING, D.COLD], [D.PIERCING, D.LIGHTNING, D.SLASHING], []],
+	&"ooze": [[D.ACID, D.POISON], [D.SLASHING, D.PIERCING, D.ACID], [D.LIGHTNING, D.SONIC], []],
+	&"fiend": [[D.FIRE, D.NECROTIC], [D.FIRE, D.NECROTIC], [D.RADIANT, D.COLD], []],
+}
+
+const SPECIES_DIR := "res://data/species/"
+
+## Combat model v2 spec §7.1: creature types of every roster species, in data order.
+const SPECIES_TYPES := {
+	&"aschmotte": [&"insect", &"undead"],
+	&"dornranke": [&"plant"],
+	&"felsbrecher": [&"rock"],
+	&"funkenwerk": [&"construct", &"charged"],
+	&"gezeitenschlund": [&"aquatic"],
+	&"glutschwinge": [&"dragon", &"blaze"],
 }
 
 
@@ -41,11 +72,11 @@ func _assert_same_set(actual: Array, expected: Array, label: String) -> void:
 	assert_eq(a, e, label)
 
 
-func test_there_are_exactly_ten_creature_type_files() -> void:
+func test_there_are_exactly_sixteen_creature_type_files() -> void:
 	var files := Array(DirAccess.get_files_at(DIR)).filter(
 		func(f: String) -> bool: return f.ends_with(".tres")
 	)
-	assert_eq(files.size(), 10, "files: %s" % [files])
+	assert_eq(files.size(), 16, "files: %s" % [files])
 
 
 func test_every_creature_type_matches_spec() -> void:
@@ -63,6 +94,18 @@ func test_every_creature_type_matches_spec() -> void:
 		_assert_same_set(data.immunities, row[3], "%s immunities" % id)
 
 
+func test_species_have_their_creature_types() -> void:
+	for species_id: StringName in SPECIES_TYPES:
+		var species := load(SPECIES_DIR + String(species_id) + ".tres") as BeastSpeciesData
+		assert_not_null(species, "missing %s.tres" % species_id)
+		if species == null:
+			continue
+		var ids: Array = species.creature_types.map(
+			func(t: CreatureTypeData) -> StringName: return t.id
+		)
+		assert_eq(ids, SPECIES_TYPES[species_id], "creature types of %s" % species_id)
+
+
 func test_shipped_type_config_uses_spec_defaults() -> void:
 	var config := load(TYPE_CONFIG_PATH) as TypeConfig
 	assert_not_null(config)
@@ -77,8 +120,33 @@ func test_shipped_type_config_uses_spec_defaults() -> void:
 
 
 func test_dragon_flame_blade_vs_plant_end_to_end() -> void:
-	# Example from the design discussion: Flame Blade (Slashing + Fire) by a Dragon vs a Plant.
-	# Plant is vulnerable to both: 1.5 * 1.5 = 2.25, Dragon affinity x1.25 = 2.8125.
+	# Flame Blade (Slashing + Fire) by a Dragon vs a Plant (Combat model v2 spec §6.2).
+	# Plant is vulnerable to Fire (1.5) and neutral to Slashing (1.0): 1.5, Dragon affinity
+	# x1.25 = 1.875.
 	var chart := TypeChart.new(load(TYPE_CONFIG_PATH) as TypeConfig)
 	var mult := chart.get_multiplier([D.SLASHING, D.FIRE], [_load(&"dragon")], [_load(&"plant")])
-	assert_almost_eq(mult, 2.8125, 0.0001)
+	assert_almost_eq(mult, 1.875, 0.0001)
+
+
+func test_water_against_rock_end_to_end() -> void:
+	# Rock lost its Poison immunity and gained a Water weakness (Combat model v2 spec §6.3).
+	var chart := TypeChart.new(load(TYPE_CONFIG_PATH) as TypeConfig)
+	var neutral: Array = []
+	assert_almost_eq(chart.get_multiplier([D.WATER], neutral, [_load(&"rock")]), 1.5, 0.0001)
+	assert_almost_eq(chart.get_multiplier([D.POISON], neutral, [_load(&"rock")]), 0.5, 0.0001)
+
+
+func test_new_creature_types_have_their_display_names() -> void:
+	var names := {
+		&"blaze": "Blaze",
+		&"frost": "Frost",
+		&"charged": "Charged",
+		&"avian": "Avian",
+		&"ooze": "Ooze",
+		&"fiend": "Fiend",
+	}
+	for id: StringName in names:
+		var data := _load(id)
+		assert_not_null(data, "missing %s.tres" % id)
+		if data != null:
+			assert_eq(data.display_name, names[id])

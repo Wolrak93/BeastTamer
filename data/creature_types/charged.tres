@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CreatureTypeData" format=3]
+
+[ext_resource type="Script" path="res://core/types/creature_type_data.gd" id="1_charged"]
+
+[resource]
+script = ExtResource("1_charged")
+id = &"charged"
+display_name = "Charged"
+affinities = Array[int]([5, 8])
+resistances = Array[int]([8])
+vulnerabilities = Array[int]([12, 6])
+immunities = Array[int]([5])

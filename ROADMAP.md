@@ -46,8 +46,10 @@ Split into four sub-projects, each with its own spec and plan.
 
 * [x] Stat model — nine stats, stat formula (levels 1–256), StatConfig, base values, level per beast
 * [x] Attack categories — melee / ranged / mental, new damage formula, Speed and Reflex effects
-* [ ] Type system v2 — Water damage type, 6 new creature types, revised matrix, re-typed species
-* [ ] New abilities — 6 new abilities (Mental, Radiant, Psychic), pool of 7, Water conversion
+* [x] Type system v2 — Water damage type, 6 new creature types, revised matrix, re-typed species
+* [ ] New abilities — 6 new abilities (Mental, Radiant, Psychic), pool of 7, Water conversion;
+  Prism Beam joins Funkenwerk's default loadout (Charged is immune to all of its Lightning damage,
+  so a Funkenwerk mirror match cannot end today)
 * [ ] Beast level UI — level per team and stat display in team select
 * [ ] Stat balancing — balance runs at level 128 and with a level gap, tuning pass
 
@@ -77,6 +79,8 @@ Split into four sub-projects, each with its own spec and plan.
 
 - Cycle 3.2–3.4 details: genome model, training focus, seal stones (brainstorm per sub-project)
 - Final type values (playtest-driven)
+- Draw / time-limit rule for battles where no side can deal damage (immunities, e.g. an all-Lightning
+  loadout against a Charged beast)
 - PvP (local/online)?
 - Controller support timing
 - GitHub remote (deferred by user)

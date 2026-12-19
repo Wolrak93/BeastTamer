@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/abilities/wing_gust.tres" id="9_wing_gust"]
 [ext_resource type="Resource" path="res://data/abilities/thunder_roar.tres" id="10_thunder_roar"]
 [ext_resource type="Resource" path="res://data/abilities/cauterize.tres" id="11_cauterize"]
+[ext_resource type="Resource" path="res://data/creature_types/blaze.tres" id="12_blaze"]
 
 [sub_resource type="Resource" id="Resource_rem1d"]
 script = ExtResource("1_po52l")
@@ -25,7 +26,7 @@ cooldown = 1.2
 script = ExtResource("5_kvqi4")
 id = &"glutschwinge"
 display_name = "Glutschwinge"
-creature_types = Array[ExtResource("2_h7pj1")]([ExtResource("3_k4uev")])
+creature_types = Array[ExtResource("2_h7pj1")]([ExtResource("3_k4uev"), ExtResource("12_blaze")])
 base_hp = 120
 base_strength = 125
 base_toughness = 110

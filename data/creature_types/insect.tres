@@ -7,5 +7,5 @@ script = ExtResource("1_4t0bq")
 id = &"insect"
 display_name = "Insect"
 affinities = Array[int]([1, 6])
-resistances = Array[int]([0])
-vulnerabilities = Array[int]([2, 4])
+resistances = Array[int]([1, 6])
+vulnerabilities = Array[int]([3, 11])

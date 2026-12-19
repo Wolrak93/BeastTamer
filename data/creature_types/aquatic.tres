@@ -6,6 +6,6 @@
 script = ExtResource("1_2gveg")
 id = &"aquatic"
 display_name = "Aquatic"
-affinities = Array[int]([4, 2])
-resistances = Array[int]([3, 4])
-vulnerabilities = Array[int]([5])
+affinities = Array[int]([12, 4])
+resistances = Array[int]([3, 4, 12])
+vulnerabilities = Array[int]([5, 7])
