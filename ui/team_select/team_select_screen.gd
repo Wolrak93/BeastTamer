@@ -159,7 +159,7 @@ func _build_team_column(team: int, title: String) -> VBoxContainer:
 		column.add_child(_trainer_picker)
 	for slot in _selection.get_slot_count(team):
 		var card := SlotCard.new()
-		card.setup(BeastActor.TEAM_COLORS[team], _dummy_types)
+		card.setup(BeastActor.TEAM_COLORS[team], team == TeamSelection.OWN, _dummy_types)
 		card.pressed.connect(_on_card_pressed.bind(team, slot))
 		card.dummy_type_picked.connect(_on_dummy_type_picked.bind(slot))
 		column.add_child(card)
@@ -228,9 +228,9 @@ func _refresh() -> void:
 			)
 	var enemy_selected := _selection.get_selected_team() == TeamSelection.ENEMY
 	for tile: RosterTile in _tiles.values():
-		tile.disabled = _selection.is_used(tile.species)
-	_random_tile.disabled = not enemy_selected
-	_dummy_tile.disabled = not enemy_selected
+		tile.set_available(not _selection.is_used(tile.species))
+	_random_tile.set_available(enemy_selected)
+	_dummy_tile.set_available(enemy_selected)
 	_loadout.show_member(_selection.get_selected_member(), not enemy_selected)
 	_problem.text = _selection.get_fight_problem()
 	_fight.disabled = not _selection.can_fight()

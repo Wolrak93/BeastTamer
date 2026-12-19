@@ -1,10 +1,13 @@
 class_name RosterTile
 extends Button
 ## A tile of the team select roster: a species (live portrait, name, creature types) or a
-## text entry (Random, Training Dummy). Disabled = greyed out.
+## text entry (Random, Training Dummy). Unavailable tiles are disabled and dimmed.
 
 const SIZE := Vector2(140, 120)
 const PORTRAIT_SIZE := 72
+## Dims the whole tile, portrait and labels included: the default theme's disabled look
+## barely differs from the normal one and does not reach child labels.
+const UNAVAILABLE_MODULATE := Color(1, 1, 1, 0.35)
 
 ## The species of this tile; null for a text entry.
 var species: BeastSpeciesData
@@ -33,6 +36,12 @@ func setup_text(title: String, detail: String) -> void:
 	_detail.text = detail
 
 
+## Whether the tile can be picked; an unavailable tile is disabled and dimmed.
+func set_available(available: bool) -> void:
+	disabled = not available
+	modulate = Color.WHITE if available else UNAVAILABLE_MODULATE
+
+
 func get_title() -> String:
 	return _title.text
 
@@ -51,12 +60,17 @@ static func type_names(types: Array) -> String:
 
 func _build() -> VBoxContainer:
 	custom_minimum_size = SIZE
+	focus_mode = Control.FOCUS_NONE
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# A Button does not lay out its children: long names are trimmed, details wrap.
 	_title = _make_label(16)
+	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_title.clip_text = true
 	_detail = _make_label(12)
+	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_title)
 	box.add_child(_detail)
 	add_child(box)

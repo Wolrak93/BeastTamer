@@ -11,8 +11,11 @@ const BACKGROUND := Color(0.08, 0.09, 0.11, 0.85)
 const SELECTED_BORDER := Color(1, 1, 1)
 const BORDER_WIDTH := 2
 const SELECTED_BORDER_WIDTH := 4
+## Space between the card's edge and its content, clear of the thickest border.
+const INSET := SELECTED_BORDER_WIDTH + 2
 
 var _team_color: Color
+var _look_right := false
 var _types: Array[CreatureTypeData] = []
 var _portrait_holder: Control
 var _title: Label
@@ -22,13 +25,17 @@ var _shown_species: BeastSpeciesData
 var _selected := false
 
 
+## [param look_right]: portraits face right (cards on the left screen edge).
 ## [param dummy_types]: the creature types a dummy in this slot can take.
-func setup(team_color: Color, dummy_types: Array[CreatureTypeData]) -> void:
+func setup(team_color: Color, look_right: bool, dummy_types: Array[CreatureTypeData]) -> void:
 	_team_color = team_color
+	_look_right = look_right
 	_types = dummy_types
 	custom_minimum_size = SIZE
+	focus_mode = Control.FOCUS_NONE
+	# A Button does not lay out its children: inset the row by hand, clear of the border.
 	var row := HBoxContainer.new()
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, INSET)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 8)
 	_portrait_holder = Control.new()
@@ -37,6 +44,7 @@ func setup(team_color: Color, dummy_types: Array[CreatureTypeData]) -> void:
 	row.add_child(_portrait_holder)
 	var info := VBoxContainer.new()
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title = _make_label(17)
 	_detail = _make_label(12)
@@ -55,9 +63,9 @@ func setup(team_color: Color, dummy_types: Array[CreatureTypeData]) -> void:
 func show_member(member: TeamMember) -> void:
 	_type_picker.visible = false
 	if member == null:
-		_show(null, "Empty", "click, then pick a beast")
+		_show(null, "Empty", "click, then pick")
 	elif member.random:
-		_show(null, "Random", "drawn when the battle starts")
+		_show(null, "Random", "drawn at battle start")
 	elif member.species.training_dummy:
 		_show(null, member.species.display_name, "")
 		_type_picker.visible = true
@@ -95,14 +103,16 @@ func _show(species: BeastSpeciesData, title: String, detail: String) -> void:
 	if species == _shown_species:
 		return
 	_shown_species = species
-	for child in _portrait_holder.get_children():
+	# Hidden until the queued free: it may stay in the tree for the rest of the frame.
+	for child: Control in _portrait_holder.get_children():
+		child.visible = false
 		child.queue_free()
 	if species == null:
 		return
 	var portrait := BeastPortrait.new()
 	portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	portrait.setup(species, _team_color.b > _team_color.r)
+	portrait.setup(species, _look_right)
 	_portrait_holder.add_child(portrait)
 
 
@@ -124,5 +134,7 @@ func _apply_style() -> void:
 func _make_label(font_size: int) -> Label:
 	var label := Label.new()
 	label.add_theme_font_size_override("font_size", font_size)
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.clip_text = true
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label

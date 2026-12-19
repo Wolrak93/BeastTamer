@@ -16,6 +16,8 @@ const COLUMNS := 3
 const BACKGROUND := Color(0.06, 0.07, 0.09, 0.9)
 const EQUIPPED_COLOR := Color(0.2, 0.45, 0.85)
 const IDLE_COLOR := Color(0.16, 0.17, 0.2)
+## How much lighter a clickable ability gets under the mouse and while pressed.
+const HOVER_LIGHTEN := 0.15
 
 var _title: Label
 var _grid: GridContainer
@@ -94,7 +96,8 @@ func _show_pool(member: TeamMember, editable: bool) -> void:
 	var pool := species.ability_pool if not species.ability_pool.is_empty() else species.specials
 	for ability in pool:
 		var slot := equipped.find(ability)
-		var button := _make_button(ability, KEYS[slot] if slot >= 0 else NO_KEY, slot >= 0)
+		var key := KEYS[slot] if slot >= 0 else NO_KEY
+		var button := _make_button(ability, key, slot >= 0, editable)
 		if editable:
 			button.pressed.connect(func() -> void: ability_toggled.emit(ability))
 		button.mouse_entered.connect(func() -> void: ability_hovered.emit(ability))
@@ -102,13 +105,22 @@ func _show_pool(member: TeamMember, editable: bool) -> void:
 		_buttons.append(button)
 
 
-func _make_button(ability: AbilityData, key: String, equipped: bool) -> Button:
+## [param editable] buttons light up under the mouse; read-only ones look the same in
+## every state.
+func _make_button(ability: AbilityData, key: String, equipped: bool, editable: bool) -> Button:
 	var button := Button.new()
+	# No focus: Enter or Space would press the last clicked ability again.
+	button.focus_mode = Control.FOCUS_NONE
 	button.text = "%s  %s" % [key, ability.display_name]
 	button.custom_minimum_size = BUTTON_SIZE
 	var style := StyleBoxFlat.new()
 	style.bg_color = EQUIPPED_COLOR if equipped else IDLE_COLOR
 	style.set_corner_radius_all(4)
-	for state in ["normal", "hover", "pressed", "focus"]:
-		button.add_theme_stylebox_override(state, style)
+	var lit := style
+	if editable:
+		lit = style.duplicate() as StyleBoxFlat
+		lit.bg_color = style.bg_color.lightened(HOVER_LIGHTEN)
+	button.add_theme_stylebox_override("normal", style)
+	button.add_theme_stylebox_override("hover", lit)
+	button.add_theme_stylebox_override("pressed", lit)
 	return button

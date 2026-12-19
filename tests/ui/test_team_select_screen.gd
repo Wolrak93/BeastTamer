@@ -71,9 +71,11 @@ func test_species_in_the_selected_team_are_greyed_out() -> void:
 	var screen := await _spawn()
 	_click(screen.get_slot_card(OWN, 1))
 	assert_true(screen.get_roster_tile(&"glutschwinge").disabled, "used in the own team")
+	assert_eq(screen.get_roster_tile(&"glutschwinge").modulate, RosterTile.UNAVAILABLE_MODULATE)
 	assert_false(screen.get_roster_tile(&"dornranke").disabled, "the selected slot's own")
 	_click(screen.get_slot_card(ENEMY, 0))
 	assert_false(screen.get_roster_tile(&"glutschwinge").disabled, "mirror matches are fine")
+	assert_eq(screen.get_roster_tile(&"glutschwinge").modulate, Color.WHITE)
 
 
 func test_random_and_dummy_only_for_enemy_slots() -> void:
@@ -81,8 +83,11 @@ func test_random_and_dummy_only_for_enemy_slots() -> void:
 	_click(screen.get_slot_card(OWN, 0))
 	assert_true(screen.get_random_tile().disabled)
 	assert_true(screen.get_dummy_tile().disabled)
+	assert_eq(screen.get_random_tile().modulate, RosterTile.UNAVAILABLE_MODULATE)
+	assert_eq(screen.get_dummy_tile().modulate, RosterTile.UNAVAILABLE_MODULATE)
 	_click(screen.get_slot_card(ENEMY, 0))
 	assert_false(screen.get_random_tile().disabled)
+	assert_eq(screen.get_random_tile().modulate, Color.WHITE)
 	_click(screen.get_random_tile())
 	assert_eq(screen.get_slot_card(ENEMY, 0).get_title(), "Random")
 

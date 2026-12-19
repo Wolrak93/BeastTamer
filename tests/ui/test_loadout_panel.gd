@@ -95,3 +95,25 @@ func test_info_box_shows_the_ability_and_the_matchups() -> void:
 	assert_string_contains(box.get_text(), "vs empty slot: unknown")
 	box.clear()
 	assert_eq(box.get_text(), AbilityInfoBox.HINT)
+
+
+## Enter or Space must not press the last clicked ability again (e.g. while FIGHT is off).
+func test_ability_buttons_take_no_keyboard_focus() -> void:
+	var panel := _panel()
+	panel.show_member(_own_member(), true)
+	for button in panel.get_ability_buttons():
+		assert_eq(button.focus_mode, Control.FOCUS_NONE, button.text)
+
+
+func test_only_editable_buttons_light_up_under_the_mouse() -> void:
+	var panel := _panel()
+	panel.show_member(_own_member(), true)
+	for button in panel.get_ability_buttons():
+		var normal := button.get_theme_stylebox("normal") as StyleBoxFlat
+		for state in ["hover", "pressed"]:
+			var lit := button.get_theme_stylebox(state) as StyleBoxFlat
+			assert_gt(lit.bg_color.v, normal.bg_color.v, "%s: %s" % [button.text, state])
+	panel.show_member(_own_member(), false)
+	for button in panel.get_ability_buttons():
+		var normal := button.get_theme_stylebox("normal")
+		assert_eq(button.get_theme_stylebox("hover"), normal, "read-only: %s" % button.text)
