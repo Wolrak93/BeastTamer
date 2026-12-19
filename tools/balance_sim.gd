@@ -58,7 +58,7 @@ func _on_hit(
 ) -> void:
 	_stats.record_damage(attacker.state.species.id, result.amount)
 	_stats.record_damage_taken(target.state.species.id, result.amount)
-	_stats.record_ability_damage(ability.id, result.amount)
+	_stats.abilities.record_damage(ability.id, result.amount)
 
 
 func _load_roster() -> Dictionary:
