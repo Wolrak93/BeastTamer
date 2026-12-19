@@ -241,13 +241,13 @@ func test_the_layout_fits_with_the_largest_ability_info() -> void:
 			_assert_fits(screen, "info for %s" % ability.display_name)
 
 
-func test_putting_something_into_a_slot_clears_the_ability_info() -> void:
+func test_putting_something_into_a_slot_replaces_the_ability_info() -> void:
 	var screen := await _spawn()
 	var info := screen.get_info_box()
 	_click(screen.get_slot_card(OWN, 1))
 	_hover_first_ability(screen)
 	_click(screen.get_roster_tile(&"felsbrecher"))
-	assert_eq(info.get_text(), AbilityInfoBox.HINT, "roster tile")
+	assert_true(info.get_text().begins_with("Felsbrecher · Level"), "roster tile")
 	_click(screen.get_slot_card(ENEMY, 1))
 	_hover_first_ability(screen)
 	_click(screen.get_random_tile())
@@ -261,7 +261,7 @@ func test_putting_something_into_a_slot_clears_the_ability_info() -> void:
 	screen.get_slot_card(ENEMY, 0).dummy_type_picked.emit(
 		load("res://data/creature_types/rock.tres")
 	)
-	assert_eq(info.get_text(), AbilityInfoBox.HINT, "dummy type")
+	assert_true(info.get_text().begins_with("Glutschwinge · Level"), "dummy type")
 
 
 func test_the_trainer_picker_shows_the_restored_trainer() -> void:

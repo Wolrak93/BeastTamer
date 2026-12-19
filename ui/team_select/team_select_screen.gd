@@ -34,12 +34,14 @@ var _dummy_types: Array[CreatureTypeData] = []
 var _trainers: Array[TrainerProfile] = []
 var _chart: TypeChart
 var _heal_decay := 0.0
+var _stat_config: StatConfig
 ## Per team (TeamSelection.OWN, ENEMY): its SlotCards in slot order.
 var _cards: Array = [[], []]
 var _tiles := {}
 var _random_tile: RosterTile
 var _dummy_tile: RosterTile
 var _trainer_picker: OptionButton
+var _level_pickers: Array[SpinBox] = [null, null]
 var _loadout: LoadoutPanel
 var _info: AbilityInfoBox
 var _fight: Button
@@ -54,10 +56,14 @@ func _ready() -> void:
 		_trainers.append(load(path) as TrainerProfile)
 	_chart = TypeChart.new(load(TYPE_CONFIG_PATH) as TypeConfig)
 	_heal_decay = (load(COMBAT_CONFIG_PATH) as CombatConfig).heal_decay
-	_selection = TeamSelection.from_setup(_start_setup(), load(DEFAULT_TRAINER))
+	_stat_config = load(BeastActor.STAT_CONFIG_PATH) as StatConfig
+	_selection = TeamSelection.from_setup(
+		_start_setup(), load(DEFAULT_TRAINER), _stat_config.default_level
+	)
 	_selection.select(TeamSelection.OWN, 0)
 	_build()
 	_refresh()
+	_show_selected_beast()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -87,6 +93,11 @@ func get_dummy_tile() -> RosterTile:
 
 func get_trainer_picker() -> OptionButton:
 	return _trainer_picker
+
+
+## The beast level picker of [param team] (TeamSelection.OWN or ENEMY).
+func get_level_picker(team: int) -> SpinBox:
+	return _level_pickers[team]
 
 
 func get_loadout_panel() -> LoadoutPanel:
@@ -151,7 +162,12 @@ func _build() -> void:
 func _build_team_column(team: int, title: String) -> VBoxContainer:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
-	column.add_child(_make_label(title, 20))
+	var header := HBoxContainer.new()
+	var label := _make_label(title, 20)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(label)
+	header.add_child(_build_level_picker(team))
+	column.add_child(header)
 	if team == TeamSelection.ENEMY:
 		_trainer_picker = OptionButton.new()
 		for trainer in _trainers:
@@ -249,21 +265,53 @@ func _refresh() -> void:
 	_fight.disabled = not _selection.can_fight()
 
 
+## A level picker (1–256) in the title row: one beast level for the whole team.
+func _build_level_picker(team: int) -> SpinBox:
+	var picker := SpinBox.new()
+	picker.min_value = StatFormula.MIN_LEVEL
+	picker.max_value = StatFormula.MAX_LEVEL
+	picker.step = 1
+	picker.prefix = "Level"
+	picker.value = _selection.get_level(team)
+	picker.value_changed.connect(_on_level_changed.bind(team))
+	_level_pickers[team] = picker
+	return picker
+
+
+func _on_level_changed(value: float, team: int) -> void:
+	_selection.set_level(team, roundi(value))
+	_show_selected_beast()
+
+
+## Shows the stats of the selected beast at its team's level, or the hint when the selected
+## slot is empty, random or a training dummy.
+func _show_selected_beast() -> void:
+	var member := _selection.get_selected_member()
+	if member == null or member.random or member.species.training_dummy:
+		_info.clear()
+		return
+	_info.show_beast(member.species, _stats_of(member, _selection.get_selected_team()))
+
+
+func _stats_of(member: TeamMember, team: int) -> StatBlock:
+	return StatBlock.compute(member.species, _selection.get_level(team), _stat_config)
+
+
 func _on_card_pressed(team: int, slot: int) -> void:
 	_selection.select(team, slot)
-	_info.clear()
+	_show_selected_beast()
 	_refresh()
 
 
 func _on_tile_pressed(species: BeastSpeciesData) -> void:
 	if _selection.put_species(species):
-		_info.clear()
+		_show_selected_beast()
 		_refresh()
 
 
 func _on_random_pressed() -> void:
 	if _selection.put_random():
-		_info.clear()
+		_show_selected_beast()
 		_refresh()
 
 
@@ -273,13 +321,13 @@ func _on_dummy_pressed() -> void:
 		if creature_type.id == DEFAULT_DUMMY_TYPE:
 			start_type = creature_type
 	if _selection.put_dummy(_dummy, start_type):
-		_info.clear()
+		_show_selected_beast()
 		_refresh()
 
 
 func _on_dummy_type_picked(dummy_type: CreatureTypeData, slot: int) -> void:
 	_selection.set_dummy_type(slot, dummy_type)
-	_info.clear()
+	_show_selected_beast()
 	_refresh()
 
 
@@ -301,7 +349,15 @@ func _on_ability_hovered(ability: AbilityData) -> void:
 	var opponents := []
 	for slot in _selection.get_slot_count(other):
 		opponents.append(_selection.get_member(other, slot))
-	_info.show_ability(ability, member.species.creature_types, opponents, _chart, _heal_decay)
+	var stats := _stats_of(member, _selection.get_selected_team())
+	_info.show_ability(
+		ability,
+		member.species.creature_types,
+		opponents,
+		_chart,
+		_heal_decay,
+		stats.cooldown_factor
+	)
 
 
 func _on_reset() -> void:
