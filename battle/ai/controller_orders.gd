@@ -9,7 +9,10 @@ func _init(controller: BeastAIController) -> void:
 	_controller = controller
 
 
+## Training dummies keep their stance: like every other order, it never reaches them.
 func order_stance(beast: BeastState, stance: StanceData) -> bool:
+	if beast.species.training_dummy:
+		return false
 	beast.set_stance(stance)
 	return true
 

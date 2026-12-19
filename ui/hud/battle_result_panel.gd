@@ -1,11 +1,13 @@
 class_name BattleResultPanel
 extends PanelContainer
 ## End-of-battle screen in the middle: "Victory!" / "Defeat" / "Draw", the battle time and
-## a restart button.
+## a restart and a team select button.
 
 signal restart_requested
+signal team_select_requested
 
 const RESTART_ACTION := "debug_restart"
+const TEAM_SELECT_ACTION := "leave_battle"
 const BACKGROUND := Color(0.06, 0.07, 0.09, 0.9)
 const COLOR_VICTORY := Color(1.0, 0.85, 0.3)
 const COLOR_DEFEAT := Color(1.0, 0.35, 0.3)
@@ -19,6 +21,7 @@ const BUTTON_HOVER_COLOR := Color(0.3, 0.55, 0.95)
 var _title: Label
 var _detail: Label
 var _restart: Button
+var _team_select: Button
 
 
 func _init() -> void:
@@ -36,16 +39,16 @@ func _init() -> void:
 	column.add_child(_title)
 	_detail = _make_label(18)
 	column.add_child(_detail)
-	_restart = Button.new()
-	_restart.text = "Restart (%s)" % AbilityBar.key_text(RESTART_ACTION, "Enter")
-	_restart.focus_mode = Control.FOCUS_NONE  # Enter restarts through its own action
-	_restart.add_theme_font_size_override("font_size", 18)
-	_restart.add_theme_stylebox_override("normal", _button_style(BUTTON_COLOR))
-	_restart.add_theme_stylebox_override("hover", _button_style(BUTTON_HOVER_COLOR))
-	_restart.add_theme_stylebox_override("pressed", _button_style(BUTTON_COLOR.darkened(0.2)))
-	_restart.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 12)
+	column.add_child(buttons)
+	_restart = _make_button("Restart (%s)" % AbilityBar.key_text(RESTART_ACTION, "Enter"))
 	_restart.pressed.connect(func() -> void: restart_requested.emit())
-	column.add_child(_restart)
+	buttons.add_child(_restart)
+	_team_select = _make_button("Team select (%s)" % AbilityBar.key_text(TEAM_SELECT_ACTION, "Esc"))
+	_team_select.pressed.connect(func() -> void: team_select_requested.emit())
+	buttons.add_child(_team_select)
 
 
 ## [param winner]: team id or [constant BattleRules.DRAW]. [param player_team] -1 (AI vs AI)
@@ -75,6 +78,10 @@ func get_restart_button() -> Button:
 	return _restart
 
 
+func get_team_select_button() -> Button:
+	return _team_select
+
+
 static func team_name(team: int) -> String:
 	return TEAM_NAMES[team] if team >= 0 and team < TEAM_NAMES.size() else "Team %d" % (team + 1)
 
@@ -88,6 +95,17 @@ static func format_time(seconds: float) -> String:
 func _set_title(text: String, color: Color) -> void:
 	_title.text = text
 	_title.add_theme_color_override("font_color", color)
+
+
+func _make_button(text: String) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE  # Enter / Esc work through their own actions
+	button.add_theme_font_size_override("font_size", 18)
+	button.add_theme_stylebox_override("normal", _button_style(BUTTON_COLOR))
+	button.add_theme_stylebox_override("hover", _button_style(BUTTON_HOVER_COLOR))
+	button.add_theme_stylebox_override("pressed", _button_style(BUTTON_COLOR.darkened(0.2)))
+	return button
 
 
 func _button_style(color: Color) -> StyleBoxFlat:

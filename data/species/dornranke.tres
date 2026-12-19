@@ -8,13 +8,16 @@
 [ext_resource type="Resource" path="res://data/abilities/thorn_volley.tres" id="6_fwlv5"]
 [ext_resource type="Resource" path="res://data/abilities/spore_cloud.tres" id="7_7odca"]
 [ext_resource type="Resource" path="res://data/abilities/root_grip.tres" id="8_c05qm"]
+[ext_resource type="Resource" path="res://data/abilities/bramble_snare.tres" id="9_bramble_snare"]
+[ext_resource type="Resource" path="res://data/abilities/caustic_seed.tres" id="10_caustic_seed"]
+[ext_resource type="Resource" path="res://data/abilities/sap_mend.tres" id="11_sap_mend"]
 
 [sub_resource type="Resource" id="Resource_8lh1q"]
 script = ExtResource("1_25xb7")
 id = &"dornranke_basic"
 display_name = "Basic attack"
 damage_types = Array[int]([1])
-power = 7.0
+power = 8.0
 cooldown = 1.4
 reach = 7.0
 
@@ -27,6 +30,7 @@ max_hp = 135.0
 attack = 11.0
 defense = 9.0
 basic_attack = SubResource("Resource_8lh1q")
-specials = Array[ExtResource("1_25xb7")]([ExtResource("6_fwlv5"), ExtResource("7_7odca"), ExtResource("8_c05qm")])
+ability_pool = Array[ExtResource("1_25xb7")]([ExtResource("6_fwlv5"), ExtResource("7_7odca"), ExtResource("8_c05qm"), ExtResource("9_bramble_snare"), ExtResource("10_caustic_seed"), ExtResource("11_sap_mend")])
+specials = Array[ExtResource("1_25xb7")]([ExtResource("6_fwlv5"), ExtResource("7_7odca"), ExtResource("8_c05qm"), ExtResource("9_bramble_snare")])
 model_scene = ExtResource("4_wf34u")
 model_scale = 0.5

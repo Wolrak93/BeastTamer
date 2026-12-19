@@ -8,6 +8,9 @@
 [ext_resource type="Resource" path="res://data/abilities/flame_blade.tres" id="6_u3pjn"]
 [ext_resource type="Resource" path="res://data/abilities/fire_breath.tres" id="7_2j5ox"]
 [ext_resource type="Resource" path="res://data/abilities/tail_slam.tres" id="8_sudbq"]
+[ext_resource type="Resource" path="res://data/abilities/wing_gust.tres" id="9_wing_gust"]
+[ext_resource type="Resource" path="res://data/abilities/thunder_roar.tres" id="10_thunder_roar"]
+[ext_resource type="Resource" path="res://data/abilities/cauterize.tres" id="11_cauterize"]
 
 [sub_resource type="Resource" id="Resource_rem1d"]
 script = ExtResource("1_po52l")
@@ -26,7 +29,8 @@ max_hp = 165.0
 attack = 13.0
 move_speed = 4.5
 basic_attack = SubResource("Resource_rem1d")
-specials = Array[ExtResource("1_po52l")]([ExtResource("6_u3pjn"), ExtResource("7_2j5ox"), ExtResource("8_sudbq")])
+ability_pool = Array[ExtResource("1_po52l")]([ExtResource("6_u3pjn"), ExtResource("7_2j5ox"), ExtResource("8_sudbq"), ExtResource("9_wing_gust"), ExtResource("10_thunder_roar"), ExtResource("11_cauterize")])
+specials = Array[ExtResource("1_po52l")]([ExtResource("6_u3pjn"), ExtResource("7_2j5ox"), ExtResource("8_sudbq"), ExtResource("10_thunder_roar")])
 model_scene = ExtResource("4_h0wrm")
 model_scale = 0.6
-defense = 12.0
+defense = 13.0

@@ -67,11 +67,22 @@ func test_damage_taken_per_battle() -> void:
 	assert_almost_eq(stats.get_damage_taken_per_battle(&"b"), 70.0, 0.001)
 
 
-func test_ability_damage_is_listed_in_the_report() -> void:
+func test_report_includes_the_ability_table() -> void:
 	var stats := BalanceStats.new()
 	stats.record_battle([[&"a"], [&"b"]], 0, 10.0)
-	stats.record_ability_damage(&"fire_breath", 25)
-	stats.record_ability_damage(&"fire_breath", 15)
-	assert_eq(stats.get_ability_damage(&"fire_breath"), 40)
-	assert_eq(stats.get_ability_hits(&"fire_breath"), 2)
-	assert_string_contains(stats.report(), "fire_breath")
+	stats.abilities.record_loadouts([[[&"fire_breath"]], [[&"bite"]]], 0)
+	stats.abilities.record_damage(&"fire_breath", 25)
+	var report := stats.report()
+	assert_string_contains(report, "fire_breath")
+	assert_string_contains(report, "win rate when equipped")
+
+
+func test_healing_per_battle_per_beast() -> void:
+	var stats := BalanceStats.new()
+	stats.record_battle([[&"a"], [&"b"]], 0, 10.0)
+	stats.record_battle([[&"a"], [&"b"]], 1, 10.0)
+	stats.record_healing(&"a", 30)
+	stats.record_healing(&"a", 10)
+	assert_almost_eq(stats.get_healing_per_battle(&"a"), 20.0, 0.001)
+	assert_eq(stats.get_healing_per_battle(&"b"), 0.0)
+	assert_string_contains(stats.report(), "Heal/btl")

@@ -37,8 +37,9 @@ static func validate_ability(ability: AbilityData) -> Array[String]:
 	if ability.shape == Shape.PROJECTILE and ability.projectile_speed <= 0.0:
 		errors.append("%s: projectile_speed must be > 0 for projectiles" % label)
 
-	if ability.effect != Effect.NONE and ability.effect_duration <= 0.0:
-		errors.append("%s: effect_duration must be > 0 when an effect is set" % label)
+	if ability.has_status_effect() and ability.effect_duration <= 0.0:
+		errors.append("%s: effect_duration must be > 0 for a status effect" % label)
+	errors.append_array(_validate_effect_values(ability, label))
 	return errors
 
 
@@ -62,6 +63,8 @@ static func validate_combat_config(config: CombatConfig) -> Array[String]:
 		errors.append("CombatConfig: focus_time_scale must be in (0, 1)")
 	if config.focus_min_to_start < 0.0 or config.focus_min_to_start > config.focus_capacity:
 		errors.append("CombatConfig: focus_min_to_start must be in [0, focus_capacity]")
+	if config.heal_decay <= 0.0 or config.heal_decay >= 1.0:
+		errors.append("CombatConfig: heal_decay must be in (0, 1)")
 	return errors
 
 
@@ -95,17 +98,35 @@ static func validate_battle_setup(setup: BattleSetup) -> Array[String]:
 		if team == null:
 			errors.append("BattleSetup: team %d is empty" % i)
 			continue
-		if team.beasts.is_empty():
-			errors.append("BattleSetup: team %d needs at least one beast" % i)
-		if team.beasts.has(null):
-			errors.append("BattleSetup: team %d has an empty beast slot" % i)
+		errors.append_array(_validate_team(team, "BattleSetup: team %d" % i))
 		if team.trainer == null:
 			player_teams += 1
 	if player_teams > 1:
 		errors.append(
 			"BattleSetup: at most one team without trainer (player), has %d" % player_teams
 		)
+	if not setup.teams.is_empty() and not _has_real_beast(setup):
+		errors.append(
+			(
+				"BattleSetup: a battle needs at least one team with a beast that is not a "
+				+ "training dummy"
+			)
+		)
 	return errors
+
+
+## Whether some member is a beast that is not a training dummy. Random members count:
+## draws never pick dummies.
+static func _has_real_beast(setup: BattleSetup) -> bool:
+	for team in setup.teams:
+		if team == null:
+			continue
+		for member in team.members:
+			if member == null:
+				continue
+			if member.random or (member.species != null and not member.species.training_dummy):
+				return true
+	return false
 
 
 static func validate_creature_type(creature_type: CreatureTypeData) -> Array[String]:
@@ -184,6 +205,7 @@ static func validate_species(species: BeastSpeciesData) -> Array[String]:
 		ability_ids.append(special.id)
 	if _has_duplicates(ability_ids):
 		errors.append("%s: duplicate ability ids" % label)
+	errors.append_array(_validate_pool(species, label))
 	return errors
 
 
@@ -203,6 +225,126 @@ static func validate_stance(stance: StanceData) -> Array[String]:
 			errors.append("%s: %s must be > 0" % [label, field])
 	if stance.dodge_chance_multiplier < 0.0:
 		errors.append("%s: dodge_chance_multiplier must not be negative" % label)
+	return errors
+
+
+## A team needs at least one beast, no empty member slots, no species twice and valid loadouts
+## (random members are checked when drawn).
+static func _validate_team(team: TeamSetup, label: String) -> Array[String]:
+	var errors: Array[String] = []
+	if team.members.is_empty():
+		errors.append("%s needs at least one beast" % label)
+	var species_ids: Array[StringName] = []
+	for member in team.members:
+		if member != null and member.random:
+			continue
+		if member == null or member.species == null:
+			errors.append("%s has an empty beast slot" % label)
+			continue
+		if member.species.training_dummy:
+			if member.dummy_type == null:
+				errors.append("%s: a training dummy needs a dummy_type" % label)
+			continue
+		species_ids.append(member.species.id)
+		errors.append_array(_validate_loadout(member, "%s, %s" % [label, member.species.id]))
+	if _mixes_dummies(team):
+		errors.append("%s mixes training dummies with other beasts" % label)
+	if _has_duplicates(species_ids):
+		errors.append("%s has the same species twice" % label)
+	return errors
+
+
+## Whether [param team] has training dummies and other members (beasts or random ones):
+## a team is either all dummies (practice) or has none (user decision 2026-12-19).
+static func _mixes_dummies(team: TeamSetup) -> bool:
+	var dummies := 0
+	var others := 0
+	for member in team.members:
+		if member == null or (not member.random and member.species == null):
+			continue  # an empty slot, reported on its own
+		if not member.random and member.species.training_dummy:
+			dummies += 1
+		else:
+			others += 1
+	return dummies > 0 and others > 0
+
+
+## A chosen loadout: at most MAX_SPECIALS distinct abilities from the species' pool.
+## An empty loadout means the default loadout, which validate_species checks.
+static func _validate_loadout(member: TeamMember, label: String) -> Array[String]:
+	var errors: Array[String] = []
+	var loadout := member.loadout
+	if loadout.size() > BeastSpeciesData.MAX_SPECIALS:
+		errors.append(
+			(
+				"%s: at most %d abilities in the loadout, has %d"
+				% [label, BeastSpeciesData.MAX_SPECIALS, loadout.size()]
+			)
+		)
+	if _has_duplicates(loadout):
+		errors.append("%s: duplicate abilities in the loadout" % label)
+	for ability in loadout:
+		if ability == null or not member.species.ability_pool.has(ability):
+			var ability_id: StringName = ability.id if ability != null else &"<empty>"
+			errors.append("%s: loadout ability '%s' is not in the pool" % [label, ability_id])
+	return errors
+
+
+## Pool rules (Cycle 2 spec §3.1): at most MAX_POOL distinct abilities, every special comes
+## from the pool. An empty pool is allowed (test species, beasts without a choice).
+static func _validate_pool(species: BeastSpeciesData, label: String) -> Array[String]:
+	var errors: Array[String] = []
+	var pool := species.ability_pool
+	if pool.size() > BeastSpeciesData.MAX_POOL:
+		errors.append(
+			(
+				"%s: ability_pool holds at most %d abilities, has %d"
+				% [label, BeastSpeciesData.MAX_POOL, pool.size()]
+			)
+		)
+	if pool.has(null):
+		errors.append("%s: ability_pool contains an empty slot" % label)
+		return errors
+	if _has_duplicates(pool.map(func(a: AbilityData) -> StringName: return a.id)):
+		errors.append("%s: duplicate abilities in ability_pool" % label)
+	if pool.is_empty():
+		return errors
+	for special in species.specials:
+		if special != null and not pool.has(special):
+			errors.append("%s: special '%s' is not in ability_pool" % [label, special.id])
+	for ability in pool:
+		if not species.specials.has(ability):
+			errors.append_array(validate_ability(ability))
+	return errors
+
+
+## Value ranges of the Cycle 2 effects (spec §5). A heal deals no damage and is SELF or a
+## CIRCLE around the caster (it heals the caster and the allies in the area).
+static func _validate_effect_values(ability: AbilityData, label: String) -> Array[String]:
+	var errors: Array[String] = []
+	var magnitude := ability.effect_magnitude
+	if ability.effect in [Effect.HEAL, Effect.KNOCKBACK] and ability.effect_duration != 0.0:
+		errors.append("%s: heal and knockback act at once (effect_duration must be 0)" % label)
+	match ability.effect:
+		Effect.HEAL:
+			if magnitude <= 0.0 or magnitude > 1.0:
+				errors.append("%s: heal magnitude must be in (0, 1] (share of max HP)" % label)
+			if ability.is_damaging():
+				errors.append("%s: a heal deals no damage (power 0)" % label)
+			var around_caster := ability.shape == Shape.CIRCLE and ability.reach == 0.0
+			if ability.shape != Shape.SELF and not around_caster:
+				errors.append("%s: a heal is SELF or a CIRCLE around the caster (reach 0)" % label)
+		Effect.SLOW:
+			if magnitude <= 0.0 or magnitude >= 1.0:
+				errors.append("%s: slow magnitude must be in (0, 1)" % label)
+		Effect.KNOCKBACK:
+			if magnitude <= 0.0:
+				errors.append("%s: knockback distance (magnitude) must be > 0" % label)
+			if ability.shape == Shape.SELF:
+				errors.append("%s: knockback needs a target (not SELF)" % label)
+		Effect.WEAKEN:
+			if magnitude <= 0.0:
+				errors.append("%s: weaken magnitude must be > 0" % label)
 	return errors
 
 

@@ -12,8 +12,12 @@ config_version=5
 
 config/name="BeastTamer"
 config/description="Real-time 3D beast battler: conduct your beasts with tactical orders."
-run/main_scene="res://battle/sandbox/actor_sandbox.tscn"
+run/main_scene="res://ui/team_select/team_select_screen.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
+
+[autoload]
+
+GameSession="*res://battle/session/game_session.gd"
 
 [editor_plugins]
 
@@ -183,6 +187,27 @@ debug_restart={
 "script": null
 )]
 }
+start_battle={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": 16,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": false,
+"keycode": 0,
+"physical_keycode": 4194309,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+)]
+}
 debug_trainer_level={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,
@@ -197,6 +222,27 @@ debug_trainer_level={
 "pressed": false,
 "keycode": 0,
 "physical_keycode": 84,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+)]
+}
+leave_battle={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": 16,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": false,
+"keycode": 0,
+"physical_keycode": 4194305,
 "key_label": 0,
 "unicode": 0,
 "location": 0,

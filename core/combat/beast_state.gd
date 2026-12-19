@@ -17,6 +17,8 @@ var stance: StanceData = StanceData.new()
 var target_priority := TargetPriority.new()
 ## Enemy this beast is currently fighting (set by its brain; read by allies and guards).
 var current_target: BeastState
+## Heals this beast has cast in this battle; each one is weaker (CombatConfig.heal_decay).
+var heals_cast := 0
 
 # Effect -> { "remaining": float, "magnitude": float, "source": BeastState }
 var _statuses: Dictionary = {}
@@ -44,12 +46,28 @@ func set_stance(new_stance: StanceData) -> void:
 
 
 ## Reduces HP and returns the damage actually applied (capped at remaining HP).
+## A training dummy takes all of it and refills to max HP instead of dying.
 func apply_damage(amount: int) -> int:
 	if amount <= 0 or not is_alive():
 		return 0
+	if species.training_dummy:
+		hp -= amount
+		if hp <= 0.0:
+			hp = max_hp
+		return amount
 	var applied := mini(amount, ceili(hp))
 	hp = maxf(hp - amount, 0.0)
 	return applied
+
+
+## Restores up to [param amount] HP (capped at max HP) and returns the HP actually restored.
+## Dead beasts are not healed.
+func heal(amount: int) -> int:
+	if amount <= 0 or not is_alive():
+		return 0
+	var before := hp
+	hp = minf(hp + amount, max_hp)
+	return roundi(hp - before)
 
 
 ## Advances cooldowns and status effect timers.
@@ -110,7 +128,14 @@ func get_damage_dealt_multiplier() -> float:
 
 
 func get_damage_taken_multiplier() -> float:
-	return maxf(_external_taken * (1.0 - _status_magnitude(Effect.SHIELD)), 0.0)
+	var shield := 1.0 - _status_magnitude(Effect.SHIELD)
+	var weaken := 1.0 + _status_magnitude(Effect.WEAKEN)
+	return maxf(_external_taken * shield * weaken, 0.0)
+
+
+## Move speed factor from SLOW (0.6 = 40 % slower). Dashes ignore it.
+func get_move_speed_multiplier() -> float:
+	return maxf(1.0 - _status_magnitude(Effect.SLOW), 0.0)
 
 
 func _status_magnitude(effect: Effect) -> float:

@@ -5,6 +5,19 @@ line-up that shares no beast with it, from both sides, which makes 90 match-ups 
 the `normal` AI trainer, so there is no player input. With 180 games per beast, the win rates are
 accurate to about ±4 percentage points.
 
+`./scripts/balance.ps1 -Loadouts random -Runs 5` gives every beast 4 random abilities from its pool,
+drawn anew for every battle. Besides the beast table it prints a per-ability table:
+- Games: battles with the ability equipped. Basic attacks count as equipped by every beast that has them.
+- Win %: how often the ability's team won when it was equipped. An ability far above its beast's win
+  rate is a must-pick, one far below is a never-pick.
+- Dmg/btl and Heal/btl: damage and healing per battle equipped.
+- Hits.
+- Intr: knockback hits that interrupted a wind-up.
+
+Each pool ability is equipped in about 100 games per 5 runs, so its win rate is accurate to about
+±10 points. Every battle that runs out of time prints a `Timeout:` line with the beasts, their HP and
+the loadouts.
+
 Target for Cycle 1: every beast wins 40–60 % of its games, and an average battle lasts long enough to
 give orders (about 25 s or more).
 
@@ -75,3 +88,185 @@ Average battle: 27.3 s (min 8.5 s, max 87.7 s).
   deals about 10 per hit. If this feels bad in play, the next step is to look at the type values,
   not the power numbers.
 - **Taunt and Root Grip deal no damage**, so these stats do not capture what they are worth.
+
+## 2026-12-19 — loadout pass (feature/loadout-balancing)
+
+Targets (Cycle 2 spec §9): beasts 40–60 % with default loadouts, every ability 40–60 % when
+equipped with random loadouts, 0 timeouts in both modes.
+
+**The pass was ended early by the user's decision, as a proof of concept.** The final check
+(`-Runs 3` default, `-Loadouts random -Runs 5`) was not run. The numbers below come from the tuning
+runs (`-Runs 2` default, `-Runs 3` random), so they are noisier than the targets assume.
+
+### Starting point
+
+Measured after Task 6 (knockback timing rule), before any tuning. Default loadouts, 2 runs,
+180 battles, 0 timeouts, average battle 27.9 s (min 6.5, max 119.0):
+
+| Beast | Win % | Dmg / battle | Taken / battle | Heal / battle |
+|---|---|---|---|---|
+| Gezeitenschlund | 67.5 | 176 | 152 | 0 |
+| Felsbrecher | 65.0 | 134 | 176 | 62 |
+| Glutschwinge | 45.0 | 135 | 152 | 0 |
+| Aschmotte | 43.3 | 119 | 133 | 0 |
+| Funkenwerk | 40.0 | 139 | 111 | 0 |
+| Dornranke | 39.2 | 140 | 120 | 0 |
+
+Random loadouts, 3 runs, 270 battles: Felsbrecher 70.0 %, Gezeitenschlund 63.3 %, Dornranke 47.2 %,
+Glutschwinge 41.7 %, Funkenwerk 38.9 %, Aschmotte 36.7 %. 28 of 42 ability rows were out of band:
+- **Too high:** every Felsbrecher and Gezeitenschlund ability except Chilling Mist (61–75 %). The top ones were
+  Shoulder Charge 75.2, Rallying Stomp 73.5, Taunt 69.9 and Rock Smash 69.4.
+- **Too low:** most Aschmotte, Funkenwerk and Glutschwinge abilities (34–40 %). The bottom ones were
+  Chill Touch 33.9, Sonic Screech 34.7, Dash 35.0 and Necrotic Dust 35.1.
+
+The per-ability rates mostly mirrored the beast's strength, so the beasts were tuned first.
+
+There were 2 timeouts. Both were the known kiting stalemate: Dornranke (with Sap Mend, 54 and
+99/135 HP) against the last Felsbrecher (with Rallying Stomp, 51 and 35/195 HP).
+
+### Changes
+
+Five tuning rounds are kept. Rounds 6–8 were tried and reverted (see below).
+
+| Ability / species | Change |
+|---|---|
+| Felsbrecher | max HP 195 → 175 (round 1) → 160 (round 3). Its Rallying Stomp heal (15 % of max HP) shrinks with it. |
+| Felsbrecher | defense 14 → 12 (round 2). The HP cut alone did not move its win rate; defense was its real edge. |
+| Gezeitenschlund | attack 11 → 10 (round 1) |
+| Gezeitenschlund | defense 12 → 11 (round 2) |
+| Aschmotte | attack 11 → 12 (round 1) |
+| Funkenwerk | max HP 120 → 135 (round 2) |
+| Dornranke | basic attack power 7 → 8 (round 3). This lifts its default loadout and its damage against a healing Felsbrecher. |
+| Glutschwinge | defense 12 → 13 (round 5). It took the most damage of all beasts. |
+| Numbing Sting | power 12 → 15, cooldown 7 → 6 (round 4). It was below Aschmotte in every run; rock, construct and undead are immune to poison. |
+| Shock Field | power 12 → 14 (round 4), wind-up 1.0 → 0.8 (round 5). It was below Funkenwerk in almost every run; its long telegraph got dodged. |
+
+**Tried and reverted.** These rounds did not beat round 5 when the pass was stopped:
+- **Round 6** (Water Jet cooldown 9 → 10, Sonic Screech power 12 → 14): measured worse, with
+  Felsbrecher 62.2 % and 12 ability rows out of band in random.
+- **Round 7** (Boulder Toss power 14 → 12, Funkenwerk HP 135 → 145): 5 out of band.
+- **Round 8** (Boulder Toss cooldown 7 → 8, Shock Field power 14 → 17 and wind-up 0.8 → 0.6): never
+  measured.
+
+`heal_decay` (0.95), the heal magnitudes and the default loadouts are unchanged.
+
+### Result (round 5: default 2 runs, 180 battles; random 3 runs, 270 battles)
+
+Default loadouts:
+
+| Beast | Win % | Dmg / battle | Taken / battle | Heal / battle |
+|---|---|---|---|---|
+| Gezeitenschlund | 54.2 | 153 | 154 | 0 |
+| Felsbrecher | 50.8 | 114 | 170 | 45 |
+| Aschmotte | 50.8 | 135 | 136 | 0 |
+| Funkenwerk | 50.0 | 149 | 114 | 0 |
+| Glutschwinge | 48.3 | 140 | 148 | 0 |
+| Dornranke | 45.8 | 143 | 112 | 0 |
+
+Random loadouts, beasts:
+
+| Beast | Win % | Dmg / battle | Taken / battle | Heal / battle |
+|---|---|---|---|---|
+| Felsbrecher | 57.2 | 153 | 155 | 29 |
+| Gezeitenschlund | 53.9 | 147 | 160 | 0 |
+| Dornranke | 52.2 | 155 | 130 | 25 |
+| Glutschwinge | 49.4 | 162 | 164 | 26 |
+| Aschmotte | 43.9 | 136 | 139 | 0 |
+| Funkenwerk | 43.3 | 145 | 150 | 31 |
+
+Random loadouts, abilities (`*` = outside 40–60 %):
+
+| Ability | Games | Win % | Dmg / battle | Heal / battle | Interrupts |
+|---|---|---|---|---|---|
+| Water Jet * | 124 | 60.5 | 31.5 | 0.0 | 43 |
+| Rock Smash | 115 | 58.3 | 36.5 | 0.0 | 0 |
+| Shoulder Charge | 117 | 58.1 | 34.3 | 0.0 | 80 |
+| Quake | 121 | 57.9 | 12.9 | 0.0 | 0 |
+| Rallying Stomp | 123 | 57.7 | 0.0 | 42.7 | 0 |
+| Felsbrecher basic | 180 | 57.2 | 66.3 | 0.0 | 0 |
+| Taunt | 114 | 57.0 | 0.0 | 0.0 | 0 |
+| Thorn Volley | 106 | 56.6 | 43.8 | 0.0 | 0 |
+| Cauterize | 113 | 55.8 | 0.0 | 42.0 | 0 |
+| Crushing Pressure | 114 | 55.3 | 22.1 | 0.0 | 0 |
+| Boulder Toss | 130 | 54.6 | 44.9 | 0.0 | 0 |
+| Sap Mend | 118 | 54.2 | 0.0 | 37.7 | 0 |
+| Gezeitenschlund basic | 180 | 53.9 | 82.0 | 0.0 | 0 |
+| Frost Wave | 117 | 53.8 | 8.6 | 0.0 | 0 |
+| Root Grip | 129 | 52.7 | 0.0 | 0.0 | 0 |
+| Dornranke basic | 180 | 52.2 | 91.4 | 0.0 | 0 |
+| Caustic Seed | 123 | 52.0 | 40.7 | 0.0 | 0 |
+| Tidal Slam | 116 | 51.7 | 29.0 | 0.0 | 0 |
+| Fire Breath | 124 | 51.6 | 17.4 | 0.0 | 0 |
+| Chilling Mist | 121 | 51.2 | 7.3 | 0.0 | 0 |
+| Tail Slam | 133 | 51.1 | 16.7 | 0.0 | 0 |
+| Arc Bolt | 122 | 50.8 | 60.5 | 0.0 | 0 |
+| Shell Guard | 128 | 50.8 | 0.0 | 0.0 | 0 |
+| Spore Cloud | 122 | 50.0 | 7.4 | 0.0 | 0 |
+| Glutschwinge basic | 180 | 49.4 | 90.0 | 0.0 | 0 |
+| Bramble Snare | 122 | 48.4 | 7.0 | 0.0 | 0 |
+| Flame Blade | 114 | 48.2 | 53.1 | 0.0 | 0 |
+| Thunder Roar | 130 | 46.9 | 11.7 | 0.0 | 0 |
+| Acid Bite | 111 | 45.0 | 37.0 | 0.0 | 0 |
+| Chill Touch | 122 | 44.3 | 27.8 | 0.0 | 0 |
+| Dash | 111 | 44.1 | 23.3 | 0.0 | 0 |
+| Withering Curse | 127 | 44.1 | 10.5 | 0.0 | 0 |
+| Aschmotte basic | 180 | 43.9 | 59.6 | 0.0 | 0 |
+| Funkenwerk basic | 180 | 43.3 | 85.0 | 0.0 | 0 |
+| Necrotic Dust | 121 | 43.0 | 9.8 | 0.0 | 0 |
+| Numbing Sting | 128 | 43.0 | 9.6 | 0.0 | 0 |
+| Wing Gust | 106 | 42.5 | 9.1 | 0.0 | 19 |
+| Repulsor Pulse | 111 | 42.3 | 5.4 | 0.0 | 18 |
+| Overcharge | 121 | 42.1 | 0.0 | 0.0 | 0 |
+| Self-Repair | 136 | 41.9 | 0.0 | 40.5 | 0 |
+| Shock Field | 117 | 41.9 | 13.6 | 0.0 | 0 |
+| Sonic Screech | 113 | 40.7 | 10.7 | 0.0 | 0 |
+
+Average battle: 23.6 s (min 9.0, max 69.3) default; 25.0 s (min 7.2, max 86.3) random.
+Timeouts: 0 / 0.
+
+The kiting stalemate has not shown up since round 2: there were 0 timeouts in every run of rounds 2–7.
+This came from the Felsbrecher HP/defense cuts and the Dornranke basic buff. No heal value or
+`heal_decay` was touched. Heals are still worthwhile: Rallying Stomp, Cauterize and Sap Mend are at
+or above their beasts' win rates.
+
+Targets met in round 5:
+- Beasts with default loadouts: met (45.8–54.2 %).
+- 0 timeouts: met in both modes.
+- Abilities with random loadouts: missed by 1 (Water Jet 60.5 %).
+
+None of this is confirmed by the final `-Runs 3` / `-Runs 5` check.
+
+### Knockback interrupts
+
+| Ability | Mode | Interrupts / knockback hits |
+|---|---|---|
+| Water Jet | default | 45 / 225 (20 %) |
+| Repulsor Pulse | default | 20 / 80 (25 %) |
+| Water Jet | random | 43 / 205 (21 %) |
+| Shoulder Charge | random | 80 / 269 (30 %) |
+| Wing Gust | random | 19 / 103 (18 %) |
+| Repulsor Pulse | random | 18 / 81 (22 %) |
+
+The timing rule of Task 6 makes knockbacks land in time: before it, 16 % (Water Jet) and 20 %
+(Repulsor Pulse) of the hits interrupted. Right after it, the shares were 23 % and 37 %, and the
+fast Shoulder Charge dash interrupts most often.
+
+### Open points for the playtest
+
+- **Final check not run.** The pass was stopped early. A `-Runs 3` / `-Loadouts random -Runs 5`
+  check should confirm the targets before the next balance pass.
+- **Out of band in random:** Water Jet 60.5 %. It was at 60 % or above in 5 of 6 tuning runs, about
+  5 points over Gezeitenschlund. Next lever: cooldown 9 → 10 (tried in round 6 together with
+  Sonic Screech; that round measured worse, but within noise).
+- **Close to the lower edge in random:** all Funkenwerk abilities (40.7–43.3 %) and all Aschmotte
+  abilities (43.0–45.0 %). Both beasts sit around 43–44 % with random loadouts but about 50 % with
+  defaults, so their non-default pool abilities are slightly weaker. Shock Field was 4–9 points under
+  Funkenwerk in most runs.
+- **Random vs. default gap for Felsbrecher:** about 57 % random vs. about 50 % default. Boulder Toss
+  (ranged, bludgeoning) is usually its best pool ability.
+- **Noise is large.** Between two rounds with no change to it, Glutschwinge moved 13 points
+  (51.7 → 38.9 %) in random 3-run samples. Act only on repeated outliers.
+- **Shorter battles.** The average default battle dropped to 23.6 s, below the Cycle 1 goal of about
+  25 s. If orders feel rushed, raise HP across the board rather than per beast.
+- **No player in these numbers.** Taunt, Root Grip, Shell Guard and Overcharge deal no damage, so
+  their value shows only in win rates. Slow and weaken effects need a feel check in play.

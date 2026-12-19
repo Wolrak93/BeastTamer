@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"shoulder_charge"
+display_name = "Shoulder Charge"
+damage_types = Array[int]([2])
+power = 12.0
+cooldown = 9.0
+wind_up = 0.2
+shape = 4
+reach = 7.0
+effect = 7
+effect_magnitude = 3.0

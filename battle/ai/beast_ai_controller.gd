@@ -14,6 +14,8 @@ signal hit(
 	result: DamageCalculator.Result,
 	ability: AbilityData,
 )
+## Emitted for every beast a HEAL restored HP to; [param ability] is the heal.
+signal healed(healer: BeastActor, target: BeastActor, amount: int, ability: AbilityData)
 
 const TYPE_CONFIG_PATH := "res://data/type_config.tres"
 const COMBAT_CONFIG_PATH := "res://data/combat_config.tres"
@@ -43,6 +45,10 @@ func _init() -> void:
 		func(a: BeastActor, t: BeastActor, r: DamageCalculator.Result, ab: AbilityData) -> void:
 			hit.emit(a, t, r, ab)
 	)
+	_abilities.healed.connect(
+		func(healer: BeastActor, target: BeastActor, amount: int, ability: AbilityData) -> void:
+			healed.emit(healer, target, amount, ability)
+	)
 	add_child(_abilities)
 
 
@@ -59,7 +65,7 @@ func get_actors() -> Array[BeastActor]:
 
 ## Instant order: walk to [param point]; the beast's AI pauses until it arrives.
 func order_move(actor: BeastActor, point: Vector3) -> void:
-	if not actor.state.is_alive():
+	if not actor.state.is_alive() or _is_dummy(actor):
 		return
 	_abilities.cancel_order(actor)
 	_manual_orders[actor] = true
@@ -80,7 +86,7 @@ func clear_manual_order(actor: BeastActor) -> void:
 ## briefly invulnerable. Interrupts the beast's own wind-up. Has its own cooldown.
 func order_dodge(actor: BeastActor) -> bool:
 	var state := actor.state
-	if not state.is_alive() or state.is_immobilized() or actor.is_dashing():
+	if not state.is_alive() or state.is_immobilized() or actor.is_dashing() or _is_dummy(actor):
 		return false
 	if not state.cooldowns.is_ready(BeastBrain.DODGE_NOW_COOLDOWN_KEY):
 		return false
@@ -93,6 +99,17 @@ func order_dodge(actor: BeastActor) -> bool:
 	return true
 
 
+## KNOCKBACK: pushes [param target] [param distance] meters away from the point [param from].
+## Cancels its ability order or wind-up and its move order, and moves it even when immobilized.
+func knock_back(from: Vector3, target: BeastActor, distance: float) -> void:
+	var point := AbilityRules.knockback_point(
+		from, target.global_position, distance, arena_half_size
+	)
+	_abilities.interrupt(target)
+	_manual_orders.erase(target)
+	target.dash_to(point, true)
+
+
 func get_config() -> CombatConfig:
 	return _config
 
@@ -101,7 +118,7 @@ func get_config() -> CombatConfig:
 ## without a target). The beast walks into reach first. Returns false if not possible now.
 func order_ability(actor: BeastActor, slot: int, target: BeastActor = null) -> bool:
 	var specials := actor.state.species.specials
-	if slot < 0 or slot >= specials.size() or not actor.state.is_alive():
+	if slot < 0 or slot >= specials.size() or not actor.state.is_alive() or _is_dummy(actor):
 		return false
 	if not _abilities.order(actor, specials[slot], target):
 		return false
@@ -135,6 +152,8 @@ func _physics_process(delta: float) -> void:
 			continue
 		if actor.is_dashing() or _manual_orders.has(actor) or _abilities.is_busy(actor):
 			continue
+		if _is_dummy(actor):
+			continue
 		var brain: BeastBrain = _brains[actor]
 		_execute(actor, brain.decide(build_perception(actor)))
 
@@ -143,17 +162,23 @@ func _physics_process(delta: float) -> void:
 func build_perception(actor: BeastActor) -> Perception:
 	var p := Perception.new()
 	p.arena_half_size = arena_half_size
-	p.me = Perception.BeastView.new(actor.state, actor.global_position)
+	p.me = _view_of(actor)
 	for other in _actors:
 		if other == actor or not is_instance_valid(other):
 			continue
-		var view := Perception.BeastView.new(other.state, other.global_position)
+		var view := _view_of(other)
 		if other.state.team == actor.state.team:
 			p.allies.append(view)
 		else:
 			p.enemies.append(view)
 	p.threats.assign(threats)
 	return p
+
+
+func _view_of(actor: BeastActor) -> Perception.BeastView:
+	var view := Perception.BeastView.new(actor.state, actor.global_position)
+	view.wind_up_left = _abilities.get_wind_up_left(actor)
+	return view
 
 
 func _execute(actor: BeastActor, intent: Intent) -> void:
@@ -201,3 +226,9 @@ func _position_of(state: BeastState) -> Variant:
 
 func _on_actor_arrived(actor: BeastActor) -> void:
 	_manual_orders.erase(actor)
+
+
+## Training dummies (Cycle 2 spec §7) never act: no brain, no orders. Effects such as a
+## knockback still move them.
+func _is_dummy(actor: BeastActor) -> bool:
+	return actor.state.species.training_dummy

@@ -21,7 +21,9 @@ func _profile() -> TrainerProfile:
 
 func _brain(profile: TrainerProfile = null, rng_seed: int = 7) -> TrainerBrain:
 	var calculator := DamageCalculator.new(TypeChart.new(TypeConfig.new()))
-	return TrainerBrain.new(profile if profile != null else _profile(), calculator, {}, rng_seed)
+	var heal_decay := CombatConfig.new().heal_decay
+	var chosen := profile if profile != null else _profile()
+	return TrainerBrain.new(chosen, calculator, {}, heal_decay, rng_seed)
 
 
 func _special(

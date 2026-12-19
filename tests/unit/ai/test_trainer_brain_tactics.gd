@@ -24,7 +24,7 @@ func _brain(profile: TrainerProfile, rng_seed: int = 7) -> TrainerBrain:
 	for id: StringName in STANCE_IDS:
 		stances[id] = Fx.stance(id)
 	var calculator := DamageCalculator.new(TypeChart.new(TypeConfig.new()))
-	return TrainerBrain.new(profile, calculator, stances, rng_seed)
+	return TrainerBrain.new(profile, calculator, stances, CombatConfig.new().heal_decay, rng_seed)
 
 
 func _of_kind(orders: Array[TrainerOrder], kind: Kind) -> Array[TrainerOrder]:

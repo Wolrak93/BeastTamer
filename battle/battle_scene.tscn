@@ -1,12 +1,12 @@
 [gd_scene load_steps=5 format=3]
 
-[ext_resource type="Script" path="res://battle/sandbox/actor_sandbox.gd" id="1_sandbox"]
+[ext_resource type="Script" path="res://battle/battle_scene.gd" id="1_scene"]
 [ext_resource type="PackedScene" path="res://battle/arena/arena.tscn" id="2_arena"]
 [ext_resource type="PackedScene" path="res://battle/camera/arena_camera.tscn" id="3_camera"]
 [ext_resource type="Script" path="res://ui/hud/battle_hud.gd" id="4_hud"]
 
-[node name="ActorSandbox" type="Node3D"]
-script = ExtResource("1_sandbox")
+[node name="BattleScene" type="Node3D"]
+script = ExtResource("1_scene")
 
 [node name="Arena" parent="." instance=ExtResource("2_arena")]
 
@@ -27,7 +27,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 15
 text = "1/2 or Tab or left click: select · Q W E: specials on hovered enemy · Right click: attack enemy / move · Hold middle mouse: stance · Shift: dodge · Space: Focus
-Arrows / Alt + mouse: camera · Wheel: zoom · T: AI trainer difficulty · Enter: restart"
+Arrows / Alt + mouse: camera · Wheel: zoom · T: AI trainer difficulty · Enter: restart · Esc: team select"
 
 [node name="StatusLabel" type="Label" parent="HelpOverlay"]
 anchors_preset = 5

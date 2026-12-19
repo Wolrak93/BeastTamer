@@ -26,14 +26,15 @@ LINTER/FORMATTER:  gdtoolkit (gdlint + gdformat)
 | Run one test script | `./scripts/test.ps1 -gselect=test_type_chart` |
 | Lint + format check | `./scripts/lint.ps1` |
 | Auto-format | `./scripts/lint.ps1 -Fix` |
-| AI-vs-AI balance run (whole roster) | `./scripts/balance.ps1 [-Runs 3]` |
+| AI-vs-AI balance run (whole roster) | `./scripts/balance.ps1 [-Runs 3] [-Loadouts default\|random]` |
 | Open Godot editor | `./scripts/editor.ps1` |
 
 Godot and gdtoolkit are not on PATH; `scripts/tools.ps1` locates them (override via `GODOT_BIN` / `GDTOOLKIT_DIR`).
 
 ## ARCHITECTURE RULES
 
-- Design spec: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md` — read before changing game rules.
+- Design specs: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md` (Cycle 1) and
+  `docs/superpowers/specs/2026-12-18-team-building-design.md` (Cycle 2) — read before changing game rules.
 - `core/` is pure logic: no `Node`, no scene tree, no `Engine`/`Input` access. Only `RefCounted`/`Resource`.
   Everything in `core/` must be unit-tested.
 - `battle/` and `ui/` may depend on `core/`, never the other way round.

@@ -8,6 +8,9 @@
 [ext_resource type="Resource" path="res://data/abilities/arc_bolt.tres" id="6_r0vw7"]
 [ext_resource type="Resource" path="res://data/abilities/shock_field.tres" id="7_tkbc0"]
 [ext_resource type="Resource" path="res://data/abilities/overcharge.tres" id="8_8w5p6"]
+[ext_resource type="Resource" path="res://data/abilities/repulsor_pulse.tres" id="9_repulsor_pulse"]
+[ext_resource type="Resource" path="res://data/abilities/sonic_screech.tres" id="10_sonic_screech"]
+[ext_resource type="Resource" path="res://data/abilities/self_repair.tres" id="11_self_repair"]
 
 [sub_resource type="Resource" id="Resource_mh8tf"]
 script = ExtResource("1_gwbq6")
@@ -23,11 +26,12 @@ script = ExtResource("5_i3qj1")
 id = &"funkenwerk"
 display_name = "Funkenwerk"
 creature_types = Array[ExtResource("2_a2jg4")]([ExtResource("3_j507s")])
-max_hp = 120.0
+max_hp = 135.0
 attack = 12.0
 defense = 9.0
 move_speed = 4.2
 basic_attack = SubResource("Resource_mh8tf")
-specials = Array[ExtResource("1_gwbq6")]([ExtResource("6_r0vw7"), ExtResource("7_tkbc0"), ExtResource("8_8w5p6")])
+ability_pool = Array[ExtResource("1_gwbq6")]([ExtResource("6_r0vw7"), ExtResource("7_tkbc0"), ExtResource("8_8w5p6"), ExtResource("9_repulsor_pulse"), ExtResource("10_sonic_screech"), ExtResource("11_self_repair")])
+specials = Array[ExtResource("1_gwbq6")]([ExtResource("6_r0vw7"), ExtResource("7_tkbc0"), ExtResource("8_8w5p6"), ExtResource("9_repulsor_pulse")])
 model_scene = ExtResource("4_je7q5")
 model_scale = 0.55
