@@ -120,3 +120,45 @@ func test_dummy_copy_has_no_specials() -> void:
 	var copy: BeastSpeciesData = _player_team([member]).get_lineups()[0][0]
 	assert_true(copy.specials.is_empty(), "a dummy's loadout never reaches the battle")
 	assert_eq(member.loadout.size(), 1, "the member stays untouched")
+
+
+func _roster_of(count: int) -> Array:
+	var roster := []
+	for i in count:
+		roster.append(Fx.species_with_pool(StringName("pick_%d" % i), 6, 4))
+	return roster
+
+
+func test_resolved_draws_every_random_member_and_keeps_the_rest() -> void:
+	var team := Fx.team_setup(1)
+	team.members.append(TeamMember.random_pick())
+	team.members.append(TeamMember.random_pick())
+	var setup := Fx.battle_setup([team, Fx.team_setup(1, TrainerProfile.new())])
+	var resolved := setup.resolved(_roster_of(4), _rng(7))
+	var members := resolved.teams[0].members
+	assert_eq(members.size(), 3)
+	assert_eq(members[0], team.members[0], "chosen members are kept as they are")
+	for member in members:
+		assert_false(member.random, "nothing is left to draw")
+	assert_ne(members[1].species.id, members[2].species.id, "no species twice in a team")
+	assert_eq(resolved.teams[1].trainer, setup.teams[1].trainer)
+	assert_true(team.members[1].random, "the setup itself stays untouched")
+
+
+func test_a_drawn_member_fights_with_the_default_loadout() -> void:
+	var team := TeamSetup.new()
+	team.members.append(TeamMember.random_pick())
+	var setup := Fx.battle_setup([team, Fx.team_setup(1, TrainerProfile.new())])
+	var drawn: TeamMember = setup.resolved(_roster_of(2), _rng(3)).teams[0].members[0]
+	assert_true(drawn.loadout.is_empty(), "empty loadout = default loadout")
+
+
+func test_lineups_of_a_resolved_setup_never_change() -> void:
+	var team := TeamSetup.new()
+	team.members.append(TeamMember.random_pick())
+	team.members.append(TeamMember.random_pick())
+	var setup := Fx.battle_setup([team, Fx.team_setup(1, TrainerProfile.new())])
+	var resolved := setup.resolved(_roster_of(6), _rng(11))
+	var first := Fx.ids(resolved.get_lineups(_roster_of(6), _rng(1))[0])
+	var second := Fx.ids(resolved.get_lineups(_roster_of(6), _rng(99))[0])
+	assert_eq(first, second, "a resolved setup has nothing left to draw")

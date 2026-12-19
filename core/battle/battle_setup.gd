@@ -14,41 +14,59 @@ func get_player_team() -> int:
 	return -1
 
 
-## One Array of BeastSpeciesData per team, as BattleManager.setup takes it. Every entry is a
-## battle copy of the member's species whose specials are the member's loadout. Random
-## members are drawn from [param roster] with [param rng]: a species not yet in their team,
-## with its default loadout. A training dummy's copy gets the member's
-## [member TeamMember.dummy_type] as its only creature type and no specials (a dummy never
-## acts, and its loadout is not validated).
-func get_lineups(roster: Array = [], rng: RandomNumberGenerator = null) -> Array:
+## A copy of this setup in which every random member is replaced by a drawn species with
+## its default loadout: a roster species not yet in that team (see [method _draw]). Other
+## members and the trainers are shared, not copied. The battle scene fights the resolved
+## setup and replays it on restart, so a restart keeps the drawn beasts.
+func resolved(roster: Array = [], rng: RandomNumberGenerator = null) -> BattleSetup:
 	if rng == null:
 		rng = RandomNumberGenerator.new()
 		rng.randomize()
-	var lineups := []
+	var copy := BattleSetup.new()
 	for team in teams:
-		lineups.append(_team_lineup(team, roster, rng))
+		copy.teams.append(_resolved_team(team, roster, rng))
+	return copy
+
+
+## One Array of BeastSpeciesData per team, as BattleManager.setup takes it. Random members
+## are drawn first (see [method resolved]). Every entry is a battle copy of the member's
+## species whose specials are the member's loadout. A training dummy's copy gets the
+## member's [member TeamMember.dummy_type] as its only creature type and no specials (a
+## dummy never acts, and its loadout is not validated).
+func get_lineups(roster: Array = [], rng: RandomNumberGenerator = null) -> Array:
+	var lineups := []
+	for team in resolved(roster, rng).teams:
+		lineups.append(_team_lineup(team))
 	return lineups
 
 
-func _team_lineup(team: TeamSetup, roster: Array, rng: RandomNumberGenerator) -> Array:
+static func _resolved_team(team: TeamSetup, roster: Array, rng: RandomNumberGenerator) -> TeamSetup:
 	var used: Array[StringName] = []
 	for member in team.members:
 		if not member.random:
 			used.append(member.species.id)
-	var lineup := []
+	var copy := TeamSetup.new()
+	copy.trainer = team.trainer
 	for member in team.members:
 		if not member.random:
-			var copy := _battle_copy(member.species, member.get_loadout())
-			if copy.training_dummy:
-				_make_dummy(copy, member.dummy_type)
-			lineup.append(copy)
+			copy.members.append(member)
 			continue
 		var drawn := _draw(roster, used, rng)
 		if drawn == null:
 			push_error("BattleSetup: no roster to draw a random beast from")
 			continue
 		used.append(drawn.id)
-		lineup.append(_battle_copy(drawn, drawn.specials))
+		copy.members.append(TeamMember.of(drawn))
+	return copy
+
+
+static func _team_lineup(team: TeamSetup) -> Array:
+	var lineup := []
+	for member in team.members:
+		var copy := _battle_copy(member.species, member.get_loadout())
+		if copy.training_dummy:
+			_make_dummy(copy, member.dummy_type)
+		lineup.append(copy)
 	return lineup
 
 
