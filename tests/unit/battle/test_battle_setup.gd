@@ -32,14 +32,16 @@ func _player_team(members: Array) -> BattleSetup:
 func test_lineup_copy_takes_the_member_loadout() -> void:
 	var beast := Fx.species_with_pool(&"glut", 6, 3)
 	var chosen := beast.ability_pool.slice(2, 6)
-	var copy: BeastSpeciesData = _player_team([TeamMember.of(beast, chosen)]).get_lineups()[0][0]
+	var copy: BeastSpeciesData = (
+		_player_team([TeamMember.of(beast, chosen)]).get_lineups()[0][0].species
+	)
 	assert_eq(copy.id, &"glut")
 	assert_eq(Fx.ids(copy.specials), Fx.ids(chosen))
 
 
 func test_lineup_copy_without_loadout_takes_the_default_loadout() -> void:
 	var beast := Fx.species_with_pool(&"glut", 6, 3)
-	var copy: BeastSpeciesData = _player_team([TeamMember.of(beast)]).get_lineups()[0][0]
+	var copy: BeastSpeciesData = _player_team([TeamMember.of(beast)]).get_lineups()[0][0].species
 	assert_eq(Fx.ids(copy.specials), Fx.ids(beast.specials))
 
 
@@ -48,7 +50,7 @@ func test_lineup_copies_leave_the_species_untouched() -> void:
 	beast.base_hp = 130
 	var default_ids := Fx.ids(beast.specials)
 	var member := TeamMember.of(beast, beast.ability_pool.slice(3, 6))
-	var copy: BeastSpeciesData = _player_team([member]).get_lineups()[0][0]
+	var copy: BeastSpeciesData = _player_team([member]).get_lineups()[0][0].species
 	assert_ne(copy, beast, "a copy, not the species resource itself")
 	assert_eq(copy.base_hp, beast.base_hp)
 	assert_eq(Fx.ids(beast.specials), default_ids)
@@ -67,7 +69,7 @@ func _roster() -> Array:
 func test_random_member_is_drawn_from_the_roster() -> void:
 	var setup := _player_team([TeamMember.random_pick()])
 	for seed_value in 10:
-		var copy: BeastSpeciesData = setup.get_lineups(_roster(), _rng(seed_value))[0][0]
+		var copy: BeastSpeciesData = setup.get_lineups(_roster(), _rng(seed_value))[0][0].species
 		assert_has([&"a", &"b"], copy.id)
 
 
@@ -89,7 +91,7 @@ func test_random_members_differ_from_each_other() -> void:
 func test_random_member_takes_the_default_loadout() -> void:
 	var roster := [Fx.species_with_pool(&"a", 6, 3)]
 	var setup := _player_team([TeamMember.random_pick()])
-	var copy: BeastSpeciesData = setup.get_lineups(roster, _rng(1))[0][0]
+	var copy: BeastSpeciesData = setup.get_lineups(roster, _rng(1))[0][0].species
 	assert_eq(Fx.ids(copy.specials), Fx.ids((roster[0] as BeastSpeciesData).specials))
 
 
@@ -97,7 +99,7 @@ func test_dummy_copy_takes_the_chosen_creature_type() -> void:
 	var fishy := Fx.creature_type(&"fishy")
 	var member := Fx.dummy_member(fishy)
 	var original_types := member.species.creature_types.duplicate()
-	var copy: BeastSpeciesData = _player_team([member]).get_lineups()[0][0]
+	var copy: BeastSpeciesData = _player_team([member]).get_lineups()[0][0].species
 	assert_true(copy.training_dummy)
 	assert_eq(copy.creature_types.size(), 1)
 	assert_eq(copy.creature_types[0], fishy)
@@ -110,7 +112,7 @@ func test_random_draws_never_pick_a_dummy() -> void:
 	for i in 20:
 		rng.seed = i
 		var copy: BeastSpeciesData = (
-			_player_team([TeamMember.random_pick()]).get_lineups(roster, rng)[0][0]
+			_player_team([TeamMember.random_pick()]).get_lineups(roster, rng)[0][0].species
 		)
 		assert_eq(copy.id, &"real")
 
@@ -118,7 +120,7 @@ func test_random_draws_never_pick_a_dummy() -> void:
 func test_dummy_copy_has_no_specials() -> void:
 	var member := TeamMember.of(Fx.dummy_species(), [Fx.ability(&"leaked")])
 	member.dummy_type = Fx.creature_type(&"fishy")
-	var copy: BeastSpeciesData = _player_team([member]).get_lineups()[0][0]
+	var copy: BeastSpeciesData = _player_team([member]).get_lineups()[0][0].species
 	assert_true(copy.specials.is_empty(), "a dummy's loadout never reaches the battle")
 	assert_eq(member.loadout.size(), 1, "the member stays untouched")
 
@@ -163,3 +165,22 @@ func test_lineups_of_a_resolved_setup_never_change() -> void:
 	var first := Fx.ids(resolved.get_lineups(_roster_of(6), _rng(1))[0])
 	var second := Fx.ids(resolved.get_lineups(_roster_of(6), _rng(99))[0])
 	assert_eq(first, second, "a resolved setup has nothing left to draw")
+
+
+func test_lineups_carry_the_member_level() -> void:
+	var team := Fx.team_setup(2)
+	team.members[0].level = 140
+	var combatants: Array = (
+		Fx.battle_setup([team, Fx.team_setup(1, TrainerProfile.new())]).get_lineups()[0]
+	)
+	assert_true(combatants[0] is Combatant)
+	assert_eq(combatants[0].level, 140)
+	assert_eq(combatants[1].level, 0, "default level")
+
+
+func test_a_drawn_random_member_keeps_its_slot_level() -> void:
+	var member := TeamMember.random_pick()
+	member.level = 77
+	var setup := _player_team([member])
+	var combatant: Combatant = setup.get_lineups(_roster(), _rng(1))[0][0]
+	assert_eq(combatant.level, 77)

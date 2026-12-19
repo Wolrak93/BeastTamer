@@ -145,8 +145,12 @@ static func species_with_pool(
 
 
 ## The ids of [param resources] (abilities, species, ...) in order.
-static func ids(resources: Array) -> Array:
-	return resources.map(func(r: Resource) -> StringName: return r.get("id"))
+## The ids of [param items]: resources with an id, or Combatants (their species' id).
+static func ids(items: Array) -> Array:
+	return items.map(
+		func(item: Object) -> StringName:
+			return (item as Combatant).species.id if item is Combatant else item.get("id")
+	)
 
 
 ## A team of [param size] test beasts with distinct species ids (beast_0, beast_1, ...)
