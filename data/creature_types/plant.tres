@@ -7,5 +7,5 @@ script = ExtResource("1_pgyp0")
 id = &"plant"
 display_name = "Plant"
 affinities = Array[int]([7, 1])
-resistances = Array[int]([2, 7])
-vulnerabilities = Array[int]([3, 0])
+resistances = Array[int]([2, 12, 5])
+vulnerabilities = Array[int]([3, 4, 9])
