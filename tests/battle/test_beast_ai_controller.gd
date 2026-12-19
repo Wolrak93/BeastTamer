@@ -97,3 +97,28 @@ func test_manual_move_order_overrides_ai_until_arrival() -> void:
 	assert_true(_controller.has_manual_order(a))
 	await wait_until(func() -> bool: return not _controller.has_manual_order(a), 6.0)
 	assert_lt(a.global_position.distance_to(Vector3(8, 0, 8)), 1.0)
+
+
+func _spawn_dummy(team: int, at: Vector3) -> BeastActor:
+	var actor: BeastActor = ACTOR_SCENE.instantiate()
+	actor.setup(Fx.dummy_species(), team)
+	_arena.add_child(actor)
+	actor.global_position = at
+	_controller.register(actor, 42 + team)
+	return actor
+
+
+func test_dummy_never_moves_or_attacks() -> void:
+	var beast := _spawn(0, Vector3(0, 0, 3))
+	var dummy := _spawn_dummy(1, Vector3(0, 0, -3))
+	await wait_seconds(2.0)
+	assert_lt(dummy.global_position.distance_to(Vector3(0, 0, -3)), 0.1, "it stays put")
+	assert_eq(beast.state.hp, beast.state.max_hp, "it never attacks")
+	assert_lt(dummy.state.hp, dummy.state.max_hp, "the beast walked over and hit it")
+
+
+func test_dummy_takes_no_orders() -> void:
+	var dummy := _spawn_dummy(1, Vector3(0, 0, -3))
+	_controller.order_move(dummy, Vector3(5, 0, 5))
+	assert_false(_controller.has_manual_order(dummy))
+	assert_false(_controller.order_dodge(dummy))
