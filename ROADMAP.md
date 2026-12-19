@@ -9,6 +9,7 @@ damage types (attacks) and creature types (beasts).
 Design specs:
 - Cycle 1: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md`
 - Cycle 2: `docs/superpowers/specs/2026-12-18-team-building-design.md`
+- Cycle 3.1: `docs/superpowers/specs/2026-12-19-combat-model-v2-design.md`
 
 ## Development Cycles
 
@@ -39,7 +40,34 @@ Design specs:
 
 ### Cycle 3 — Collecting & training
 
-* [ ] Progression, stats, how beasts are obtained
+Split into four sub-projects, each with its own spec and plan.
+
+#### 3.1 Combat model v2 (spec: `docs/superpowers/specs/2026-12-19-combat-model-v2-design.md`)
+
+* [ ] Stat model — nine stats, stat formula (levels 1–256), StatConfig, base values, level per beast
+* [ ] Attack categories — melee / ranged / mental, new damage formula, Speed and Reflex effects
+* [ ] Type system v2 — Water damage type, 6 new creature types, revised matrix, re-typed species
+* [ ] New abilities — 6 new abilities (Mental, Radiant, Psychic), pool of 7, Water conversion
+* [ ] Beast level UI — level per team and stat display in team select
+* [ ] Stat balancing — balance runs at level 128 and with a level gap, tuning pass
+
+#### 3.2 Individual beasts (spec to be written)
+
+* [ ] Beast instances instead of species copies; saved collection
+* [ ] Genome from which IVs are computed
+* [ ] Levels 1–256 and XP from battles
+* [ ] Training focus (a simple replacement for Pokémon EVs)
+
+#### 3.3 Breeding (spec to be written)
+
+* [ ] Gene inheritance and recombination: stats, size, colour tone / shininess
+* [ ] Gene defects that accumulate when relatives are bred
+
+#### 3.4 Obtaining beasts (spec to be written)
+
+* [ ] Wild encounters (simple selection; the world itself comes in Cycle 4)
+* [ ] Defeating a wild beast and binding it with seal stones
+* [ ] New species for the new creature types
 
 ### Cycle 4 — World / campaign
 
@@ -47,7 +75,7 @@ Design specs:
 
 ## Open Questions
 
-- Training system design; how beasts are caught/collected
+- Cycle 3.2–3.4 details: genome model, training focus, seal stones (brainstorm per sub-project)
 - Final type values (playtest-driven)
 - PvP (local/online)?
 - Controller support timing
