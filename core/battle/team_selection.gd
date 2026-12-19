@@ -14,6 +14,9 @@ var trainer: TrainerProfile
 
 ## Per team (OWN, ENEMY): one TeamMember per slot; null = empty slot.
 var _slots: Array = [[], []]
+## Beast level per team (OWN, ENEMY), written into every member of the team; 0 = unset
+## (only when from_setup got no default level).
+var _levels: Array[int] = [0, 0]
 var _selected_team := OWN
 var _selected_slot := 0
 
@@ -23,9 +26,13 @@ var _selected_slot := 0
 ## [param setup]. Own members get their loadout spelled out (empty = the default loadout);
 ## own random or dummy members become empty slots (only enemies can be those).
 ## [param fallback_trainer] leads the enemy when its team has no trainer.
+## [param default_level] is used for a team whose first member has level 0
+## (StatConfig.default_level).
 ## Expects exactly 2 teams (own and enemy) with at least 1 slot each; fewer than 2 teams
 ## is a programming error and gives an empty selection.
-static func from_setup(setup: BattleSetup, fallback_trainer: TrainerProfile) -> TeamSelection:
+static func from_setup(
+	setup: BattleSetup, fallback_trainer: TrainerProfile, default_level: int = 0
+) -> TeamSelection:
 	var selection := TeamSelection.new()
 	if setup.teams.size() < 2:
 		push_error("TeamSelection.from_setup: needs 2 teams, got %d" % setup.teams.size())
@@ -39,6 +46,12 @@ static func from_setup(setup: BattleSetup, fallback_trainer: TrainerProfile) -> 
 	for member in setup.teams[enemy].members:
 		enemy_slots.append(_copy(member))
 	selection._slots = [own_slots, enemy_slots]
+	selection._levels = [
+		_team_level(setup.teams[own], default_level),
+		_team_level(setup.teams[enemy], default_level),
+	]
+	for team in [OWN, ENEMY]:
+		selection._apply_level(team)
 	var leader := setup.teams[enemy].trainer
 	selection.trainer = leader if leader != null else fallback_trainer
 	return selection
@@ -51,6 +64,18 @@ func get_slot_count(team: int) -> int:
 ## The member in [param slot] of [param team]; null = empty slot.
 func get_member(team: int, slot: int) -> TeamMember:
 	return _slots[team][slot]
+
+
+## Beast level of [param team].
+func get_level(team: int) -> int:
+	return _levels[team]
+
+
+## Sets the beast level of [param team] (1–256): every member now, and members placed later.
+func set_level(team: int, level: int) -> void:
+	assert(level >= StatFormula.MIN_LEVEL and level <= StatFormula.MAX_LEVEL, "level 1-256")
+	_levels[team] = level
+	_apply_level(team)
 
 
 func select(team: int, slot: int) -> void:
@@ -185,6 +210,7 @@ func to_battle_setup() -> BattleSetup:
 
 
 func _place(member: TeamMember) -> void:
+	member.level = _levels[_selected_team]
 	_slots[_selected_team][_selected_slot] = member
 	_select_next_empty()
 
@@ -195,6 +221,20 @@ func _selected_own_beast() -> TeamMember:
 	if _selected_team != OWN or member == null or member.random:
 		return null
 	return member
+
+
+func _apply_level(team: int) -> void:
+	for member: TeamMember in _slots[team]:
+		if member != null:
+			member.level = _levels[team]
+
+
+## The level of the first member of [param team] that has one; else [param default_level].
+static func _team_level(team: TeamSetup, default_level: int) -> int:
+	for member in team.members:
+		if member != null and member.level > 0:
+			return member.level
+	return default_level
 
 
 static func _is_dummy(member: TeamMember) -> bool:
@@ -224,6 +264,7 @@ static func _copy(member: TeamMember) -> TeamMember:
 	copy.loadout = member.loadout.duplicate()
 	copy.random = member.random
 	copy.dummy_type = member.dummy_type
+	copy.level = member.level
 	return copy
 
 
