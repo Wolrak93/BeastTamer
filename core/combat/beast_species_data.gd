@@ -3,8 +3,9 @@ extends Resource
 ## Static definition of a beast species (design spec §5.3). Runtime values live in BeastState.
 
 const MAX_SPECIALS := 4
-## Most abilities a species can know (its ability pool); loadouts are picked from the pool.
-const MAX_POOL := 6
+## Most abilities a species can know (its ability pool); loadouts are picked from it
+## (Combat model v2 spec §5.3).
+const MAX_POOL := 7
 
 @export var id: StringName
 @export var display_name: String

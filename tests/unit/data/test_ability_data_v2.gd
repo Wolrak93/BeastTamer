@@ -19,6 +19,16 @@ const NEW_ABILITIES := {
 	&"solar_flare": ["Solar Flare", C.MENTAL, [D.RADIANT], S.CIRCLE, E.NONE, 0.0],
 }
 
+## Spec §5.3: the new ability of each species, the 7th entry of its pool.
+const NEW_BY_SPECIES := {
+	&"aschmotte": &"dread_whisper",
+	&"dornranke": &"hypnotic_bloom",
+	&"felsbrecher": &"crystal_flash",
+	&"funkenwerk": &"prism_beam",
+	&"gezeitenschlund": &"abyssal_gaze",
+	&"glutschwinge": &"solar_flare",
+}
+
 
 func _ability(id: StringName) -> AbilityData:
 	return load(ABILITY_DIR + String(id) + ".tres") as AbilityData
@@ -47,3 +57,15 @@ func test_new_abilities_are_valid_and_deal_damage() -> void:
 			continue
 		assert_true(ability.is_damaging(), "%s deals damage" % id)
 		assert_eq(DataValidator.validate_ability(ability), [] as Array[String], str(id))
+
+
+func test_a_pool_holds_seven_abilities() -> void:
+	assert_eq(BeastSpeciesData.MAX_POOL, 7)
+
+
+func test_every_pool_ends_with_its_new_ability() -> void:
+	var roster := Roster.load_species()
+	assert_eq(roster.size(), NEW_BY_SPECIES.size())
+	for species in roster:
+		assert_eq(species.ability_pool.size(), 7, "%s pool size" % species.id)
+		assert_eq(species.ability_pool[-1].id, NEW_BY_SPECIES[species.id], str(species.id))

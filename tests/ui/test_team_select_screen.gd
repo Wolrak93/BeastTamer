@@ -190,7 +190,7 @@ func test_enter_does_nothing_while_the_fight_is_blocked() -> void:
 func test_loadout_clicks_change_the_own_beast() -> void:
 	var screen := await _spawn()
 	var buttons := screen.get_loadout_panel().get_ability_buttons()
-	assert_eq(buttons.size(), 6)
+	assert_eq(buttons.size(), 7)
 	var glut := _species("glutschwinge")
 	var first_equipped := glut.ability_pool.find(glut.specials[0])
 	_click(buttons[first_equipped])
@@ -207,7 +207,7 @@ func test_the_layout_fits_with_the_longest_fight_hint() -> void:
 	_click(screen.get_dummy_tile())
 	_click(screen.get_slot_card(OWN, 0))
 	assert_string_contains(screen.get_problem_text(), "dummy")
-	assert_eq(screen.get_loadout_panel().get_ability_buttons().size(), 6)
+	assert_eq(screen.get_loadout_panel().get_ability_buttons().size(), 7)
 	await wait_process_frames(2)
 	_assert_fits(screen, "longest fight hint")
 
