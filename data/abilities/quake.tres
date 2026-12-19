@@ -7,6 +7,7 @@ script = ExtResource("1_i7uli")
 id = &"quake"
 display_name = "Quake"
 damage_types = Array[int]([2, 8])
+category = 1
 power = 14.0
 cooldown = 12.0
 wind_up = 1.2

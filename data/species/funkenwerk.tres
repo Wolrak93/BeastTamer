@@ -17,6 +17,7 @@ script = ExtResource("1_gwbq6")
 id = &"funkenwerk_basic"
 display_name = "Basic attack"
 damage_types = Array[int]([5])
+category = 2
 power = 6.0
 cooldown = 1.5
 reach = 7.0

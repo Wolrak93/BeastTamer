@@ -7,6 +7,7 @@ script = ExtResource("1_ability")
 id = &"withering_curse"
 display_name = "Withering Curse"
 damage_types = Array[int]([9])
+category = 3
 power = 6.0
 cooldown = 11.0
 wind_up = 0.4

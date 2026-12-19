@@ -7,6 +7,7 @@ script = ExtResource("1_5kxkp")
 id = &"fire_breath"
 display_name = "Fire Breath"
 damage_types = Array[int]([3])
+category = 2
 power = 18.0
 cooldown = 9.0
 wind_up = 0.9

@@ -7,6 +7,7 @@ script = ExtResource("1_r5u8e")
 id = &"thorn_volley"
 display_name = "Thorn Volley"
 damage_types = Array[int]([1])
+category = 2
 power = 14.0
 cooldown = 5.0
 wind_up = 0.3

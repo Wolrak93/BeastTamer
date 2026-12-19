@@ -7,6 +7,7 @@ script = ExtResource("1_ability")
 id = &"chill_touch"
 display_name = "Chill Touch"
 damage_types = Array[int]([4])
+category = 1
 power = 15.0
 cooldown = 6.0
 wind_up = 0.3
