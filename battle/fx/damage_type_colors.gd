@@ -16,6 +16,7 @@ const COLORS := {
 	D.NECROTIC: Color(0.35, 0.2, 0.4),
 	D.RADIANT: Color(1.0, 0.95, 0.7),
 	D.PSYCHIC: Color(1.0, 0.4, 0.8),
+	D.WATER: Color(0.15, 0.45, 0.95),
 }
 
 

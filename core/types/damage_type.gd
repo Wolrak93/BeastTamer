@@ -1,6 +1,6 @@
 class_name DamageType
 extends RefCounted
-## Damage types carried by attacks — never by beasts (design spec §2.1).
+## Damage types carried by attacks — never by beasts (design spec §2.1, Combat model v2 spec §6.1).
 ##
 ## Stored as int in resources; append new types at the end only, never reorder,
 ## otherwise existing .tres data silently changes meaning.
@@ -18,6 +18,7 @@ enum Type {
 	NECROTIC,
 	RADIANT,
 	PSYCHIC,
+	WATER,
 }
 
 const _DISPLAY_NAMES := {
@@ -33,6 +34,7 @@ const _DISPLAY_NAMES := {
 	Type.NECROTIC: "Necrotic",
 	Type.RADIANT: "Radiant",
 	Type.PSYCHIC: "Psychic",
+	Type.WATER: "Water",
 }
 
 
