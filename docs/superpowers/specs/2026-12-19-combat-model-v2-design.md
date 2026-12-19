@@ -291,7 +291,7 @@ The training dummy has Reflex 100 in its data, but it never acts or dodges (Cycl
 |---|---|
 | `Stat` | Enum of the nine stats, plus display names |
 | `StatConfig` (Resource, `data/stat_config.tres`) | `reference_base`, `iv_placeholder`, `training_placeholder`, `damage_scale`, `base_move_speed`, `move_exponent`, `move_min`, `move_max`, `cooldown_exponent`, `cooldown_min`, `cooldown_max` |
-| `StatFormula` | Static functions: `stat(base, iv, training, level)`, `hp(...)`, `reference(level)`, `reference_hp(level)`, `level_factor(level)`, `move_speed(speed, level)`, `cooldown_factor(speed, level)`, `dodge_chance(reflex, attacker_level, stance_multiplier)`. All take a `StatConfig`. |
+| `StatFormula` | Static functions: `stat(base, iv, training, level)`, `hp(...)`, `reference_stat(level)` (not `reference`: that name is taken by `RefCounted`), `reference_hp(level)`, `level_factor(level)`, `move_speed(speed, level)`, `cooldown_factor(speed, level)`, `dodge_chance(reflex, attacker_level, stance_multiplier)`. All take a `StatConfig`. |
 | `StatBlock` | The nine computed values of one beast, built from species base values, level and config |
 
 ### 8.2 Changes to existing code
