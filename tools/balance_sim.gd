@@ -1,19 +1,35 @@
 extends SceneTree
-## Headless AI-vs-AI balance run (TODO item 10). Plays every line-up of the roster
-## (data/species) against every other line-up, from both sides, with an AI trainer on each
-## team, and prints win rate / damage per beast and battle durations.
+## Headless AI-vs-AI balance run (Cycle 1 item 10, Cycle 2 spec §9). Plays every line-up of the
+## roster (data/species) against every other line-up, from both sides, with an AI trainer on
+## each team. It prints:
+## - per beast: win rate, damage dealt and taken, healing
+## - per ability: the win rate when equipped
+## - battle durations, and one line per timeout (to find stalemates)
 ##
 ## Run via ./scripts/balance.ps1 (fixed frame rate: game time runs as fast as the CPU allows).
-## Arguments after "--": --trainer=<id> (default normal), --runs=<n> (default 1),
-## --team-size=<n> (default 2), --timeout=<game seconds> (default 120).
+## Arguments after "--":
+## - --trainer=<id> (default normal)
+## - --runs=<n> (default 1)
+## - --team-size=<n> (default 2)
+## - --timeout=<game seconds> (default 120)
+## - --loadouts=default|random (default: default loadouts; random: every beast gets
+##   MAX_SPECIALS random pool abilities, drawn anew for every battle)
 
 const SCENE_PATH := "res://battle/battle_scene.tscn"
+const LOADOUT_MODES: Array[String] = ["default", "random"]
 
 var _stats := BalanceStats.new()
+var _rng := RandomNumberGenerator.new()
+var _controller: BeastAIController
 
 
 func _init() -> void:
 	var options := _parse_args()
+	if not LOADOUT_MODES.has(options.loadouts):
+		push_error("Unknown --loadouts=%s (use default or random)" % options.loadouts)
+		quit(1)
+		return
+	_rng.randomize()
 	var roster := _load_roster()
 	var ids: Array = roster.keys()
 	ids.sort()
@@ -21,34 +37,51 @@ func _init() -> void:
 	var matchups := BalanceStats.matchups(ids, options.team_size)
 	print(
 		(
-			"Balance run: %d beasts, %d match-ups x %d run(s), trainer %s"
-			% [ids.size(), matchups.size(), options.runs, options.trainer]
+			"Balance run: %d beasts, %d match-ups x %d run(s), trainer %s, %s loadouts"
+			% [ids.size(), matchups.size(), options.runs, options.trainer, options.loadouts]
 		)
 	)
+	var random: bool = options.loadouts == "random"
 	for run in options.runs:
 		for matchup: Array in matchups:
-			await _play(matchup, roster, trainer, options.timeout)
+			await _play(matchup, _setup_for(matchup, roster, trainer, random), options.timeout)
 	print(_stats.report())
 	quit(1 if _stats.get_battle_count() == 0 else 0)
 
 
-func _play(lineups: Array, roster: Dictionary, trainer: TrainerProfile, timeout: float) -> void:
+## One team per line-up. Each beast gets its default loadout, or a random one when
+## [param random] is set.
+func _setup_for(
+	lineups: Array, roster: Dictionary, trainer: TrainerProfile, random: bool
+) -> BattleSetup:
 	var setup := BattleSetup.new()
 	for lineup: Array in lineups:
-		var beasts := lineup.map(func(id: StringName) -> BeastSpeciesData: return roster[id])
-		setup.teams.append(TeamSetup.from_species(beasts, trainer))
+		var team := TeamSetup.new()
+		for id: StringName in lineup:
+			var species: BeastSpeciesData = roster[id]
+			var loadout: Array = RandomLoadout.draw(species, _rng) if random else []
+			team.members.append(TeamMember.of(species, loadout))
+		team.trainer = trainer
+		setup.teams.append(team)
+	return setup
+
+
+func _play(lineups: Array, setup: BattleSetup, timeout: float) -> void:
 	var scene: Node = (load(SCENE_PATH) as PackedScene).instantiate()
 	scene.setup = setup
 	root.add_child(scene)
 	await process_frame  # let the scene run _ready
 	var manager: BattleManager = scene.find_children("*", "BattleManager", true, false)[0]
-	var controller: BeastAIController = (
-		scene.find_children("*", "BeastAIController", true, false)[0]
-	)
-	controller.hit.connect(_on_hit)
+	_controller = scene.find_children("*", "BeastAIController", true, false)[0]
+	_controller.hit.connect(_on_hit)
+	_controller.healed.connect(_on_healed)
 	while manager.get_phase() != BattleManager.Phase.OVER and manager.get_fight_time() < timeout:
 		await physics_frame
-	_stats.record_battle(lineups, manager.get_winner(), manager.get_fight_time())
+	var winner := manager.get_winner()
+	_stats.record_battle(lineups, winner, manager.get_fight_time())
+	_stats.abilities.record_loadouts(AbilityStats.team_loadouts(setup), winner)
+	if winner == BattleRules.ONGOING:
+		print(_timeout_line(setup))
 	scene.queue_free()
 	await process_frame
 
@@ -59,6 +92,30 @@ func _on_hit(
 	_stats.record_damage(attacker.state.species.id, result.amount)
 	_stats.record_damage_taken(target.state.species.id, result.amount)
 	_stats.abilities.record_damage(ability.id, result.amount)
+	# The hit signal comes before the knockback, so a target that is still casting now is
+	# interrupted by this hit.
+	var knocks_back := ability.effect == AbilityData.Effect.KNOCKBACK and not result.evaded
+	if knocks_back and target.state.is_alive() and _controller.is_casting(target):
+		_stats.abilities.record_interrupt(ability.id)
+
+
+func _on_healed(healer: BeastActor, _target: BeastActor, amount: int, ability: AbilityData) -> void:
+	_stats.record_healing(healer.state.species.id, amount)
+	_stats.abilities.record_healing(ability.id, amount)
+
+
+## A battle that ran out of time: every beast with its team and HP, and the loadouts.
+func _timeout_line(setup: BattleSetup) -> String:
+	var beasts: Array[String] = []
+	for actor in _controller.get_actors():
+		var state := actor.state
+		beasts.append(
+			(
+				"%s (team %d) %d/%d HP"
+				% [state.species.id, state.team, roundi(state.hp), roundi(state.max_hp)]
+			)
+		)
+	return "Timeout: %s · loadouts %s" % [", ".join(beasts), AbilityStats.team_loadouts(setup)]
 
 
 func _load_roster() -> Dictionary:
@@ -69,7 +126,9 @@ func _load_roster() -> Dictionary:
 
 
 func _parse_args() -> Dictionary:
-	var options := {"trainer": "normal", "runs": 1, "team_size": 2, "timeout": 120.0}
+	var options := {
+		"trainer": "normal", "runs": 1, "team_size": 2, "timeout": 120.0, "loadouts": "default"
+	}
 	for arg in OS.get_cmdline_user_args():
 		var parts := arg.trim_prefix("--").split("=")
 		if parts.size() != 2:
@@ -83,4 +142,6 @@ func _parse_args() -> Dictionary:
 				options.team_size = int(parts[1])
 			"timeout":
 				options.timeout = float(parts[1])
+			"loadouts":
+				options.loadouts = parts[1]
 	return options
