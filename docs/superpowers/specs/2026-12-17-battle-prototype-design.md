@@ -248,6 +248,8 @@ Data: `data/species/<id>.tres` (stats, basic attack, specials), line-ups in `dat
 Original names. Each beast: autonomous basic attack + 3 specials on Q/W/E (R slot reserved).
 Models chosen from CC0 packs (Quaternius / Kenney) during implementation.
 
+> Superseded for the types by Combat model v2 (`2026-12-19-combat-model-v2-design.md` §7.1): Glutschwinge is Dragon + Blaze, Funkenwerk is Construct + Charged.
+
 | Beast | Types | Role | Specials (damage types) |
 |---|---|---|---|
 | Glutschwinge | Dragon | bruiser | Flame Blade (Slashing+Fire), Fire Breath cone (Fire, telegraphed), Tail Slam (Bludgeoning) |
