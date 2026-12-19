@@ -81,6 +81,15 @@ static func stats(
 	return StatBlock.new(128, values, level_factor, MOVE_SPEED, 1.0, NEUTRAL_STAT)
 
 
+## Fx.stats() with cooldown factor [param factor] (Speed effect, Combat model v2 spec §3.4).
+static func stats_with_cooldown_factor(factor: float) -> StatBlock:
+	var neutral := stats()
+	var values: Array[int] = []
+	for stat in Stat.all():
+		values.append(neutral.get_value(stat))
+	return StatBlock.new(128, values, 1.0, MOVE_SPEED, factor, NEUTRAL_STAT)
+
+
 static func beast(
 	species_data: BeastSpeciesData = null, team: int = 0, stat_block: StatBlock = null
 ) -> BeastState:

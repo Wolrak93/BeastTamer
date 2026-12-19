@@ -146,3 +146,10 @@ func test_apply_to_self_shields_caster() -> void:
 	AbilityRules.apply_to_self(guard, caster)
 	assert_true(caster.has_status(Effect.SHIELD))
 	assert_almost_eq(caster.get_damage_taken_multiplier(), 0.5, 0.001)
+
+
+func test_cooldown_scales_with_the_casters_cooldown_factor() -> void:
+	var caster := Fx.beast(Fx.species(), 0, Fx.stats_with_cooldown_factor(1.2))
+	var ability := _ability(Shape.SINGLE)
+	AbilityRules.start_cooldown(caster, ability)
+	assert_almost_eq(caster.cooldowns.remaining(ability.id), 6.0, 0.001)

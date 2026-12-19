@@ -49,3 +49,10 @@ func test_attack_rate_shortens_or_lengthens_cooldown() -> void:
 	var evasive := Fx.beast()
 	evasive.set_stance(Fx.stance(&"evasive"))
 	assert_almost_eq(CombatRules.basic_attack_cooldown(evasive), 1.0 / 0.6, 0.0001)
+
+
+func test_basic_attack_cooldown_scales_with_the_cooldown_factor() -> void:
+	var fast := Fx.beast(Fx.species(), 0, Fx.stats_with_cooldown_factor(0.8))
+	assert_almost_eq(CombatRules.basic_attack_cooldown(fast), 0.8, 0.0001)
+	fast.set_stance(Fx.stance(&"reckless"))
+	assert_almost_eq(CombatRules.basic_attack_cooldown(fast), 0.8 / 1.3, 0.0001)
