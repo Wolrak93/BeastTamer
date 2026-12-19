@@ -77,7 +77,9 @@ func is_practice() -> bool:
 	return BattleRules.is_practice(_states())
 
 
-## Starts the same battle again from the beginning.
+## Starts the same battle again from the beginning by reloading the current scene, so random
+## members are drawn anew. BattleScene replays via GameSession instead (same beasts) and
+## falls back to this only without a session.
 func restart() -> void:
 	get_tree().reload_current_scene()
 

@@ -77,6 +77,10 @@ The following are out of scope for this cycle:
   - The battle scene reads it. When it is empty, because the battle scene was started directly from
     the editor, it falls back to `data/battles/default.tres`.
   - Returning to the team select screen restores the last selection. Nothing is saved to disk.
+- **Restart (Enter)** fights the same battle again, including the beasts drawn for Random slots
+  (user decision 2026-12-19). The battle scene fights `BattleSetup.resolved()` (random members
+  drawn once) and hands it to `GameSession.replay()`. A new draw happens only via the team select
+  screen.
 - The result screen gets a second button: **Team select (Esc)**, next to **Restart (Enter)**.
   Esc also works during a battle.
 
@@ -93,7 +97,9 @@ The following are out of scope for this cycle:
     selected slot, then the selection moves to the next empty slot.
   - A species can appear only once per team. Mirror matches across the two teams are allowed.
   - Species already used in the selected slot's team are greyed out in the roster.
-- **Enemy slot options:** any species, **Random**, or **Training Dummy (type ▾)**.
+- **Enemy slot options:** any species, **Random**, or **Training Dummy (type ▾)**. The enemy team is
+  either all training dummies (a practice battle) or has none: FIGHT stays disabled with a hint while
+  it mixes them, and the validator rejects such a team.
 - **Loadout panel:**
   - It shows the 6 pool abilities of the selected own beast. Clicking one equips or unequips it.
   - Slot order Q → R is the order in which abilities were equipped.
@@ -169,7 +175,8 @@ have faded.
 - **Battle rules:**
   - If a team consists only of dummies, the battle is a **practice battle**. It never ends on its own,
     shows no result screen, and is left with Esc.
-  - Otherwise dummies are ignored in the win check.
+  - A team never mixes dummies with other beasts (validator). `BattleRules` still ignores dummies in
+    the win check of a non-practice battle, as a safe default.
 - **Damage meter:** a HUD panel shown only in practice battles. It shows the total damage on dummies
   and the damage per second over the last 5 s.
 - Dummies never appear in the roster, in Random draws or in the balance run.

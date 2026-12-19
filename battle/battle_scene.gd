@@ -9,7 +9,7 @@ extends Node3D
 ## passive dummies there).
 ##
 ## Debug controls: T = cycle all trainers' difficulty (off / easy / normal / hard),
-## Enter = restart, Esc = team select.
+## Enter = restart (same beasts), Esc = team select.
 
 ## Trainer difficulties for T (data/trainers/<id>.tres); "" = no trainer orders.
 const TRAINER_LEVELS := ["", "easy", "normal", "hard"]
@@ -34,6 +34,8 @@ var _trainers: Array[EnemyCommander] = []
 var _trainer_level := -1
 ## Damage dealt to training dummies; null outside practice battles.
 var _meter: DamageMeter
+## The battle being fought: [member setup] with its random members drawn. Restart replays it.
+var _resolved: BattleSetup
 
 @onready var _arena: Arena = $Arena
 @onready var _camera_rig: ArenaCamera = $ArenaCamera
@@ -42,10 +44,16 @@ var _meter: DamageMeter
 
 
 func _ready() -> void:
-	if setup == null:
-		setup = _session_setup()
-	var errors := DataValidator.validate_battle_setup(setup)
-	assert(errors.is_empty(), str(errors))
+	var replay := _take_replay()
+	if replay != null:
+		# Not validated again: the replay was resolved from a setup that passed, and its draws
+		# may legitimately break team rules (a team larger than the roster repeats a species).
+		setup = replay
+	else:
+		if setup == null:
+			setup = _session_setup()
+		var errors := DataValidator.validate_battle_setup(setup)
+		assert(errors.is_empty(), str(errors))
 	_player_team = setup.get_player_team()
 	_controller = BeastAIController.new()
 	_controller.arena_half_size = _arena.half_size
@@ -55,7 +63,8 @@ func _ready() -> void:
 	_manager = BattleManager.new()
 	_manager.name = "BattleManager"
 	add_child(_manager)
-	_manager.setup(_arena, _controller, setup.get_lineups(Roster.load_species()))
+	_resolved = setup.resolved(Roster.load_species())
+	_manager.setup(_arena, _controller, _resolved.get_lineups())
 	_hud.setup(_manager.get_actors())
 	if _manager.is_practice():
 		_meter = DamageMeter.new()
@@ -66,7 +75,7 @@ func _ready() -> void:
 		_spawn_player()
 	_manager.countdown_changed.connect(_hud.show_countdown)
 	_manager.battle_ended.connect(_on_battle_ended)
-	_hud.restart_requested.connect(_manager.restart)
+	_hud.restart_requested.connect(_restart)
 	_hud.team_select_requested.connect(_leave)
 
 
@@ -81,6 +90,21 @@ func _session_setup() -> BattleSetup:
 	return load(DEFAULT_SETUP) as BattleSetup
 
 
+func _take_replay() -> BattleSetup:
+	var session := _session()
+	return session.take_replay_setup() if session != null else null
+
+
+## Fights the same battle again (same beasts). Without a session (headless tools) the
+## scene simply reloads.
+func _restart() -> void:
+	var session := _session()
+	if session == null:
+		_manager.restart()
+		return
+	session.replay(_resolved)
+
+
 func _process(_delta: float) -> void:
 	_status_label.text = "AI trainer: %s (T)" % _trainer_label()
 	if _meter != null:
@@ -93,7 +117,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_leave()
 		return
 	if event.is_action_pressed("debug_restart"):
-		_manager.restart()
+		_restart()
 		return
 	if event.is_action_pressed("debug_trainer_level"):
 		_trainer_level = (_trainer_level + 1) % TRAINER_LEVELS.size()

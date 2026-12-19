@@ -63,20 +63,23 @@ Plan: `docs/superpowers/plans/2026-12-19-training-dummy.md`
 - [x] `data/battles/practice.tres` (player vs. a rock and an aquatic dummy) to try it
 
 ## 6. `feature/team-select-screen`
-- [ ] `ui/team_select/team_select_screen.tscn` as main scene (layout A): own team (blue),
+Plan: `docs/superpowers/plans/2026-12-19-team-select-screen.md`
+- [x] `ui/team_select/team_select_screen.tscn` as main scene (layout A): own team (blue),
       roster with live 3D portraits, enemy (red) + trainer dropdown, loadout panel, FIGHT
-- [ ] Slot selection, roster click fills the slot and moves on, species once per team (greyed out),
+- [x] Slot selection, roster click fills the slot and moves on, species once per team (greyed out),
       enemy options Random / Training Dummy (type ▾)
-- [ ] Loadout panel: equip / unequip in click order (Q → R), Reset to default
-- [ ] Info box: ability values, effect text ("−5 % per use" for heals), type multiplier against each
+- [x] Loadout panel: equip / unequip in click order (Q → R), Reset to default
+- [x] Info box: ability values, effect text ("−5 % per use" for heals), type multiplier against each
       enemy slot ("unknown" for Random)
-- [ ] FIGHT (+ Enter) only when all slots are filled and every own beast has 4 abilities (or its whole
+- [x] FIGHT (+ Enter) only when all slots are filled and every own beast has 4 abilities (or its whole
       pool); writes `GameSession.battle_setup`, opens the battle scene; Esc returns with the
       selection kept; `GameSession` team select target switches to this screen
-- [ ] Decide: should Restart (Enter) keep the drawn random beasts or draw anew? (today: draws
-      anew, because the reloaded battle scene calls `get_lineups` again)
-- [ ] Decide: may an enemy team mix real beasts and training dummies? Dummies there never die
-      and stay valid targets for the whole battle (the win check ignores them)
+- [x] Decided (2026-12-19): Restart (Enter) keeps the drawn random beasts
+      (`BattleSetup.resolved`, `GameSession.replay`); a new draw only via FIGHT
+- [x] Decided (2026-12-19): an enemy team is all training dummies or none (validator + FIGHT
+      hint)
+- [x] Note: the screen fits the default 1152×648 window with little vertical headroom (645 px
+      for the tallest ability info); `test_the_layout_fits_the_default_window` guards it
 
 ## 7. `feature/loadout-balancing`
 - [ ] `balance.ps1 -Loadouts default|random`; random mode equips 4 random pool abilities per battle
