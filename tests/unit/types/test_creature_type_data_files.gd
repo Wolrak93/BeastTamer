@@ -38,6 +38,13 @@ const EXPECTED := {
 		[D.POISON],
 	],
 	&"aberration": [[D.PSYCHIC, D.ACID], [D.PSYCHIC, D.ACID], [D.RADIANT, D.SONIC], []],
+	&"blaze": [[D.FIRE, D.RADIANT], [D.RADIANT], [D.WATER, D.COLD], [D.FIRE]],
+	&"frost": [[D.COLD, D.PIERCING], [D.WATER], [D.FIRE, D.BLUDGEONING], [D.COLD]],
+	&"charged": [[D.LIGHTNING, D.SONIC], [D.SONIC], [D.WATER, D.ACID], [D.LIGHTNING]],
+	&"avian":
+	[[D.SLASHING, D.SONIC], [D.BLUDGEONING, D.COLD], [D.PIERCING, D.LIGHTNING, D.SLASHING], []],
+	&"ooze": [[D.ACID, D.POISON], [D.SLASHING, D.PIERCING, D.ACID], [D.LIGHTNING, D.SONIC], []],
+	&"fiend": [[D.FIRE, D.NECROTIC], [D.FIRE, D.NECROTIC], [D.RADIANT, D.COLD], []],
 }
 
 
@@ -53,11 +60,11 @@ func _assert_same_set(actual: Array, expected: Array, label: String) -> void:
 	assert_eq(a, e, label)
 
 
-func test_there_are_exactly_ten_creature_type_files() -> void:
+func test_there_are_exactly_sixteen_creature_type_files() -> void:
 	var files := Array(DirAccess.get_files_at(DIR)).filter(
 		func(f: String) -> bool: return f.ends_with(".tres")
 	)
-	assert_eq(files.size(), 10, "files: %s" % [files])
+	assert_eq(files.size(), 16, "files: %s" % [files])
 
 
 func test_every_creature_type_matches_spec() -> void:
@@ -103,3 +110,19 @@ func test_water_against_rock_end_to_end() -> void:
 	var neutral: Array = []
 	assert_almost_eq(chart.get_multiplier([D.WATER], neutral, [_load(&"rock")]), 1.5, 0.0001)
 	assert_almost_eq(chart.get_multiplier([D.POISON], neutral, [_load(&"rock")]), 0.5, 0.0001)
+
+
+func test_new_creature_types_have_their_display_names() -> void:
+	var names := {
+		&"blaze": "Blaze",
+		&"frost": "Frost",
+		&"charged": "Charged",
+		&"avian": "Avian",
+		&"ooze": "Ooze",
+		&"fiend": "Fiend",
+	}
+	for id: StringName in names:
+		var data := _load(id)
+		assert_not_null(data, "missing %s.tres" % id)
+		if data != null:
+			assert_eq(data.display_name, names[id])
