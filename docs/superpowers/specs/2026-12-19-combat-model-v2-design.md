@@ -95,7 +95,8 @@ move_speed (m/s)  = clamp(StatConfig.base_move_speed · r ^ move_exponent, move_
 cooldown_factor   = clamp(1 / r ^ cooldown_exponent, cooldown_min (0.8), cooldown_max (1.2))
 ```
 
-- `cooldown_factor` multiplies every cooldown the beast starts, both specials and the basic-attack rate.
+- `cooldown_factor` multiplies every ability cooldown the beast starts, both specials and the
+  basic-attack rate. The dodge cooldowns (autonomous and "Dodge now!") are not affected.
   The flat curve keeps Speed from becoming a straight damage-per-second multiplier.
 - Initial values are chosen so that today's move speeds (3.2–5.0 m/s) are reproduced by the new base
   values. They are tuned in the balancing pass.
@@ -292,7 +293,7 @@ The training dummy has Reflex 100 in its data, but it never acts or dodges (Cycl
 |---|---|
 | `Stat` | Enum of the nine stats, plus display names |
 | `StatConfig` (Resource, `data/stat_config.tres`) | `reference_base`, `iv_placeholder`, `training_placeholder`, `damage_scale`, `base_move_speed`, `move_exponent`, `move_min`, `move_max`, `cooldown_exponent`, `cooldown_min`, `cooldown_max` |
-| `StatFormula` | Static functions: `stat(base, iv, training, level)`, `hp(...)`, `reference_stat(level)` (not `reference`: that name is taken by `RefCounted`), `reference_hp(level)`, `level_factor(level)`, `move_speed(speed, level)`, `cooldown_factor(speed, level)`, `dodge_chance(reflex, attacker_reference)`. All take a `StatConfig`. |
+| `StatFormula` | Static functions: `stat(base, iv, training, level)`, `hp(...)`, `reference_stat(level)` (not `reference`: that name is taken by `RefCounted`), `reference_hp(level)`, `level_factor(level)`, `move_speed(speed, level)`, `cooldown_factor(speed, level)`, `dodge_chance(reflex, attacker_reference)`. `stat`, `hp` and `dodge_chance` need no `StatConfig`; the others take one. |
 | `StatBlock` | The nine computed values of one beast, built from species base values, level and config, and the precomputed `level_factor`, `move_speed`, `cooldown_factor`, `dodge_reference` |
 
 ### 8.2 Changes to existing code
