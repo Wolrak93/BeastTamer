@@ -12,8 +12,8 @@ signal hit(
 	result: DamageCalculator.Result,
 	ability: AbilityData,
 )
-## Emitted for every beast a HEAL restored HP to.
-signal healed(healer: BeastActor, target: BeastActor, amount: int)
+## Emitted for every beast a HEAL restored HP to; [param ability] is the heal.
+signal healed(healer: BeastActor, target: BeastActor, amount: int, ability: AbilityData)
 
 const Shape = AbilityData.Shape
 const Effect = AbilityData.Effect
@@ -91,6 +91,11 @@ func is_busy(actor: BeastActor) -> bool:
 
 func is_casting(actor: BeastActor) -> bool:
 	return _casts.has(actor)
+
+
+## Seconds until the actor's wind-up resolves; 0 when it is not winding up.
+func get_wind_up_left(actor: BeastActor) -> float:
+	return (_casts[actor] as Cast).time_left if _casts.has(actor) else 0.0
 
 
 func cancel_order(actor: BeastActor) -> void:
@@ -253,7 +258,7 @@ func _resolve_heal(actor: BeastActor, cast: Cast) -> void:
 	var restored := AbilityRules.resolve_heal(cast.ability, actor.state, states, decay)
 	for i in targets.size():
 		if restored[i] > 0:
-			healed.emit(actor, targets[i], restored[i])
+			healed.emit(actor, targets[i], restored[i], cast.ability)
 
 
 func _resolve_dash(actor: BeastActor, cast: Cast) -> void:

@@ -119,7 +119,7 @@ func test_heals_show_a_number_and_a_flash() -> void:
 		scene.find_children("*", "BeastAIController", true, false)[0]
 	)
 	var actor: BeastActor = scene.find_children("*", "BeastActor", true, false)[0]
-	controller.healed.emit(actor, actor, 12)
+	controller.healed.emit(actor, actor, 12, AbilityData.new())
 	await wait_physics_frames(2)
 	var texts := scene.find_children("*", "DamageNumber", true, false).map(
 		func(n: DamageNumber) -> String: return n.text

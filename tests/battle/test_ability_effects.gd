@@ -46,17 +46,21 @@ func _heal(shape: Shape, magnitude: float, area: float = 0.0, wind_up: float = 0
 
 
 func test_self_heal_restores_the_caster() -> void:
-	var a := _spawn(0, Vector3.ZERO, [_heal(Shape.SELF, 0.25)])
+	var heal := _heal(Shape.SELF, 0.25)
+	var a := _spawn(0, Vector3.ZERO, [heal])
 	a.state.apply_damage(50)
 	watch_signals(_controller)
 	assert_true(_controller.order_ability(a, 0))
 	await wait_physics_frames(3)
 	assert_eq(a.state.hp, 75.0)
-	assert_signal_emitted_with_parameters(_controller, "healed", [a, a, 25])
+	var params: Array = get_signal_parameters(_controller, "healed", 0)
+	assert_eq(params.slice(0, 3), [a, a, 25])
+	assert_eq((params[3] as AbilityData).id, heal.id, "the heal is named")
 
 
 func test_area_heal_reaches_only_allies_in_the_area() -> void:
-	var a := _spawn(0, Vector3.ZERO, [_heal(Shape.CIRCLE, 0.2, 4.0)])
+	var heal := _heal(Shape.CIRCLE, 0.2, 4.0)
+	var a := _spawn(0, Vector3.ZERO, [heal])
 	var near := _spawn(0, Vector3(2, 0, 0))
 	var far := _spawn(0, Vector3(8, 0, 0))
 	var enemy := _spawn(1, Vector3(-2, 0, 0))
@@ -71,8 +75,12 @@ func test_area_heal_reaches_only_allies_in_the_area() -> void:
 	assert_eq(enemy.state.hp, 50.0, "heals never reach enemies")
 	assert_eq(a.state.heals_cast, 1)
 	assert_signal_emit_count(_controller, "healed", 2)
-	assert_signal_emitted_with_parameters(_controller, "healed", [a, a, 20], 0)
-	assert_signal_emitted_with_parameters(_controller, "healed", [a, near, 20], 1)
+	var first: Array = get_signal_parameters(_controller, "healed", 0)
+	var second: Array = get_signal_parameters(_controller, "healed", 1)
+	assert_eq(first.slice(0, 3), [a, a, 20])
+	assert_eq(second.slice(0, 3), [a, near, 20])
+	assert_eq(first[3], second[3], "both heals come from the same ability")
+	assert_eq((first[3] as AbilityData).id, heal.id)
 
 
 func test_heal_wind_up_is_no_dodgeable_threat() -> void:
@@ -236,7 +244,7 @@ func test_killing_knockback_does_not_push() -> void:
 	assert_gt(b.global_position.z, -1.5, "corpses are not pushed")
 
 
-func test_perception_shows_who_is_winding_up() -> void:
+func test_perception_shows_how_long_a_wind_up_lasts() -> void:
 	var blast := Fx.ability(&"blast", [D.FIRE], 10.0, 10.0)
 	blast.shape = Shape.CIRCLE
 	blast.reach = 0.0
@@ -244,10 +252,10 @@ func test_perception_shows_who_is_winding_up() -> void:
 	blast.wind_up = 1.0
 	var a := _spawn(0, Vector3(0, 0, 4))
 	var b := _spawn(1, Vector3(0, 0, -4), [blast])
-	assert_false(_controller.build_perception(a).enemies[0].winding_up)
+	assert_eq(_controller.build_perception(a).enemies[0].wind_up_left, 0.0)
 	assert_true(_controller.order_ability(b, 0))
 	await wait_seconds(0.1)
 	var seen_by_a := _controller.build_perception(a)
-	assert_true(seen_by_a.enemies[0].winding_up)
-	assert_false(seen_by_a.me.winding_up)
-	assert_true(_controller.build_perception(b).me.winding_up)
+	assert_between(seen_by_a.enemies[0].wind_up_left, 0.5, 0.95, "about 0.9 s of 1 s left")
+	assert_eq(seen_by_a.me.wind_up_left, 0.0)
+	assert_gt(_controller.build_perception(b).me.wind_up_left, 0.0)

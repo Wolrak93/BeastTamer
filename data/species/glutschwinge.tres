@@ -33,4 +33,4 @@ ability_pool = Array[ExtResource("1_po52l")]([ExtResource("6_u3pjn"), ExtResourc
 specials = Array[ExtResource("1_po52l")]([ExtResource("6_u3pjn"), ExtResource("7_2j5ox"), ExtResource("8_sudbq"), ExtResource("10_thunder_roar")])
 model_scene = ExtResource("4_h0wrm")
 model_scale = 0.6
-defense = 12.0
+defense = 13.0

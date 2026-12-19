@@ -82,22 +82,25 @@ Plan: `docs/superpowers/plans/2026-12-19-team-select-screen.md`
       for the tallest ability info); `test_the_layout_fits_the_default_window` guards it
 
 ## 7. `feature/loadout-balancing`
-- [ ] `balance.ps1 -Loadouts default|random`; random mode equips 4 random pool abilities per battle
-- [ ] `BalanceStats`: per ability games equipped, win rate when equipped, damage / healing per battle;
-      healing per beast
-- [ ] Balancing pass: beasts 40–60 % (default loadouts), abilities 40–60 % when equipped,
-      0 timeouts in both modes; log in `docs/balance.md`
-- [ ] AI-vs-AI smoke test with random loadouts
-- [ ] Check: the AI's knockback interrupt bonus (+30) ignores how much wind-up is left; if knockbacks
-      often land too late, only count it when the wind-up outlasts reaction delay + own wind-up
-      (needs the remaining wind-up time in `Perception.BeastView`)
-- [ ] Fix the timeouts seen after item 4 (3 in 450 battles): a kiting stalemate. Example: Dornranke
-      (ranged, keep distance) vs. a low-HP Felsbrecher (melee tank, resists piercing) that heals
-      with Rallying Stomp (7 heals) and can't catch it; both alive at 120 s
-- [ ] Starting point after item 4 (3 runs, default loadouts): Felsbrecher 68 %, Gezeitenschlund 61 %,
-      Funkenwerk 46 %, Dornranke 43 %, Glutschwinge 40 %, Aschmotte 39 %; avg 28.8 s
-- [ ] Note: balance runs vary from run to run (e.g. 25.3 s vs 26.5 s average on the same code);
-      compare several runs (`-Runs 3`) before drawing conclusions
+- Plan: `docs/superpowers/plans/2026-12-19-loadout-balancing.md`
+- [x] `balance.ps1 -Loadouts default|random`; random mode equips 4 random pool abilities per battle
+- [x] `BalanceStats`: per ability games equipped, win rate when equipped, damage / healing per battle;
+      healing per beast (`AbilityStats`, `RandomLoadout`; the `healed` signal names the ability)
+- [x] Balancing pass (data only), log in `docs/balance.md`. Ended early by user decision (proof of
+      concept) after round 5 of 8, without the final -Runs 3 / -Runs 5 check. Default loadouts
+      (2 runs): every beast 46–54 %; random loadouts (3 runs): beasts 43–57 %, only Water Jet out
+      of band (60.5 %); Funkenwerk and Aschmotte abilities near the 40 % edge
+- [x] AI-vs-AI smoke test with random loadouts
+- [x] Knockback check: `Perception.BeastView.wind_up_left` replaces `winding_up`; the interrupt bonus
+      now counts only when `wind_up_left > reaction_delay + own wind-up`. Interrupt share of
+      knockback hits rose from 16 % to 20 % (Water Jet) and 20 % to 25 % (Repulsor Pulse)
+- [x] Timeouts fixed: 0 in both modes from round 2 on (Felsbrecher max_hp 195 → 160 and defense
+      14 → 12, Dornranke basic attack 7 → 8)
+- [x] Starting point after item 4: Felsbrecher 68 %, Gezeitenschlund 61 %, Funkenwerk 46 %,
+      Dornranke 43 %, Glutschwinge 40 %, Aschmotte 39 %; avg 28.8 s
+- [x] Note: balance runs vary from run to run (Glutschwinge moved 13 points between two rounds with
+      no change); compare several runs before drawing conclusions
+- [ ] Open: average battle now 23.6 s (default), a bit below the Cycle 1 goal of about 25 s
 
 ## Cycle 2 end
 - [ ] Full playtest in `development`

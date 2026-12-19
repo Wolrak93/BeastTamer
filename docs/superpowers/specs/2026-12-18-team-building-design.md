@@ -153,12 +153,15 @@ damage therefore ends.
     area. Below a threshold of missing HP the score is 0.
   - Slow: valued like the existing control effects (per second of duration), with a bonus against
     ranged targets and fleeing targets.
-  - Knockback: a large bonus when the target is winding up (its threat is active); otherwise valued
-    when the caster is ranged and the target is in melee distance.
+  - Knockback: a large bonus when the target is winding up (its threat is active) and the push can
+    land in time, i.e. `wind_up_left > reaction_delay + the knockback's own wind_up` (walking and
+    projectile flight are not counted); otherwise valued when the caster is ranged and the target
+    is in melee distance.
   - Weaken: per second of duration, with a bonus when the target is the team's focus target.
 - **BeastBrain** needs no change. Slow acts through the actor's move speed.
 
-"Winding up" is every beast that is casting (`Perception.BeastView.winding_up`), not only telegraphed
+"Winding up" is every beast that is casting (`Perception.BeastView.wind_up_left`: seconds until the wind-up
+resolves, 0 = not winding up), not only telegraphed
 ones. A target "gets away" when it is ranged or in a kiting stance (keep distance, evasive). The focus
 target is the trainer's ordered focus, else the beast's current target. Slow and weaken are worth
 nothing on a target that already has them. The brain gets `heal_decay`, so it stops healing once heals

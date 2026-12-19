@@ -169,7 +169,7 @@ func test_knockback_goes_for_an_enemy_winding_up() -> void:
 	var p := Fx.perception(
 		me, Vector3.ZERO, [], [[idle, Vector3(-3, 0, -3)], [casting, Vector3(3, 0, -3)]]
 	)
-	p.enemies[1].winding_up = true
+	p.enemies[1].wind_up_left = 2.0
 	assert_eq(_decide(p)[0].target, casting)
 
 
@@ -187,9 +187,22 @@ func test_area_knockback_counts_every_enemy_inside() -> void:
 	)
 	for p: Perception in [both_inside, one_inside]:
 		for enemy in p.enemies:
-			enemy.winding_up = true
+			enemy.wind_up_left = 2.0
 	assert_eq(_decide(both_inside)[0].slot, 1, "two interrupted wind-ups")
 	assert_eq(_decide(one_inside)[0].slot, 0, "only one enemy in the area")
+
+
+func test_knockback_skips_a_wind_up_it_cannot_reach_in_time() -> void:
+	# Reaction delay 0.4 s (profile default) + own wind-up 0.3 s = 0.7 s until it lands.
+	var push := _special(Effect.KNOCKBACK, 3.0, Shape.SINGLE, 8.0, 0.0)
+	push.wind_up = 0.3
+	var enemy := [[_enemy(), Vector3(0, 0, -3)]]
+	var late := Fx.perception(_me([push]), Vector3.ZERO, [], enemy)
+	late.enemies[0].wind_up_left = 0.5
+	assert_eq(_decide(late).size(), 0, "the wind-up resolves before the push lands")
+	var early := Fx.perception(_me([push]), Vector3.ZERO, [], enemy)
+	early.enemies[0].wind_up_left = 0.9
+	assert_eq(_decide(early).size(), 1, "the push lands while the enemy still winds up")
 
 
 func test_ranged_beast_pushes_a_melee_attacker_away() -> void:
