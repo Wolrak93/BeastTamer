@@ -128,3 +128,28 @@ func test_against_names_the_enemy_slot() -> void:
 		AbilityInfo.against(ability, [], TeamMember.random_pick(), _chart), "vs Random: unknown"
 	)
 	assert_eq(AbilityInfo.against(ability, [], null, _chart), "vs empty slot: unknown")
+
+
+func test_against_a_dummy_without_a_creature_type() -> void:
+	var ability := _ability(A.Shape.SINGLE)
+	ability.damage_types.assign([D.FIRE])
+	var member := Fx.dummy_member(null)
+	assert_eq(AbilityInfo.against(ability, [], member, _chart), "vs Training Dummy: ×1 neutral")
+
+
+func test_describe_heal_decay_of_0_9_is_10_percent() -> void:
+	var ability := _ability(A.Shape.SELF, A.Effect.HEAL)
+	ability.effect_magnitude = 0.25
+	assert_true(AbilityInfo.describe(ability, 0.9).ends_with("(-10 % per use)"))
+
+
+func test_matchup_shows_the_clamped_multiplier() -> void:
+	var config := TypeConfig.new()
+	config.clamp_max = 1.6
+	var ability := _ability(A.Shape.SINGLE)
+	ability.damage_types.assign([D.FIRE])
+	var weak := Fx.creature_type(&"weak", [], [], [D.FIRE])
+	var fiery := Fx.creature_type(&"fiery", [D.FIRE])
+	assert_eq(
+		AbilityInfo.matchup(ability, [fiery], [weak], TypeChart.new(config)), "×1.6 effective"
+	)

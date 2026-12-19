@@ -126,3 +126,66 @@ func test_to_battle_setup_round_trips_and_stays_independent() -> void:
 	assert_eq(again.get_member(OWN, 0).loadout, setup.teams[0].members[0].loadout)
 	assert_has(setup.teams[0].members[0].loadout, _a.ability_pool[4], "later edits stay out")
 	assert_eq(again.trainer, _normal)
+
+
+func test_toggling_after_to_battle_setup_leaves_the_built_setup_alone() -> void:
+	var selection := _ready_selection()
+	var setup := selection.to_battle_setup()
+	selection.toggle_ability(_a.ability_pool[0])
+	assert_eq(setup.teams[0].members[0].loadout, _a.specials)
+
+
+func test_a_species_with_an_empty_pool_can_fight() -> void:
+	var bare := Fx.species_with_pool(&"bare", 0)
+	bare.specials.assign([Fx.ability(&"x")])
+	var selection := _ready_selection()
+	selection.put_species(bare)
+	assert_true(selection.get_member(OWN, 0).loadout.is_empty())
+	selection.select(OWN, 0)
+	selection.toggle_ability(bare.specials[0])
+	selection.reset_loadout()
+	assert_true(selection.get_member(OWN, 0).loadout.is_empty())
+	assert_eq(selection.get_fight_problem(), "")
+	assert_eq(DataValidator.validate_battle_setup(selection.to_battle_setup()), [] as Array[String])
+	var own := TeamSetup.from_species([bare])
+	var from_setup := TeamSelection.from_setup(
+		Fx.battle_setup([own, TeamSetup.from_species([_b], _normal)]), _normal
+	)
+	assert_true(from_setup.get_member(OWN, 0).loadout.is_empty())
+	assert_true(from_setup.can_fight())
+
+
+func test_put_dummy_refuses_a_missing_creature_type() -> void:
+	var selection := _ready_selection()
+	selection.select(ENEMY, 0)
+	assert_false(selection.put_dummy(Fx.dummy_species(), null))
+	assert_eq(selection.get_member(ENEMY, 0).species, _a, "slot untouched")
+
+
+func test_fight_needs_an_enemy_trainer() -> void:
+	var setup := Fx.battle_setup([TeamSetup.from_species([_a]), TeamSetup.from_species([_b])])
+	var selection := TeamSelection.from_setup(setup, null)
+	assert_eq(selection.get_fight_problem(), "Pick a trainer for the enemy")
+	selection.trainer = _normal
+	assert_eq(selection.get_fight_problem(), "")
+
+
+func test_random_with_a_dummy_still_counts_as_mixed() -> void:
+	var selection := _ready_selection()
+	selection.select(ENEMY, 0)
+	selection.put_random()
+	selection.select(ENEMY, 1)
+	selection.put_dummy(Fx.dummy_species(), Fx.creature_type(&"rock"))
+	assert_eq(selection.get_fight_problem(), "Training dummies: make every enemy a dummy")
+
+
+func test_loadout_edits_on_an_empty_own_slot_do_nothing() -> void:
+	var setup := Fx.battle_setup(
+		[TeamSetup.from_species([_a]), TeamSetup.from_species([_b], _normal)]
+	)
+	setup.teams[0].members.append(null)
+	var selection := TeamSelection.from_setup(setup, _normal)
+	selection.select(OWN, 1)
+	assert_false(selection.toggle_ability(_a.ability_pool[0]))
+	selection.reset_loadout()
+	assert_null(selection.get_member(OWN, 1))

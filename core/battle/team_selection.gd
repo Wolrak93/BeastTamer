@@ -23,8 +23,13 @@ var _selected_slot := 0
 ## [param setup]. Own members get their loadout spelled out (empty = the default loadout);
 ## own random or dummy members become empty slots (only enemies can be those).
 ## [param fallback_trainer] leads the enemy when its team has no trainer.
+## Expects exactly 2 teams (own and enemy) with at least 1 slot each; fewer than 2 teams
+## is a programming error and gives an empty selection.
 static func from_setup(setup: BattleSetup, fallback_trainer: TrainerProfile) -> TeamSelection:
 	var selection := TeamSelection.new()
+	if setup.teams.size() < 2:
+		push_error("TeamSelection.from_setup: needs 2 teams, got %d" % setup.teams.size())
+		return selection
 	var own := maxi(setup.get_player_team(), 0)
 	var enemy := 1 if own == 0 else 0
 	var own_slots := []
@@ -86,7 +91,7 @@ func put_species(species: BeastSpeciesData) -> bool:
 		return false
 	var member := TeamMember.of(species)
 	if _selected_team == OWN:
-		member.loadout = species.specials.duplicate()
+		member.loadout = _default_loadout(species)
 	_place(member)
 	return true
 
@@ -100,9 +105,9 @@ func put_random() -> bool:
 
 
 ## Puts the training dummy [param dummy] of [param dummy_type] into the selected enemy slot;
-## false for an own slot.
+## false for an own slot or a missing type.
 func put_dummy(dummy: BeastSpeciesData, dummy_type: CreatureTypeData) -> bool:
-	if _selected_team != ENEMY or not dummy.training_dummy:
+	if _selected_team != ENEMY or not dummy.training_dummy or dummy_type == null:
 		return false
 	var member := TeamMember.of(dummy)
 	member.dummy_type = dummy_type
@@ -138,7 +143,7 @@ func toggle_ability(ability: AbilityData) -> bool:
 func reset_loadout() -> void:
 	var member := _selected_own_beast()
 	if member != null:
-		member.loadout = member.species.specials.duplicate()
+		member.loadout = _default_loadout(member.species)
 
 
 ## Why FIGHT is not possible yet, or "" when it is: every slot filled, every own beast with
@@ -155,6 +160,8 @@ func get_fight_problem() -> String:
 	var dummies: int = _slots[ENEMY].filter(_is_dummy).size()
 	if dummies > 0 and dummies < _slots[ENEMY].size():
 		return "Training dummies: make every enemy a dummy"
+	if trainer == null:
+		return "Pick a trainer for the enemy"
 	return ""
 
 
@@ -225,5 +232,14 @@ static func _own_copy(member: TeamMember) -> TeamMember:
 		return null
 	var copy := _copy(member)
 	if copy.loadout.is_empty():
-		copy.loadout = member.species.specials.duplicate()
+		copy.loadout = _default_loadout(member.species)
 	return copy
+
+
+## The spelled-out default loadout of [param species]: a copy of its specials, or empty
+## (= the default) when its pool is empty, because loadouts must come from the pool.
+static func _default_loadout(species: BeastSpeciesData) -> Array[AbilityData]:
+	var loadout: Array[AbilityData] = []
+	if not species.ability_pool.is_empty():
+		loadout.assign(species.specials)
+	return loadout

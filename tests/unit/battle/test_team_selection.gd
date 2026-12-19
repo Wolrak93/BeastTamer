@@ -154,3 +154,39 @@ func test_enemy_species_keep_the_default_loadout() -> void:
 	selection.select(OWN, 0)
 	selection.put_species(_c)
 	assert_eq(selection.get_member(OWN, 0).loadout, _c.specials)
+
+
+func test_toggling_never_writes_into_the_species_specials() -> void:
+	var selection := _selection([_a], [_b])
+	selection.select(OWN, 0)
+	selection.toggle_ability(_a.specials[0])
+	assert_eq(_a.specials.size(), 4, "own beast from from_setup")
+	selection.put_species(_b)
+	selection.select(OWN, 0)
+	selection.toggle_ability(_b.specials[0])
+	assert_eq(_b.specials.size(), 4, "own beast from put_species")
+
+
+func test_toggling_never_writes_into_the_source_setup_members() -> void:
+	var own := _team([_a, _b], null)
+	var explicit: Array[AbilityData] = [_a.ability_pool[0], _a.ability_pool[1]]
+	own.members[0].loadout = explicit
+	var setup := Fx.battle_setup([own, _team([_c], _normal)])
+	var selection := TeamSelection.from_setup(setup, _hard)
+	selection.select(OWN, 0)
+	selection.toggle_ability(_a.ability_pool[2])
+	assert_eq(own.members[0].loadout.size(), 2, "explicit source loadout")
+	selection.select(OWN, 1)
+	selection.toggle_ability(_b.specials[0])
+	assert_true(own.members[1].loadout.is_empty(), "empty source loadout stays empty")
+
+
+func test_is_used_ignores_random_members() -> void:
+	var enemy := _team([_a], _normal)
+	enemy.members.append(TeamMember.random_pick())
+	var selection := TeamSelection.from_setup(Fx.battle_setup([_team([_b], null), enemy]), _hard)
+	selection.select(ENEMY, 0)
+	assert_false(selection.is_used(_c), "a random member never blocks a species")
+	selection.select(ENEMY, 1)
+	assert_true(selection.is_used(_a))
+	assert_false(selection.is_used(_b))
