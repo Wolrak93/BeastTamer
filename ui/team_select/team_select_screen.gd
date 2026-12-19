@@ -24,6 +24,8 @@ const FIGHT_ACTION := "start_battle"
 const BACKGROUND := Color(0.1, 0.11, 0.14)
 const ROSTER_COLUMNS := 3
 const MARGIN := 16
+## The FIGHT button; the hint above it wraps at this width so it never widens the row.
+const FIGHT_SIZE := Vector2(200, 64)
 
 var _selection: TeamSelection
 var _roster: Array[BeastSpeciesData] = []
@@ -154,7 +156,14 @@ func _build_team_column(team: int, title: String) -> VBoxContainer:
 		_trainer_picker = OptionButton.new()
 		for trainer in _trainers:
 			_trainer_picker.add_item("Trainer: %s" % trainer.display_name)
-		_trainer_picker.select(maxi(_trainers.find(_selection.trainer), 0))
+		# Without focus: Enter (FIGHT) would also open its popup.
+		_trainer_picker.focus_mode = Control.FOCUS_NONE
+		var index := _trainers.find(_selection.trainer)
+		if index < 0:
+			# A trainer the picker does not offer: use the default, so both agree.
+			_selection.trainer = load(DEFAULT_TRAINER) as TrainerProfile
+			index = _trainers.find(_selection.trainer)
+		_trainer_picker.select(index)
 		_trainer_picker.item_selected.connect(_on_trainer_picked)
 		column.add_child(_trainer_picker)
 	for slot in _selection.get_slot_count(team):
@@ -203,14 +212,18 @@ func _build_bottom() -> HBoxContainer:
 	_loadout.reset_requested.connect(_on_reset)
 	row.add_child(_loadout)
 	_info = AbilityInfoBox.new()
+	# Takes the row's spare width, so matchup lines wrap less and the row stays low.
+	_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_info)
 	var fight_box := VBoxContainer.new()
 	fight_box.alignment = BoxContainer.ALIGNMENT_END
 	_problem = _make_label("", 14)
+	_problem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_problem.custom_minimum_size.x = FIGHT_SIZE.x
 	fight_box.add_child(_problem)
 	_fight = Button.new()
 	_fight.text = "FIGHT (Enter)"
-	_fight.custom_minimum_size = Vector2(200, 64)
+	_fight.custom_minimum_size = FIGHT_SIZE
 	_fight.add_theme_font_size_override("font_size", 24)
 	_fight.pressed.connect(_on_fight)
 	fight_box.add_child(_fight)
@@ -244,11 +257,13 @@ func _on_card_pressed(team: int, slot: int) -> void:
 
 func _on_tile_pressed(species: BeastSpeciesData) -> void:
 	if _selection.put_species(species):
+		_info.clear()
 		_refresh()
 
 
 func _on_random_pressed() -> void:
 	if _selection.put_random():
+		_info.clear()
 		_refresh()
 
 
@@ -258,11 +273,13 @@ func _on_dummy_pressed() -> void:
 		if creature_type.id == DEFAULT_DUMMY_TYPE:
 			start_type = creature_type
 	if _selection.put_dummy(_dummy, start_type):
+		_info.clear()
 		_refresh()
 
 
 func _on_dummy_type_picked(dummy_type: CreatureTypeData, slot: int) -> void:
 	_selection.set_dummy_type(slot, dummy_type)
+	_info.clear()
 	_refresh()
 
 

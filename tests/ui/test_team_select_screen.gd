@@ -12,11 +12,22 @@ func after_each() -> void:
 	GameSession.scene_changer = Callable()
 
 
+## The screen at the project's window size (the headless viewport is much smaller).
 func _spawn() -> TeamSelectScreen:
 	var screen: TeamSelectScreen = SCENE.instantiate()
+	# Not anchored to the (tiny) headless viewport, so it can take the window size.
+	screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	add_child_autofree(screen)
+	screen.size = _window_size()
 	await wait_process_frames(1)
 	return screen
+
+
+func _window_size() -> Vector2:
+	return Vector2(
+		ProjectSettings.get_setting("display/window/size/viewport_width"),
+		ProjectSettings.get_setting("display/window/size/viewport_height")
+	)
 
 
 func _species(id: String) -> BeastSpeciesData:
@@ -39,6 +50,21 @@ func _half_empty_session() -> void:
 
 func _click(button: BaseButton) -> void:
 	button.pressed.emit()
+
+
+func _hover_first_ability(screen: TeamSelectScreen) -> void:
+	screen.get_loadout_panel().get_ability_buttons()[0].mouse_entered.emit()
+
+
+## Asserts that the whole layout fits the project's window size.
+func _assert_fits(screen: TeamSelectScreen, what: String) -> void:
+	var window := _window_size()
+	assert_eq(screen.size, window, "laid out at the window size")
+	var needed := Vector2.ZERO
+	for child: Control in screen.get_children():
+		needed = needed.max(child.get_combined_minimum_size())
+	assert_lte(needed.x, window.x, "%s: layout width" % what)
+	assert_lte(needed.y, window.y, "%s: layout height" % what)
 
 
 func test_it_starts_with_the_default_battle() -> void:
@@ -136,12 +162,16 @@ func test_enter_starts_the_fight() -> void:
 	var targets := []
 	GameSession.scene_changer = func(path: String) -> void: targets.append(path)
 	await _spawn()
-	var enter := InputEventAction.new()
-	enter.action = "start_battle"
+	var enter := InputEventKey.new()
+	enter.physical_keycode = KEY_ENTER
 	enter.pressed = true
 	Input.parse_input_event(enter)
 	await wait_process_frames(2)
-	assert_eq(targets, [GameSession.BATTLE_SCENE])
+	assert_eq(targets, [GameSession.BATTLE_SCENE], "the real Enter key")
+	var release := enter.duplicate() as InputEventKey
+	release.pressed = false
+	Input.parse_input_event(release)
+	await wait_process_frames(1)
 
 
 func test_enter_does_nothing_while_the_fight_is_blocked() -> void:
@@ -170,19 +200,105 @@ func test_loadout_clicks_change_the_own_beast() -> void:
 	assert_eq(screen.get_selection().get_member(OWN, 0).loadout, glut.specials)
 
 
-func test_the_layout_fits_the_default_window() -> void:
+## Widest case: the longest FIGHT hint while an own beast shows all its ability buttons.
+func test_the_layout_fits_with_the_longest_fight_hint() -> void:
 	var screen := await _spawn()
-	screen.get_loadout_panel().get_ability_buttons()[0].mouse_entered.emit()
-	await wait_process_frames(1)
-	var window := Vector2(
-		ProjectSettings.get_setting("display/window/size/viewport_width"),
-		ProjectSettings.get_setting("display/window/size/viewport_height")
+	_click(screen.get_slot_card(ENEMY, 0))
+	_click(screen.get_dummy_tile())
+	_click(screen.get_slot_card(OWN, 0))
+	assert_string_contains(screen.get_problem_text(), "dummy")
+	assert_eq(screen.get_loadout_panel().get_ability_buttons().size(), 6)
+	await wait_process_frames(2)
+	_assert_fits(screen, "longest fight hint")
+
+
+## Tallest case: the info of every pool ability of every species, against two dummies of
+## the longest creature type name (the longest matchup lines).
+func test_the_layout_fits_with_the_largest_ability_info() -> void:
+	var screen := await _spawn()
+	var chart := TypeChart.new(load(TeamSelectScreen.TYPE_CONFIG_PATH) as TypeConfig)
+	var decay := (load(TeamSelectScreen.COMBAT_CONFIG_PATH) as CombatConfig).heal_decay
+	var longest: CreatureTypeData = null
+	for file in DirAccess.get_files_at(TeamSelectScreen.CREATURE_TYPES_DIR):
+		if file.ends_with(".tres"):
+			var path := TeamSelectScreen.CREATURE_TYPES_DIR.path_join(file)
+			var creature_type := load(path) as CreatureTypeData
+			if (
+				longest == null
+				or creature_type.display_name.length() > longest.display_name.length()
+			):
+				longest = creature_type
+	var dummy := load(TeamSelectScreen.DUMMY_PATH) as BeastSpeciesData
+	var opponents := [TeamMember.of(dummy), TeamMember.of(dummy)]
+	for member: TeamMember in opponents:
+		member.dummy_type = longest
+	for species in Roster.load_species():
+		for ability in species.ability_pool:
+			screen.get_info_box().show_ability(
+				ability, species.creature_types, opponents, chart, decay
+			)
+			await wait_process_frames(2)
+			_assert_fits(screen, "info for %s" % ability.display_name)
+
+
+func test_putting_something_into_a_slot_clears_the_ability_info() -> void:
+	var screen := await _spawn()
+	var info := screen.get_info_box()
+	_click(screen.get_slot_card(OWN, 1))
+	_hover_first_ability(screen)
+	_click(screen.get_roster_tile(&"felsbrecher"))
+	assert_eq(info.get_text(), AbilityInfoBox.HINT, "roster tile")
+	_click(screen.get_slot_card(ENEMY, 1))
+	_hover_first_ability(screen)
+	_click(screen.get_random_tile())
+	assert_eq(info.get_text(), AbilityInfoBox.HINT, "random")
+	_click(screen.get_slot_card(ENEMY, 0))
+	_hover_first_ability(screen)
+	_click(screen.get_dummy_tile())
+	assert_eq(info.get_text(), AbilityInfoBox.HINT, "dummy")
+	_click(screen.get_slot_card(OWN, 0))
+	_hover_first_ability(screen)
+	screen.get_slot_card(ENEMY, 0).dummy_type_picked.emit(
+		load("res://data/creature_types/rock.tres")
 	)
-	var needed := Vector2.ZERO
-	for child: Control in screen.get_children():
-		needed = needed.max(child.get_combined_minimum_size())
-	assert_lte(needed.x, window.x, "layout width with the info box filled")
-	assert_lte(needed.y, window.y, "layout height with the info box filled")
+	assert_eq(info.get_text(), AbilityInfoBox.HINT, "dummy type")
+
+
+func test_the_trainer_picker_shows_the_restored_trainer() -> void:
+	_half_empty_session()
+	GameSession.battle_setup.teams[1].trainer = load("res://data/trainers/hard.tres")
+	var screen := await _spawn()
+	var picker := screen.get_trainer_picker()
+	assert_eq(picker.get_item_text(picker.selected), "Trainer: Hard")
+	assert_eq(screen.get_selection().trainer.id, &"hard")
+	assert_eq(picker.focus_mode, Control.FOCUS_NONE, "Enter must not open its popup")
+
+
+func test_an_unknown_session_trainer_becomes_the_default_trainer() -> void:
+	_half_empty_session()
+	GameSession.battle_setup.teams[1].trainer = TrainerProfile.new()
+	var screen := await _spawn()
+	var picker := screen.get_trainer_picker()
+	var default_trainer := load(TeamSelectScreen.DEFAULT_TRAINER) as TrainerProfile
+	assert_eq(picker.get_item_text(picker.selected), "Trainer: Normal")
+	assert_same(screen.get_selection().trainer, default_trainer, "picker and selection agree")
+
+
+func test_fight_against_two_dummies_is_a_practice_battle() -> void:
+	GameSession.scene_changer = func(_path: String) -> void: pass
+	var screen := await _spawn()
+	for slot in 2:
+		_click(screen.get_slot_card(ENEMY, slot))
+		_click(screen.get_dummy_tile())
+	_click(screen.get_fight_button())
+	var setup := GameSession.battle_setup
+	assert_eq(DataValidator.validate_battle_setup(setup), [] as Array[String])
+	var beasts := []
+	var lineups := setup.get_lineups(Roster.load_species())
+	for team in lineups.size():
+		for species: BeastSpeciesData in lineups[team]:
+			beasts.append(BeastState.new(species, team))
+	assert_true(BattleRules.is_practice(beasts))
 
 
 func test_hovering_an_ability_shows_its_matchups() -> void:
@@ -191,3 +307,8 @@ func test_hovering_an_ability_shows_its_matchups() -> void:
 	var text := screen.get_info_box().get_text()
 	assert_string_contains(text, "vs Gezeitenschlund: ")
 	assert_string_contains(text, "vs Funkenwerk: ")
+	_click(screen.get_slot_card(ENEMY, 0))
+	_hover_first_ability(screen)
+	text = screen.get_info_box().get_text()
+	assert_string_contains(text, "vs Glutschwinge: ", "an enemy beast against the own team")
+	assert_string_contains(text, "vs Dornranke: ")
