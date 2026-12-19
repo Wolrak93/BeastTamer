@@ -79,10 +79,12 @@ func test_dead_beasts_are_ignored_as_targets() -> void:
 
 func test_threat_makes_reflexive_beast_dodge() -> void:
 	var a := _spawn(0, Vector3(0, 0, 4))
-	a.state.species.reflex = 1.0
+	a.state.stats = Fx.stats(100, 10, 10, 1.0, {Stat.Type.REFLEX: 1000000})
 	a.state.set_stance(Fx.stance(&"evasive"))
 	_spawn(1, Vector3(0, 0, -6))
-	_controller.threats.append(Perception.ThreatView.new(1, Vector3(0, 0, 4), 2.0, 1.0, 1))
+	_controller.threats.append(
+		Perception.ThreatView.new(1, Vector3(0, 0, 4), 2.0, 1.0, 1, Fx.NEUTRAL_STAT)
+	)
 	await wait_seconds(0.8)
 	assert_gt(Vector2(a.global_position.x, a.global_position.z - 4).length(), 2.0, "left the area")
 	assert_false(a.state.cooldowns.is_ready(BeastBrain.DODGE_COOLDOWN_KEY))

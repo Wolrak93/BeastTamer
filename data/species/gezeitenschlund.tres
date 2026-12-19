@@ -36,7 +36,6 @@ base_willpower = 90
 base_resolve = 120
 base_speed = 80
 base_reflex = 55
-reflex = 0.4
 basic_attack = SubResource("Resource_33r3f")
 ability_pool = Array[ExtResource("1_713rt")]([ExtResource("6_7jl03"), ExtResource("7_7p7hb"), ExtResource("8_rc8qe"), ExtResource("9_water_jet"), ExtResource("10_chilling_mist"), ExtResource("11_crushing_pressure")])
 specials = Array[ExtResource("1_713rt")]([ExtResource("6_7jl03"), ExtResource("7_7p7hb"), ExtResource("8_rc8qe"), ExtResource("9_water_jet")])

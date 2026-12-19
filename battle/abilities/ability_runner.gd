@@ -167,6 +167,7 @@ func _add_telegraph(actor: BeastActor, cast: Cast) -> void:
 			ability.area_size,
 			cast.time_left,
 			team,
+			actor.state.stats.dodge_reference,
 			direction,
 			ability.cone_angle
 		)
@@ -176,7 +177,12 @@ func _add_telegraph(actor: BeastActor, cast: Cast) -> void:
 	else:
 		var center := AbilityRules.area_center(ability, cast.origin, cast.aim)
 		cast.threat = Perception.ThreatView.new(
-			_next_threat_id, center, ability.area_size, cast.time_left, team
+			_next_threat_id,
+			center,
+			ability.area_size,
+			cast.time_left,
+			team,
+			actor.state.stats.dodge_reference
 		)
 		cast.telegraph = Telegraph.create(center, ability.area_size, actor.get_team_color())
 	_next_threat_id += 1

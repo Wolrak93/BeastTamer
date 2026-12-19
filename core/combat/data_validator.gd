@@ -211,8 +211,6 @@ static func validate_species(species: BeastSpeciesData) -> Array[String]:
 	elif _has_duplicates(species.creature_types):
 		errors.append("%s: duplicate creature types" % label)
 
-	if species.move_speed <= 0.0:
-		errors.append("%s: move_speed must be > 0" % label)
 	for stat in Stat.all():
 		var base := species.get_base(stat)
 		if base < StatFormula.MIN_BASE or base > StatFormula.MAX_BASE:
@@ -222,8 +220,6 @@ static func validate_species(species: BeastSpeciesData) -> Array[String]:
 					% [label, Stat.display_name(stat), StatFormula.MIN_BASE, StatFormula.MAX_BASE]
 				)
 			)
-	if species.reflex < 0.0 or species.reflex > 1.0:
-		errors.append("%s: reflex must be between 0 and 1" % label)
 	if species.model_scale <= 0.0:
 		errors.append("%s: model_scale must be > 0" % label)
 

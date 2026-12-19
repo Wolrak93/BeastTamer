@@ -169,7 +169,7 @@ func test_reflexive_beast_dodges_telegraph_without_damage() -> void:
 	_controller.autonomous = true
 	var a := _spawn(0, Vector3(0, 0, 6), [_special(Shape.CIRCLE, 12.0, 2.5, 1.0)])
 	var b := _spawn(1, Vector3(0, 0, -4))
-	b.state.species.reflex = 1.0
+	b.state.stats = Fx.stats(100, 10, 10, 1.0, {Stat.Type.REFLEX: 1000000})
 	b.state.set_stance(Fx.stance(&"evasive"))
 	assert_true(_controller.order_ability(a, 0, b))
 	await wait_seconds(1.3)

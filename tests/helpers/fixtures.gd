@@ -52,8 +52,6 @@ static func species(creature_types: Array = []) -> BeastSpeciesData:
 	if creature_types.is_empty():
 		creature_types = [creature_type()]
 	s.creature_types.assign(creature_types)
-	s.move_speed = 4.0
-	s.reflex = 0.5
 	s.basic_attack = ability(&"basic", [D.BLUDGEONING], 5.0, 1.0)
 	return s
 
@@ -98,12 +96,12 @@ static func beast(
 	return BeastState.new(species_data, team, stat_block if stat_block != null else stats())
 
 
-## A beast whose basic attack reaches [param reach] meters (2 = melee, 7 = ranged).
-static func beast_with_reach(reach: float, team: int = 0, reflex: float = 0.5) -> BeastState:
+## A beast whose basic attack reaches [param reach] meters (2 = melee, 7 = ranged), with
+## Reflex [param reflex] (NEUTRAL_STAT: dodges a neutral attacker half of the time).
+static func beast_with_reach(reach: float, team: int = 0, reflex: int = NEUTRAL_STAT) -> BeastState:
 	var s := species()
 	s.basic_attack.reach = reach
-	s.reflex = reflex
-	return BeastState.new(s, team, stats())
+	return BeastState.new(s, team, stats(100, 10, 10, 1.0, {Stat.Type.REFLEX: reflex}))
 
 
 ## Builds a Perception for [param me] at [param my_pos].

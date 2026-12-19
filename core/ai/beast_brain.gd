@@ -3,7 +3,8 @@ extends RefCounted
 ## Autonomous decision-making of one beast (design spec §3). Pure logic: Perception in,
 ## Intent out. Priority rules parameterised by the beast's stance:
 ##
-##   1. dodge a telegraphed attack that covers it (one reflex roll per threat)
+##   1. dodge a telegraphed attack that covers it (one Reflex roll per threat,
+##      Combat model v2 spec §3.5)
 ##   2. choose a target (taunt > attacker of protected ally > TargetPriority)
 ##   3. basic attack if the target is in reach and the attack is ready
 ##   4. otherwise move to the distance band the stance asks for
@@ -81,8 +82,10 @@ func _decide_dodge(p: Perception) -> Intent:
 		if threat.source_team == me.team or not threat.covers(p.me.position):
 			continue
 		if not _dodge_rolls.has(threat.id):
+			var reflex := me.stats.get_value(Stat.Type.REFLEX)
+			var base_chance := StatFormula.dodge_chance(reflex, threat.source_dodge_reference)
 			var chance := clampf(
-				me.species.reflex * me.stance.dodge_chance_multiplier, 0.0, MAX_DODGE_CHANCE
+				base_chance * me.stance.dodge_chance_multiplier, 0.0, MAX_DODGE_CHANCE
 			)
 			_dodge_rolls[threat.id] = _rng.randf() < chance
 		if _dodge_rolls[threat.id]:
