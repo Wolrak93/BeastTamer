@@ -11,12 +11,13 @@
 [ext_resource type="Resource" path="res://data/abilities/water_jet.tres" id="9_water_jet"]
 [ext_resource type="Resource" path="res://data/abilities/chilling_mist.tres" id="10_chilling_mist"]
 [ext_resource type="Resource" path="res://data/abilities/crushing_pressure.tres" id="11_crushing_pressure"]
+[ext_resource type="Resource" path="res://data/abilities/abyssal_gaze.tres" id="13_abyssal_gaze"]
 
 [sub_resource type="Resource" id="Resource_33r3f"]
 script = ExtResource("1_713rt")
 id = &"gezeitenschlund_basic"
 display_name = "Basic attack"
-damage_types = Array[int]([2])
+damage_types = Array[int]([12])
 category = 1
 power = 8.0
 cooldown = 1.3
@@ -37,7 +38,7 @@ base_resolve = 120
 base_speed = 80
 base_reflex = 55
 basic_attack = SubResource("Resource_33r3f")
-ability_pool = Array[ExtResource("1_713rt")]([ExtResource("6_7jl03"), ExtResource("7_7p7hb"), ExtResource("8_rc8qe"), ExtResource("9_water_jet"), ExtResource("10_chilling_mist"), ExtResource("11_crushing_pressure")])
+ability_pool = Array[ExtResource("1_713rt")]([ExtResource("6_7jl03"), ExtResource("7_7p7hb"), ExtResource("8_rc8qe"), ExtResource("9_water_jet"), ExtResource("10_chilling_mist"), ExtResource("11_crushing_pressure"), ExtResource("13_abyssal_gaze")])
 specials = Array[ExtResource("1_713rt")]([ExtResource("6_7jl03"), ExtResource("7_7p7hb"), ExtResource("8_rc8qe"), ExtResource("9_water_jet")])
 model_scene = ExtResource("4_xwnkl")
 model_scale = 0.5

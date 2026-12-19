@@ -6,7 +6,7 @@
 script = ExtResource("1_aaa4b")
 id = &"tidal_slam"
 display_name = "Tidal Slam"
-damage_types = Array[int]([2, 4])
+damage_types = Array[int]([12, 2])
 category = 1
 power = 15.0
 cooldown = 8.0

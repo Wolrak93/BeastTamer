@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/abilities/boulder_toss.tres" id="9_boulder_toss"]
 [ext_resource type="Resource" path="res://data/abilities/shoulder_charge.tres" id="10_shoulder_charge"]
 [ext_resource type="Resource" path="res://data/abilities/rallying_stomp.tres" id="11_rallying_stomp"]
+[ext_resource type="Resource" path="res://data/abilities/crystal_flash.tres" id="13_crystal_flash"]
 
 [sub_resource type="Resource" id="Resource_ysb3s"]
 script = ExtResource("1_eqbw3")
@@ -37,7 +38,7 @@ base_resolve = 120
 base_speed = 60
 base_reflex = 60
 basic_attack = SubResource("Resource_ysb3s")
-ability_pool = Array[ExtResource("1_eqbw3")]([ExtResource("6_jrva8"), ExtResource("7_2280c"), ExtResource("8_rtqg1"), ExtResource("9_boulder_toss"), ExtResource("10_shoulder_charge"), ExtResource("11_rallying_stomp")])
+ability_pool = Array[ExtResource("1_eqbw3")]([ExtResource("6_jrva8"), ExtResource("7_2280c"), ExtResource("8_rtqg1"), ExtResource("9_boulder_toss"), ExtResource("10_shoulder_charge"), ExtResource("11_rallying_stomp"), ExtResource("13_crystal_flash")])
 specials = Array[ExtResource("1_eqbw3")]([ExtResource("6_jrva8"), ExtResource("7_2280c"), ExtResource("8_rtqg1"), ExtResource("11_rallying_stomp")])
 model_scene = ExtResource("4_0cwc0")
 model_scale = 0.55

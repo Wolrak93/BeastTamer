@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"water_jet"
 display_name = "Water Jet"
-damage_types = Array[int]([2])
+damage_types = Array[int]([12])
 category = 2
 power = 12.0
 cooldown = 9.0

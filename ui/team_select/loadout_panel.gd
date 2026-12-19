@@ -10,8 +10,9 @@ signal reset_requested
 
 const KEYS: Array[String] = ["Q", "W", "E", "R"]
 const NO_KEY := "–"
-const BUTTON_SIZE := Vector2(150, 52)
-## Buttons per row: two rows of 3 keep the panel narrow enough for the screen.
+## Flat enough that three rows (a pool of 7, Combat model v2 spec §5.3) fit the screen height.
+const BUTTON_SIZE := Vector2(150, 44)
+## Buttons per row: rows of 3 keep the panel narrow enough for the screen.
 const COLUMNS := 3
 const BACKGROUND := Color(0.06, 0.07, 0.09, 0.9)
 const EQUIPPED_COLOR := Color(0.2, 0.45, 0.85)

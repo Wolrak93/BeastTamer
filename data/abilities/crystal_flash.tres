@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"crystal_flash"
+display_name = "Crystal Flash"
+damage_types = Array[int]([10])
+category = 2
+power = 13.0
+cooldown = 9.0
+wind_up = 0.6
+shape = 3
+reach = 0.0
+area_size = 3.5

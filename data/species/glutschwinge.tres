@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/abilities/thunder_roar.tres" id="10_thunder_roar"]
 [ext_resource type="Resource" path="res://data/abilities/cauterize.tres" id="11_cauterize"]
 [ext_resource type="Resource" path="res://data/creature_types/blaze.tres" id="12_blaze"]
+[ext_resource type="Resource" path="res://data/abilities/solar_flare.tres" id="13_solar_flare"]
 
 [sub_resource type="Resource" id="Resource_rem1d"]
 script = ExtResource("1_po52l")
@@ -37,7 +38,7 @@ base_resolve = 100
 base_speed = 90
 base_reflex = 50
 basic_attack = SubResource("Resource_rem1d")
-ability_pool = Array[ExtResource("1_po52l")]([ExtResource("6_u3pjn"), ExtResource("7_2j5ox"), ExtResource("8_sudbq"), ExtResource("9_wing_gust"), ExtResource("10_thunder_roar"), ExtResource("11_cauterize")])
+ability_pool = Array[ExtResource("1_po52l")]([ExtResource("6_u3pjn"), ExtResource("7_2j5ox"), ExtResource("8_sudbq"), ExtResource("9_wing_gust"), ExtResource("10_thunder_roar"), ExtResource("11_cauterize"), ExtResource("13_solar_flare")])
 specials = Array[ExtResource("1_po52l")]([ExtResource("6_u3pjn"), ExtResource("7_2j5ox"), ExtResource("8_sudbq"), ExtResource("10_thunder_roar")])
 model_scene = ExtResource("4_h0wrm")
 model_scale = 0.6

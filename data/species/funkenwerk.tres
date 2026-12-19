@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/abilities/sonic_screech.tres" id="10_sonic_screech"]
 [ext_resource type="Resource" path="res://data/abilities/self_repair.tres" id="11_self_repair"]
 [ext_resource type="Resource" path="res://data/creature_types/charged.tres" id="12_charged"]
+[ext_resource type="Resource" path="res://data/abilities/prism_beam.tres" id="13_prism_beam"]
 
 [sub_resource type="Resource" id="Resource_mh8tf"]
 script = ExtResource("1_gwbq6")
@@ -38,7 +39,7 @@ base_resolve = 75
 base_speed = 100
 base_reflex = 110
 basic_attack = SubResource("Resource_mh8tf")
-ability_pool = Array[ExtResource("1_gwbq6")]([ExtResource("6_r0vw7"), ExtResource("7_tkbc0"), ExtResource("8_8w5p6"), ExtResource("9_repulsor_pulse"), ExtResource("10_sonic_screech"), ExtResource("11_self_repair")])
-specials = Array[ExtResource("1_gwbq6")]([ExtResource("6_r0vw7"), ExtResource("7_tkbc0"), ExtResource("8_8w5p6"), ExtResource("9_repulsor_pulse")])
+ability_pool = Array[ExtResource("1_gwbq6")]([ExtResource("6_r0vw7"), ExtResource("7_tkbc0"), ExtResource("8_8w5p6"), ExtResource("9_repulsor_pulse"), ExtResource("10_sonic_screech"), ExtResource("11_self_repair"), ExtResource("13_prism_beam")])
+specials = Array[ExtResource("1_gwbq6")]([ExtResource("13_prism_beam"), ExtResource("7_tkbc0"), ExtResource("8_8w5p6"), ExtResource("9_repulsor_pulse")])
 model_scene = ExtResource("4_je7q5")
 model_scale = 0.55

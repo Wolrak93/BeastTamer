@@ -29,6 +29,8 @@ The following are out of scope for this cycle:
 | Training dummy | Selectable creature type, damage meter, never dies, passive |
 | Heal limit | Each heal a beast casts is 5 % weaker than its previous one (`heal_decay` = 0.95) |
 
+> Superseded by Combat model v2 (`2026-12-19-combat-model-v2-design.md` §5.3): the pool holds 7 abilities.
+
 ## 3. Data and flow
 
 ### 3.1 Species, pool and loadout

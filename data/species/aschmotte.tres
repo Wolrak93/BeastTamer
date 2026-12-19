@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/abilities/withering_curse.tres" id="10_withering_curse"]
 [ext_resource type="Resource" path="res://data/abilities/numbing_sting.tres" id="11_numbing_sting"]
 [ext_resource type="Resource" path="res://data/abilities/chill_touch.tres" id="12_chill_touch"]
+[ext_resource type="Resource" path="res://data/abilities/dread_whisper.tres" id="13_dread_whisper"]
 
 [sub_resource type="Resource" id="Resource_6qatv"]
 script = ExtResource("1_p036d")
@@ -37,7 +38,7 @@ base_resolve = 85
 base_speed = 115
 base_reflex = 120
 basic_attack = SubResource("Resource_6qatv")
-ability_pool = Array[ExtResource("1_p036d")]([ExtResource("7_is4ee"), ExtResource("8_7f2kj"), ExtResource("9_vjhgk"), ExtResource("10_withering_curse"), ExtResource("11_numbing_sting"), ExtResource("12_chill_touch")])
+ability_pool = Array[ExtResource("1_p036d")]([ExtResource("7_is4ee"), ExtResource("8_7f2kj"), ExtResource("9_vjhgk"), ExtResource("10_withering_curse"), ExtResource("11_numbing_sting"), ExtResource("12_chill_touch"), ExtResource("13_dread_whisper")])
 specials = Array[ExtResource("1_p036d")]([ExtResource("7_is4ee"), ExtResource("8_7f2kj"), ExtResource("9_vjhgk"), ExtResource("10_withering_curse")])
 model_scene = ExtResource("5_yd0l2")
 model_scale = 0.55

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"hypnotic_bloom"
+display_name = "Hypnotic Bloom"
+damage_types = Array[int]([11])
+category = 3
+power = 8.0
+cooldown = 12.0
+wind_up = 0.8
+shape = 2
+reach = 0.0
+area_size = 5.0
+effect = 1
+effect_duration = 1.5
