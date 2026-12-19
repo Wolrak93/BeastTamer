@@ -3,8 +3,14 @@ extends RefCounted
 ## Text for the team select info box (Cycle 2 spec §4): an ability's values and effect,
 ## and its type multiplier against an enemy.
 
+const _CATEGORY_NAMES := {
+	AbilityData.Category.MELEE: "Melee",
+	AbilityData.Category.RANGED: "Ranged",
+	AbilityData.Category.MENTAL: "Mental",
+}
 
-## Name, damage types, shape and reach, power / cooldown / wind-up, and the effect (if
+
+## Name, damage types and category, shape and reach, power / cooldown / wind-up, and the effect (if
 ## any), one per line. [param heal_decay]: CombatConfig.heal_decay, shown for heals.
 static func describe(ability: AbilityData, heal_decay: float) -> String:
 	var lines: Array[String] = [ability.display_name, _damage_types(ability), _shape(ability)]
@@ -51,13 +57,17 @@ static func against(
 	return "vs %s: %s" % [enemy_name, matchup(ability, attacker_types, defender_types, chart)]
 
 
+## "Fire + Slashing · Melee"; "No damage" for abilities without damage.
 static func _damage_types(ability: AbilityData) -> String:
 	if ability.damage_types.is_empty():
 		return "No damage"
 	var names := PackedStringArray()
 	for damage_type in ability.damage_types:
 		names.append(DamageType.display_name(damage_type))
-	return " + ".join(names)
+	var types := " + ".join(names)
+	if not _CATEGORY_NAMES.has(ability.category):
+		return types
+	return "%s · %s" % [types, _CATEGORY_NAMES[ability.category]]
 
 
 static func _shape(ability: AbilityData) -> String:

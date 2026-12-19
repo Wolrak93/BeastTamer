@@ -23,7 +23,10 @@ func test_describe_lists_name_types_shape_and_numbers() -> void:
 	ability.wind_up = 0.6
 	assert_eq(
 		AbilityInfo.describe(ability, 0.95),
-		"Flame Jab\nFire + Slashing\nCone 6 m, 60°\nPower 30 · Cooldown 8 s · Wind-up 0.6 s"
+		(
+			"Flame Jab\nFire + Slashing · Melee\nCone 6 m, 60°\n"
+			+ "Power 30 · Cooldown 8 s · Wind-up 0.6 s"
+		)
 	)
 
 
@@ -153,3 +156,14 @@ func test_matchup_shows_the_clamped_multiplier() -> void:
 	assert_eq(
 		AbilityInfo.matchup(ability, [fiery], [weak], TypeChart.new(config)), "×1.6 effective"
 	)
+
+
+func test_describe_names_the_category() -> void:
+	var ability := _ability(A.Shape.SINGLE)
+	var cases := [
+		[A.Category.MELEE, "Melee"], [A.Category.RANGED, "Ranged"], [A.Category.MENTAL, "Mental"]
+	]
+	for case: Array in cases:
+		ability.category = case[0]
+		var expected := "\nFire + Slashing · %s\n" % case[1]
+		assert_string_contains(AbilityInfo.describe(ability, 0.95), expected)
