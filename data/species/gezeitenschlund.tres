@@ -17,7 +17,7 @@
 script = ExtResource("1_713rt")
 id = &"gezeitenschlund_basic"
 display_name = "Basic attack"
-damage_types = Array[int]([2])
+damage_types = Array[int]([12])
 category = 1
 power = 8.0
 cooldown = 1.3

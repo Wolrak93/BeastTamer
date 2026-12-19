@@ -80,3 +80,11 @@ func test_funkenwerk_default_loadout_has_prism_beam() -> void:
 		funkenwerk.ability_pool.any(func(a: AbilityData) -> bool: return a.id == &"arc_bolt"),
 		"Arc Bolt stays in the pool"
 	)
+
+
+## Spec §5.2: Water Jet, Tidal Slam and Gezeitenschlund's basic attack deal Water damage.
+func test_water_conversion() -> void:
+	assert_eq(_ability(&"water_jet").damage_types, [D.WATER])
+	assert_eq(_ability(&"tidal_slam").damage_types, [D.WATER, D.BLUDGEONING])
+	var gezeitenschlund := load("res://data/species/gezeitenschlund.tres") as BeastSpeciesData
+	assert_eq(gezeitenschlund.basic_attack.damage_types, [D.WATER])
