@@ -117,9 +117,81 @@ func set_dummy_type(slot: int, dummy_type: CreatureTypeData) -> void:
 		member.dummy_type = dummy_type
 
 
+## Equips [param ability] on the selected own beast (as its last slot), or unequips it if
+## it is equipped. False (nothing changes) for enemies, a full loadout
+## (BeastSpeciesData.MAX_SPECIALS) or an ability outside the beast's pool.
+func toggle_ability(ability: AbilityData) -> bool:
+	var member := _selected_own_beast()
+	if member == null:
+		return false
+	if member.loadout.has(ability):
+		member.loadout.erase(ability)
+		return true
+	var full := member.loadout.size() >= BeastSpeciesData.MAX_SPECIALS
+	if full or not member.species.ability_pool.has(ability):
+		return false
+	member.loadout.append(ability)
+	return true
+
+
+## Gives the selected own beast its default loadout again; does nothing for enemies.
+func reset_loadout() -> void:
+	var member := _selected_own_beast()
+	if member != null:
+		member.loadout = member.species.specials.duplicate()
+
+
+## Why FIGHT is not possible yet, or "" when it is: every slot filled, every own beast with
+## 4 abilities (or its whole pool when that is smaller), and the enemy all training dummies
+## or none (user decision 2026-12-19).
+func get_fight_problem() -> String:
+	for team in [OWN, ENEMY]:
+		if _slots[team].has(null):
+			return "Fill every slot"
+	for member: TeamMember in _slots[OWN]:
+		var needed := mini(BeastSpeciesData.MAX_SPECIALS, member.species.ability_pool.size())
+		if member.loadout.size() != needed:
+			return "%s needs %d abilities" % [member.species.display_name, needed]
+	var dummies: int = _slots[ENEMY].filter(_is_dummy).size()
+	if dummies > 0 and dummies < _slots[ENEMY].size():
+		return "Training dummies: make every enemy a dummy"
+	return ""
+
+
+func can_fight() -> bool:
+	return get_fight_problem() == ""
+
+
+## The battle this selection describes: team 0 = the player's team (no trainer), team 1 =
+## the enemy led by [member trainer]. Members are copied: later edits stay out of it.
+func to_battle_setup() -> BattleSetup:
+	var own := TeamSetup.new()
+	var enemy := TeamSetup.new()
+	for member: TeamMember in _slots[OWN]:
+		own.members.append(_copy(member))
+	for member: TeamMember in _slots[ENEMY]:
+		enemy.members.append(_copy(member))
+	enemy.trainer = trainer
+	var setup := BattleSetup.new()
+	setup.teams.assign([own, enemy])
+	return setup
+
+
 func _place(member: TeamMember) -> void:
 	_slots[_selected_team][_selected_slot] = member
 	_select_next_empty()
+
+
+## The selected member if it is an own beast (not empty, not random); else null.
+func _selected_own_beast() -> TeamMember:
+	var member := get_selected_member()
+	if _selected_team != OWN or member == null or member.random:
+		return null
+	return member
+
+
+static func _is_dummy(member: TeamMember) -> bool:
+	return member != null and not member.random and member.species.training_dummy
 
 
 ## Selects the first empty slot after the selected one (own slots, then enemy slots,
