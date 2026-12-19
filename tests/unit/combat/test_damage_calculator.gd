@@ -111,3 +111,26 @@ func test_invulnerable_defender_evades() -> void:
 func test_normal_hit_is_not_evaded() -> void:
 	var result := _calc.calculate(Fx.ability(&"a", [D.FIRE], 10.0), _beast(), _beast())
 	assert_false(result.evaded)
+
+
+func test_category_picks_the_stat_pair() -> void:
+	var cases := [
+		[AbilityData.Category.MELEE, Stat.Type.STRENGTH, Stat.Type.TOUGHNESS],
+		[AbilityData.Category.RANGED, Stat.Type.PRECISION, Stat.Type.AGILITY],
+		[AbilityData.Category.MENTAL, Stat.Type.WILLPOWER, Stat.Type.RESOLVE],
+	]
+	for case: Array in cases:
+		var ability := Fx.ability(&"a", [D.FIRE], 10.0)
+		ability.category = case[0]
+		var attacker := Fx.beast(Fx.species(), 0, Fx.stats(100, 10, 10, 1.0, {case[1]: 30}))
+		var defender := Fx.beast(Fx.species(), 1, Fx.stats(100, 10, 10, 1.0, {case[2]: 15}))
+		assert_eq(_calc.calculate(ability, attacker, defender).amount, 20, str(case[0]))
+
+
+func test_stats_of_other_categories_do_not_count() -> void:
+	var ability := Fx.ability(&"a", [D.FIRE], 10.0)
+	ability.category = AbilityData.Category.RANGED
+	var others := {Stat.Type.WILLPOWER: 50, Stat.Type.RESOLVE: 50}
+	var attacker := Fx.beast(Fx.species(), 0, Fx.stats(100, 50, 10, 1.0, others))
+	var defender := Fx.beast(Fx.species(), 1, Fx.stats(100, 10, 50, 1.0, others))
+	assert_eq(_calc.calculate(ability, attacker, defender).amount, 10)

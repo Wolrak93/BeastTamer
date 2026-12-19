@@ -2,11 +2,10 @@ class_name DamageCalculator
 extends RefCounted
 ## Computes damage of an ability hit (Combat model v2 spec §4.1):
 ##
-##   raw = power * (attacker Strength / defender Toughness) * attacker level factor
-##         * type_multiplier * attacker damage-dealt multiplier * defender damage-taken multiplier
+##   raw = power * (attacker attack stat / defender defence stat of the ability's category)
+##         * attacker level factor * type_multiplier
+##         * attacker damage-dealt multiplier * defender damage-taken multiplier
 ##   amount = 0 if raw <= 0, else max(1, round(raw)); 0 and evaded if the defender is invulnerable
-##
-## Until attack categories exist, every hit uses Strength vs Toughness.
 
 
 ## Outcome of one hit. [member type_multiplier] lets the UI show "super effective" etc.
@@ -17,6 +16,13 @@ class Result:
 	## The defender dodged (invulnerable): no damage, no effect.
 	var evaded: bool = false
 
+
+## Attack and defence stat of each category (Combat model v2 spec §2).
+const STAT_PAIRS := {
+	AbilityData.Category.MELEE: [Stat.Type.STRENGTH, Stat.Type.TOUGHNESS],
+	AbilityData.Category.RANGED: [Stat.Type.PRECISION, Stat.Type.AGILITY],
+	AbilityData.Category.MENTAL: [Stat.Type.WILLPOWER, Stat.Type.RESOLVE],
+}
 
 var _type_chart: TypeChart
 
@@ -38,7 +44,7 @@ func calculate(ability: AbilityData, attacker: BeastState, defender: BeastState)
 
 	var raw := (
 		ability.power
-		* _stat_ratio(attacker, defender)
+		* _stat_ratio(ability, attacker, defender)
 		* attacker.stats.level_factor
 		* result.type_multiplier
 		* attacker.get_damage_dealt_multiplier()
@@ -49,6 +55,8 @@ func calculate(ability: AbilityData, attacker: BeastState, defender: BeastState)
 	return result
 
 
-static func _stat_ratio(attacker: BeastState, defender: BeastState) -> float:
-	var attack := float(attacker.stats.get_value(Stat.Type.STRENGTH))
-	return attack / defender.stats.get_value(Stat.Type.TOUGHNESS)
+## An uncategorised damaging ability is invalid data (DataValidator); it counts as melee.
+static func _stat_ratio(ability: AbilityData, attacker: BeastState, defender: BeastState) -> float:
+	var pair: Array = STAT_PAIRS.get(ability.category, STAT_PAIRS[AbilityData.Category.MELEE])
+	var attack := float(attacker.stats.get_value(pair[0]))
+	return attack / defender.stats.get_value(pair[1])

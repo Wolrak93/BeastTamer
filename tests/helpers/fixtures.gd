@@ -55,10 +55,15 @@ static func species(creature_types: Array = []) -> BeastSpeciesData:
 
 
 ## Explicit battle stats: HP [param hp], Strength [param strength], Toughness [param toughness],
-## every other stat 10, level 128 and level factor [param level_factor]. With the defaults a
+## every other stat 10, level 128 and level factor [param level_factor]. [param others] maps
+## further Stat.Type values to values and wins over the other arguments. With the defaults a
 ## neutral hit deals exactly its power.
 static func stats(
-	hp: int = 100, strength: int = 10, toughness: int = 10, level_factor: float = 1.0
+	hp: int = 100,
+	strength: int = 10,
+	toughness: int = 10,
+	level_factor: float = 1.0,
+	others: Dictionary = {},
 ) -> StatBlock:
 	var values: Array[int] = []
 	values.resize(Stat.Type.size())
@@ -66,6 +71,8 @@ static func stats(
 	values[Stat.Type.HP] = hp
 	values[Stat.Type.STRENGTH] = strength
 	values[Stat.Type.TOUGHNESS] = toughness
+	for stat: int in others:
+		values[stat] = others[stat]
 	return StatBlock.new(128, values, level_factor)
 
 
