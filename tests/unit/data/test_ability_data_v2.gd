@@ -69,3 +69,14 @@ func test_every_pool_ends_with_its_new_ability() -> void:
 	for species in roster:
 		assert_eq(species.ability_pool.size(), 7, "%s pool size" % species.id)
 		assert_eq(species.ability_pool[-1].id, NEW_BY_SPECIES[species.id], str(species.id))
+
+
+## ROADMAP item 4: Prism Beam replaces Arc Bolt at Q; Repulsor Pulse stays the ★ ability on R.
+func test_funkenwerk_default_loadout_has_prism_beam() -> void:
+	var funkenwerk := load("res://data/species/funkenwerk.tres") as BeastSpeciesData
+	var ids: Array = funkenwerk.specials.map(func(a: AbilityData) -> StringName: return a.id)
+	assert_eq(ids, [&"prism_beam", &"shock_field", &"overcharge", &"repulsor_pulse"])
+	assert_true(
+		funkenwerk.ability_pool.any(func(a: AbilityData) -> bool: return a.id == &"arc_bolt"),
+		"Arc Bolt stays in the pool"
+	)
