@@ -111,14 +111,21 @@ func _spawn_dummy(team: int, at: Vector3) -> BeastActor:
 func test_dummy_never_moves_or_attacks() -> void:
 	var beast := _spawn(0, Vector3(0, 0, 3))
 	var dummy := _spawn_dummy(1, Vector3(0, 0, -3))
-	await wait_seconds(2.0)
+	var hit: bool = await wait_until(
+		func() -> bool: return dummy.state.hp < dummy.state.max_hp, 4.0
+	)
+	assert_true(hit, "the beast walked over and hit it")
+	await wait_seconds(1.0)
 	assert_lt(dummy.global_position.distance_to(Vector3(0, 0, -3)), 0.1, "it stays put")
 	assert_eq(beast.state.hp, beast.state.max_hp, "it never attacks")
-	assert_lt(dummy.state.hp, dummy.state.max_hp, "the beast walked over and hit it")
 
 
 func test_dummy_takes_no_orders() -> void:
+	var beast := _spawn(0, Vector3(0, 0, 3))
 	var dummy := _spawn_dummy(1, Vector3(0, 0, -3))
+	var specials: Array[AbilityData] = [Fx.ability(&"jab")]
+	dummy.state.species.specials = specials
 	_controller.order_move(dummy, Vector3(5, 0, 5))
 	assert_false(_controller.has_manual_order(dummy))
 	assert_false(_controller.order_dodge(dummy))
+	assert_false(_controller.order_ability(dummy, 0, beast))

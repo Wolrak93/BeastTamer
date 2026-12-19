@@ -153,9 +153,11 @@ func test_practice_battle_shows_the_damage_meter() -> void:
 	await wait_process_frames(2)
 	assert_string_contains(hud.get_damage_meter_panel().get_text(), "40")
 	assert_false(hud.get_damage_meter_panel().get_text().contains("80"), "only damage on dummies")
+	assert_false(scene.get_node("HelpOverlay/StatusLabel").visible, "the meter takes its place")
 
 
 func test_normal_battle_has_no_damage_meter() -> void:
 	var scene := await _spawn()
 	var hud: BattleHud = scene.find_children("*", "BattleHud", true, false)[0]
 	assert_false(hud.get_damage_meter_panel().visible)
+	assert_true(scene.get_node("HelpOverlay/StatusLabel").visible, "the trainer status shows")

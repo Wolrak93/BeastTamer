@@ -120,6 +120,7 @@ func test_battle_against_dummies_is_practice_and_does_not_end() -> void:
 	_manager.setup(_arena, _controller, [[Fx.species()], [Fx.dummy_species()]], config)
 	assert_true(_manager.is_practice())
 	await wait_seconds(0.3)
+	# A "lethal" hit on the only dummy must not end a practice battle either.
 	_manager.get_actors()[1].state.apply_damage(99999)
 	await wait_physics_frames(3)
 	assert_eq(_manager.get_phase(), BattleManager.Phase.FIGHTING)

@@ -5,7 +5,8 @@ extends Node3D
 ## commanded by the player (PlayerCommander), every other team by its AI trainer
 ## (EnemyCommander). With a trainer on every team it is an AI-vs-AI battle to watch.
 ## A battle against a team of training dummies is a practice battle: it never ends, and the
-## HUD shows a damage meter.
+## HUD shows a damage meter in place of the trainer status line (the trainer only commands
+## passive dummies there).
 ##
 ## Debug controls: T = cycle all trainers' difficulty (off / easy / normal / hard),
 ## Enter = restart, Esc = team select.
@@ -59,6 +60,7 @@ func _ready() -> void:
 	if _manager.is_practice():
 		_meter = DamageMeter.new()
 		_hud.show_damage_meter(0, 0.0)
+		_status_label.visible = false
 	_spawn_trainers()
 	if _player_team >= 0:
 		_spawn_player()
