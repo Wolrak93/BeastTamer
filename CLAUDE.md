@@ -16,7 +16,7 @@ LINTER/FORMATTER:  gdtoolkit (gdlint + gdformat)
 
 - Private project → remote alias `github-privat`, account Wolrak93,
   `git config user.email "joachimwingerning@gmail.com"` (already set locally).
-- GitHub remote: **not yet created** (user decision: later). Until then, skip pushes.
+- GitHub remote: `origin` → `git@github-privat:Wolrak93/BeastTamer.git` (private repo).
 
 ## COMMANDS (PowerShell, from project root)
 
