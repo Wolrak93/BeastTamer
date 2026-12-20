@@ -20,7 +20,7 @@ id = &"glutschwinge_basic"
 display_name = "Basic attack"
 damage_types = Array[int]([0])
 category = 1
-power = 9.0
+power = 10.0
 cooldown = 1.2
 
 [resource]

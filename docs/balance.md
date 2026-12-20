@@ -449,3 +449,31 @@ Beam nor Arc Bolt, and in nearly all of them Funkenwerk and Dornranke were the l
 the other's basic attack (Plant resists Lightning, Construct resists Piercing). Sap Mend or Self-Repair
 then outheals the rest. This is the type stalemate listed under the ROADMAP open questions (draw /
 time-limit rule), made worse by heals.
+
+### Round 4
+
+Changes:
+- Sap Mend heals 15 % instead of 20 % (above 60 % in every random run, part of the timeouts)
+- Dornranke 115/100/75/105/100/110/125/80/90 → 130/100/75/100/100/110/115/80/90
+  (Pre −5, Res −10 into HP)
+- Glutschwinge basic attack power 9 → 10
+
+| Beast | Default (2 runs) | Random (3 runs) |
+|---|---|---|
+| Felsbrecher | 57.5 | 61.7 |
+| Gezeitenschlund | 55.8 | 38.9 |
+| Dornranke | 52.5 | 58.9 |
+| Funkenwerk | 51.7 | 54.4 |
+| Aschmotte | 43.3 | 46.1 |
+| Glutschwinge | 39.2 | 38.9 |
+
+Battles: default 28.9 s, 0 timeouts; random 31.8 s, 1 timeout (Dornranke against Funkenwerk).
+Random outliers above 60 %: Root Grip 66, Taunt 65, Crystal Flash 65, Rallying Stomp 64, Shoulder
+Charge 64, Thorn Volley 64, Boulder Toss 63, Self-Repair 62, Sap Mend 61, Caustic Seed 61, Prism Beam
+61. Below 40 %: Wing Gust 33, Tidal Slam 35, Thunder Roar 35, Abyssal Gaze 37 and other Glutschwinge
+and Gezeitenschlund abilities.
+
+Result: Dornranke is back in band in both modes. Default battles are a little over the 28 s target:
+the HP moves of rounds 1, 3 and 4 add up. Gezeitenschlund is fine with its default loadout (50–56 %)
+but stays near 39 % with random loadouts (5 of 5 runs at or below 41 %). Its non-default pool
+abilities are weak.
