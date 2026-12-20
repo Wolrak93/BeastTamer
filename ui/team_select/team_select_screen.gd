@@ -45,6 +45,7 @@ var _level_pickers: Array[SpinBox] = [null, null]
 var _loadout: LoadoutPanel
 var _info: AbilityInfoBox
 var _fight: Button
+var _change_save: Button
 var _problem: Label
 
 
@@ -110,6 +111,10 @@ func get_info_box() -> AbilityInfoBox:
 
 func get_fight_button() -> Button:
 	return _fight
+
+
+func get_change_save_button() -> Button:
+	return _change_save
 
 
 func get_problem_text() -> String:
@@ -233,6 +238,12 @@ func _build_bottom() -> HBoxContainer:
 	row.add_child(_info)
 	var fight_box := VBoxContainer.new()
 	fight_box.alignment = BoxContainer.ALIGNMENT_END
+	_change_save = Button.new()
+	_change_save.text = "Change save"
+	# Without focus: Enter (FIGHT) must not press it.
+	_change_save.focus_mode = Control.FOCUS_NONE
+	_change_save.pressed.connect(_on_change_save)
+	fight_box.add_child(_change_save)
 	_problem = _make_label("", 14)
 	_problem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_problem.custom_minimum_size.x = FIGHT_SIZE.x
@@ -379,6 +390,12 @@ func _on_fight() -> void:
 		push_error("TeamSelectScreen: no GameSession to start the battle")
 		return
 	session.start_battle(_selection.to_battle_setup())
+
+
+func _on_change_save() -> void:
+	var session := get_node_or_null(SESSION_PATH)
+	if session != null:
+		session.go_to_save_select()
 
 
 func _make_label(text: String, font_size: int) -> Label:
