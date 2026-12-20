@@ -40,3 +40,13 @@ static func battle_xp(
 	if won:
 		total *= config.win_bonus
 	return roundi(total)
+
+
+## How far [param xp] has filled [param level] (the XP bar, spec §7.2): 0 at the level's total
+## XP, towards 1 just before the next level; always 1 at level 256.
+static func level_progress(xp: int, level: int, config: XpConfig) -> float:
+	if level >= StatFormula.MAX_LEVEL:
+		return 1.0
+	var start := total_xp(level, config)
+	var span := total_xp(level + 1, config) - start
+	return clampf(float(xp - start) / span, 0.0, 1.0)
