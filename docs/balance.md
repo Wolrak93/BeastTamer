@@ -477,3 +477,30 @@ Result: Dornranke is back in band in both modes. Default battles are a little ov
 the HP moves of rounds 1, 3 and 4 add up. Gezeitenschlund is fine with its default loadout (50–56 %)
 but stays near 39 % with random loadouts (5 of 5 runs at or below 41 %). Its non-default pool
 abilities are weak.
+
+### Round 5
+
+Changes:
+- `StatConfig.damage_scale` 0.67 → 0.70 (battles had grown to 28.9 s)
+- Glutschwinge 80/130/125/90/120/110/80/105/60 → 80/135/125/85/120/110/70/115/60
+  (Res −10, Pre −5 into Spd +10, Str +5)
+- Abyssal Gaze power 9 → 11 (new ability, below 40 % in random runs)
+
+| Beast | Default (2 runs) | Random (3 runs) |
+|---|---|---|
+| Funkenwerk | 58.3 | 55.0 |
+| Felsbrecher | 53.3 | 53.9 |
+| Dornranke | 53.3 | 58.9 |
+| Glutschwinge | 51.7 | 48.3 |
+| Gezeitenschlund | 42.5 | 42.8 |
+| Aschmotte | 40.8 | 37.8 |
+
+Battles: default 27.5 s, 0 timeouts; random 30.0 s, 3 timeouts. All three again end with Funkenwerk
+against Dornranke.
+Random outliers above 60 %: Caustic Seed 63, Sap Mend 61, Shoulder Charge 61, Thorn Volley 60. Below
+40 %: most Aschmotte abilities (Necrotic Dust 32 to Acid Bite 39), Frost Wave 37, Wing Gust 39.
+
+Result: every default target is met (40.8–58.3 %, 27.5 s, 0 timeouts). With random loadouts five
+beasts are in band. Aschmotte (37.8 %) is below 40 % for the first time; its five earlier random runs
+were 42–49 %, so this is not yet a repeated outlier. The random-mode timeouts remain: the Funkenwerk
+and Dornranke type stalemate is not fixed by heal and stat tuning.

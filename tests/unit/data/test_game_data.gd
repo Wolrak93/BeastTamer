@@ -6,7 +6,7 @@ const DUMMY_PATH := "res://data/dummy/training_dummy.tres"
 ## Combat model v2 spec §7.2: tuned base values (docs/balance.md), 900 in total per species.
 const BASE_VALUES := {
 	&"felsbrecher": [130, 130, 140, 80, 120, 60, 120, 60, 60],
-	&"glutschwinge": [80, 130, 125, 90, 120, 110, 80, 105, 60],
+	&"glutschwinge": [80, 135, 125, 85, 120, 110, 70, 115, 60],
 	&"gezeitenschlund": [105, 110, 120, 110, 110, 90, 120, 80, 55],
 	&"dornranke": [130, 100, 75, 100, 100, 110, 115, 80, 90],
 	&"funkenwerk": [110, 85, 100, 115, 125, 80, 75, 100, 110],
