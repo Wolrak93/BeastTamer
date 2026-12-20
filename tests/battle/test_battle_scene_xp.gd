@@ -8,6 +8,7 @@ const SCENE := preload("res://battle/battle_scene.tscn")
 const AI_VS_AI := preload("res://data/battles/ai_vs_ai.tres")
 const NORMAL_TRAINER := preload("res://data/trainers/normal.tres")
 const FELSBRECHER := preload("res://data/species/felsbrecher.tres")
+const GLUTSCHWINGE := preload("res://data/species/glutschwinge.tres")
 
 var _dir := ""
 var _original_slots: SaveSlots
@@ -96,5 +97,33 @@ func test_a_loss_without_defeated_enemies_gives_nothing() -> void:
 
 func test_ai_vs_ai_gives_no_xp_rows() -> void:
 	var scene := await _spawn(AI_VS_AI)
+	_end(scene, 1, 0)
+	assert_eq(_hud(scene).get_result_panel().get_reward_text(), "")
+
+
+func test_a_draw_counts_the_defeated_enemies_without_the_bonus() -> void:
+	var beast := GameSession.save_data.collection.find(1)
+	var before := beast.xp
+	var scene := await _spawn(_setup(5))
+	for actor in (scene.get_node("BattleManager") as BattleManager).get_actors():
+		actor.state.apply_damage(999999)
+	_end(scene, 0, BattleRules.DRAW)
+	var config := load(XpConfig.PATH) as XpConfig
+	assert_eq(beast.xp, before + XpRules.battle_xp(5, [5], false, config))
+
+
+func test_members_without_a_collection_beast_get_no_xp() -> void:
+	var setup := _setup(5)
+	setup.teams[0].members.append(TeamMember.of(GLUTSCHWINGE))
+	var scene := await _spawn(setup)
+	_end(scene, 1, 0)
+	var text := _hud(scene).get_result_panel().get_reward_text()
+	assert_eq(text.count(" XP"), 1, "only the collection beast gets a row")
+
+
+func test_no_xp_without_a_loaded_save() -> void:
+	var setup := _setup(5)
+	GameSession.save_data = null
+	var scene := await _spawn(setup)
 	_end(scene, 1, 0)
 	assert_eq(_hud(scene).get_result_panel().get_reward_text(), "")

@@ -5,12 +5,20 @@ extends RefCounted
 ## knocked out or not; enemies and training dummies never get or give any.
 
 
-## The beasts of [param team] in the resolved [param setup], in slot order; members without a
-## beast (setups from data/battles) are left out.
-static func team_beasts(setup: BattleSetup, team: int) -> Array[BeastInstance]:
+## The beasts of [param team] in the resolved [param setup] that [param collection] holds, in
+## slot order. Members without a beast (setups from data/battles) and the throw-away instances a
+## resolved setup gives members without a collection beast are left out: their XP could never be
+## kept. No collection (no save loaded) gives no beasts.
+static func team_beasts(
+	setup: BattleSetup, team: int, collection: Collection
+) -> Array[BeastInstance]:
 	var beasts: Array[BeastInstance] = []
+	if collection == null:
+		return beasts
 	for member in setup.teams[team].members:
-		if member != null and member.beast != null:
+		if member == null or member.beast == null:
+			continue
+		if collection.find(member.beast.id) == member.beast:
 			beasts.append(member.beast)
 	return beasts
 

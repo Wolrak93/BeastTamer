@@ -25,16 +25,31 @@ func _state(team: int, level: int, defeated: bool, species: BeastSpeciesData = n
 	return state
 
 
-func test_team_beasts_lists_the_beasts_in_slot_order() -> void:
+func test_team_beasts_lists_the_collection_beasts_in_slot_order() -> void:
 	var first := _beast(5)
 	var second := _beast(9)
+	var throw_away := _beast(7)
+	var collection := Collection.new()
+	collection.add(first)
+	collection.add(second)
 	var own := TeamSetup.new()
-	own.members.assign(
-		[TeamMember.of_beast(first), TeamMember.of(Fx.species()), TeamMember.of_beast(second)]
+	(
+		own
+		. members
+		. assign(
+			[
+				TeamMember.of_beast(first),
+				TeamMember.of(Fx.species()),
+				TeamMember.of_beast(throw_away),
+				TeamMember.of_beast(second),
+			]
+		)
 	)
 	var setup := Fx.battle_setup([own, Fx.team_setup(1, TrainerProfile.new())])
-	assert_eq(BattleRewards.team_beasts(setup, 0), [first, second] as Array[BeastInstance])
-	assert_eq(BattleRewards.team_beasts(setup, 1), [] as Array[BeastInstance], "no beasts")
+	var expected: Array[BeastInstance] = [first, second]
+	assert_eq(BattleRewards.team_beasts(setup, 0, collection), expected, "no throw-aways")
+	assert_eq(BattleRewards.team_beasts(setup, 1, collection), [] as Array[BeastInstance])
+	assert_eq(BattleRewards.team_beasts(setup, 0, null), [] as Array[BeastInstance], "no save")
 
 
 func test_defeated_levels_are_the_enemies_that_are_down() -> void:
