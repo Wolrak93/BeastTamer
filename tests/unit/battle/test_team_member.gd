@@ -38,3 +38,47 @@ func test_validator_checks_the_member_level() -> void:
 		assert_eq(errors.size(), 1, str(level))
 		if errors.size() == 1:
 			assert_string_contains(errors[0], "level")
+
+
+func _beast() -> BeastInstance:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var species := Fx.species_with_pool(&"glut", 6, 3)
+	return BeastInstance.create(species, 12, rng, StatConfig.new(), XpConfig.new())
+
+
+func test_a_beast_member_takes_species_level_and_name_from_the_beast() -> void:
+	var beast := _beast()
+	beast.nickname = "Ember"
+	var member := TeamMember.of_beast(beast)
+	assert_same(member.beast, beast)
+	assert_same(member.species, beast.species)
+	member.level = 99
+	assert_eq(member.get_level(), 12, "the beast's level wins")
+	assert_eq(member.get_display_name(), "Ember")
+
+
+func test_a_beast_member_fights_with_the_beast_loadout() -> void:
+	var beast := _beast()
+	beast.loadout.assign([beast.species.ability_pool[5]])
+	var member := TeamMember.of_beast(beast)
+	assert_eq(Fx.ids(member.get_loadout()), [&"glut_5"])
+	beast.loadout.clear()
+	assert_eq(Fx.ids(member.get_loadout()), Fx.ids(beast.species.specials), "empty = default")
+
+
+func test_the_chosen_loadout_is_the_array_to_edit() -> void:
+	var beast := _beast()
+	var member := TeamMember.of_beast(beast)
+	member.get_chosen_loadout().clear()
+	assert_true(beast.loadout.is_empty(), "edits reach the beast")
+	var plain := TeamMember.of(beast.species)
+	plain.get_chosen_loadout().append(beast.species.ability_pool[0])
+	assert_eq(plain.loadout.size(), 1)
+
+
+func test_a_species_member_keeps_its_own_level_and_name() -> void:
+	var member := TeamMember.of(Fx.species_with_pool(&"glut", 6, 3))
+	member.level = 40
+	assert_eq(member.get_level(), 40)
+	assert_eq(member.get_display_name(), "Test Beast")

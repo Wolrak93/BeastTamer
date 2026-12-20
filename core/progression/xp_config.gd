@@ -2,6 +2,9 @@ class_name XpConfig
 extends Resource
 ## Tunable XP values (Individual beasts spec §5). Live values: data/xp_config.tres.
 
+## The live values.
+const PATH := "res://data/xp_config.tres"
+
 @export_group("Curve")
 ## total_xp(level) = floor(curve_scale · level ^ curve_exponent) − floor(curve_scale) (spec §5.1).
 @export var curve_scale: float = 3.0
