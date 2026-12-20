@@ -67,3 +67,19 @@ func test_cooldown_values_must_make_sense() -> void:
 	assert_eq(_errors("cooldown_exponent", -0.1).size(), 1)
 	assert_eq(_errors("cooldown_min", 0.0).size(), 1)
 	assert_eq(_errors("cooldown_min", 1.3).size(), 1, "min above max")
+
+
+func test_training_defaults_match_the_spec() -> void:
+	var config := StatConfig.new()
+	assert_eq(config.training_max, 63)
+	assert_eq(config.training_last_level, 200)
+
+
+func test_training_max_must_be_a_valid_training_value() -> void:
+	assert_eq(_errors("training_max", -1).size(), 1)
+	assert_eq(_errors("training_max", 64).size(), 1)
+
+
+func test_training_last_level_must_be_a_valid_level() -> void:
+	assert_eq(_errors("training_last_level", 0).size(), 1)
+	assert_eq(_errors("training_last_level", 257).size(), 1)

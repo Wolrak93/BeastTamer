@@ -103,6 +103,16 @@ static func validate_stat_config(config: StatConfig) -> Array[String]:
 		errors.append("StatConfig: cooldown_exponent must not be negative")
 	if config.cooldown_min <= 0.0 or config.cooldown_min > config.cooldown_max:
 		errors.append("StatConfig: need 0 < cooldown_min <= cooldown_max")
+	if config.training_max < 0 or config.training_max > StatFormula.MAX_TRAINING:
+		errors.append("StatConfig: training_max must be 0-%d" % StatFormula.MAX_TRAINING)
+	var last_level := config.training_last_level
+	if last_level < StatFormula.MIN_LEVEL or last_level > StatFormula.MAX_LEVEL:
+		errors.append(
+			(
+				"StatConfig: training_last_level must be %d-%d"
+				% [StatFormula.MIN_LEVEL, StatFormula.MAX_LEVEL]
+			)
+		)
 	return errors
 
 

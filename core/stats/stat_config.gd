@@ -25,3 +25,9 @@ extends Resource
 @export var cooldown_exponent: float = 0.5
 @export var cooldown_min: float = 0.8
 @export var cooldown_max: float = 1.2
+
+@export_group("Training")
+## Most training points one stat can hold (Individual beasts spec §4.1).
+@export_range(0, 63) var training_max: int = 63
+## Last level whose level-up still gives a training point (spec §4.2): 199 points in total.
+@export_range(1, 256) var training_last_level: int = 200
