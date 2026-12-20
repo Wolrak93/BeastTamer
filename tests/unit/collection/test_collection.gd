@@ -44,6 +44,11 @@ func test_starts_at_a_given_next_id() -> void:
 	assert_eq(collection.add(_beast()), 17)
 
 
+func test_a_next_id_below_1_starts_at_1() -> void:
+	assert_eq(Collection.new(0).get_next_id(), 1)
+	assert_eq(Collection.new(-5).get_next_id(), 1)
+
+
 func test_a_beast_with_an_id_keeps_it_and_later_ids_start_above() -> void:
 	var collection := Collection.new()
 	assert_eq(collection.add(_beast(8)), 8)

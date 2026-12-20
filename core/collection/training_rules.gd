@@ -33,7 +33,7 @@ static func focus_order(species: BeastSpeciesData) -> Array[int]:
 ## stats of [method focus_order] one after another, each up to StatConfig.training_max (with the
 ## default config the fourth gets the last 10 points); points that fit nowhere are banked. The
 ## focus becomes the first of these stats below training_max, or the last one when all are full.
-## Replaces the beast's training, focus and banked points.
+## Replaces the beast's training values (in its existing array), focus and banked points.
 static func apply_automatic(beast: BeastInstance, config: StatConfig) -> void:
 	var training: Array[int] = []
 	training.resize(Stat.Type.size())
@@ -44,7 +44,7 @@ static func apply_automatic(beast: BeastInstance, config: StatConfig) -> void:
 		var points := mini(left, config.training_max)
 		training[stat] = points
 		left -= points
-	beast.training = training
+	beast.training.assign(training)
 	beast.banked_points = left
 	beast.focus = order[-1]
 	for stat in order:

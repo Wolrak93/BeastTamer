@@ -98,13 +98,21 @@ func test_automatic_training_banks_what_fits_nowhere() -> void:
 	assert_eq(_auto(100, config), [10, 10, 10, 10, 59, Stat.Type.AGILITY])
 
 
+func test_automatic_training_without_room_banks_everything() -> void:
+	var config := StatConfig.new()
+	config.training_max = 0
+	assert_eq(_auto(50, config), [0, 0, 0, 0, 49, Stat.Type.AGILITY])
+
+
 func test_automatic_training_replaces_earlier_training() -> void:
 	var beast := BeastInstance.new()
 	beast.species = _rock()
 	beast.level = 5
 	beast.training[Stat.Type.SPEED] = 20
 	beast.banked_points = 3
+	var training := beast.training
 	TrainingRules.apply_automatic(beast, StatConfig.new())
+	assert_same(beast.training, training, "the beast keeps its array")
 	assert_eq(beast.training[Stat.Type.SPEED], 0)
 	assert_eq(beast.training[Stat.Type.TOUGHNESS], 4)
 	assert_eq(beast.banked_points, 0)

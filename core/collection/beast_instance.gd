@@ -9,7 +9,8 @@ const TRAINING_BANKED := -1
 ## [method level_up] result: no training point (level above StatConfig.training_last_level).
 const NO_TRAINING := -2
 
-## Unique within a save slot, handed out by Collection.add; 0 = not in a collection.
+## Unique within a save slot, handed out by Collection.add; 0 = not in a collection. Only
+## Collection and the save serializer set it: changing it later breaks the collection's id rules.
 var id := 0
 var species: BeastSpeciesData
 ## Empty = show the species' display name.
@@ -67,7 +68,8 @@ func get_display_name() -> String:
 	return nickname if not nickname.is_empty() else species.display_name
 
 
-## The abilities this beast fights with: [member loadout], or the default loadout if empty.
+## The abilities this beast fights with: [member loadout], or the default loadout if empty. Read
+## only: the default loadout is the species' own array.
 func get_loadout() -> Array[AbilityData]:
 	return loadout if not loadout.is_empty() else species.specials
 
@@ -83,13 +85,14 @@ func set_focus(stat: int, config: StatConfig) -> void:
 
 
 ## Raises the level by one and hands out its training point (spec §4.2): to the focus stat, or to
-## the banked points when the focus is full; none above StatConfig.training_last_level. Returns the
-## Stat.Type that got the point, [constant TRAINING_BANKED] or [constant NO_TRAINING]. The caller
-## keeps the level below StatFormula.MAX_LEVEL.
+## the banked points when the focus is full; none when the new level adds nothing to
+## TrainingRules.budget (above StatConfig.training_last_level). Returns the Stat.Type that got the
+## point, [constant TRAINING_BANKED] or [constant NO_TRAINING]. The caller keeps the level below
+## StatFormula.MAX_LEVEL.
 func level_up(config: StatConfig) -> int:
 	assert(level < StatFormula.MAX_LEVEL, "Already at the highest level")
 	level += 1
-	if level > config.training_last_level:
+	if TrainingRules.budget(level, config) == TrainingRules.budget(level - 1, config):
 		return NO_TRAINING
 	if training[focus] < config.training_max:
 		training[focus] += 1
