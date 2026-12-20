@@ -88,9 +88,11 @@ func test_compute_uses_the_training_placeholder_when_only_ivs_are_given() -> voi
 
 
 func test_compute_derives_move_speed_from_the_real_speed() -> void:
-	var block := StatBlock.compute(BeastSpeciesData.new(), 128, StatConfig.new(), _values(31))
+	var config := StatConfig.new()
+	var neutral := StatBlock.compute(BeastSpeciesData.new(), 128, config)
+	var block := StatBlock.compute(BeastSpeciesData.new(), 128, config, _values(31))
 	assert_eq(block.get_value(Stat.Type.SPEED), 120)
-	assert_gt(block.move_speed, 4.4, "Speed 120 is above the reference 112")
+	assert_gt(block.move_speed, neutral.move_speed, "Speed 120 is above the reference 112")
 
 
 func test_dodge_reference_and_level_factor_ignore_the_ivs() -> void:
