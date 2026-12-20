@@ -142,3 +142,33 @@ func test_spawns_each_beast_at_its_level() -> void:
 	var actors := _manager.get_actors()
 	assert_eq(actors[0].state.stats.level, 140)
 	assert_eq(actors[1].state.stats.level, 90, "level 0 = the config's default level")
+
+
+func test_spawns_each_beast_with_its_ivs_and_training() -> void:
+	var stat_config := StatConfig.new()
+	var ivs: Array[int] = []
+	ivs.resize(Stat.Type.size())
+	ivs.fill(31)
+	var training: Array[int] = []
+	training.resize(Stat.Type.size())
+	training.fill(0)
+	training[Stat.Type.STRENGTH] = 63
+	var species := Fx.species()
+	_manager = BattleManager.new()
+	add_child_autofree(_manager)
+	var teams := [
+		[Combatant.new(species, 128, ivs, training)],
+		[Combatant.new(Fx.species(), 128)],
+	]
+	_manager.setup(_arena, _controller, teams, CombatConfig.new(), stat_config)
+	var actors := _manager.get_actors()
+	var expected := StatBlock.compute(species, 128, stat_config, ivs, training)
+	var neutral := StatBlock.compute(species, 128, stat_config)
+	for stat in Stat.all():
+		assert_eq(
+			actors[0].state.stats.get_value(stat), expected.get_value(stat), Stat.display_name(stat)
+		)
+	assert_eq(
+		actors[1].state.stats.get_value(Stat.Type.STRENGTH), neutral.get_value(Stat.Type.STRENGTH)
+	)
+	assert_gt(expected.get_value(Stat.Type.STRENGTH), neutral.get_value(Stat.Type.STRENGTH))
