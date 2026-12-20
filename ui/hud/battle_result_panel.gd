@@ -1,7 +1,7 @@
 class_name BattleResultPanel
 extends PanelContainer
-## End-of-battle screen in the middle: "Victory!" / "Defeat" / "Draw", the battle time and
-## a restart and a team select button.
+## End-of-battle screen in the middle: "Victory!" / "Defeat" / "Draw", the battle time,
+## the XP of every own beast (Individual beasts spec §7.2) and a restart and a team select button.
 
 signal restart_requested
 signal team_select_requested
@@ -17,9 +17,12 @@ const WIDTH := 360
 const TEAM_NAMES: Array[String] = ["Blue", "Red"]
 const BUTTON_COLOR := Color(0.2, 0.45, 0.85)
 const BUTTON_HOVER_COLOR := Color(0.3, 0.55, 0.95)
+const XP_BAR_HEIGHT := 10
+const LEVEL_UP_COLOR := Color(0.55, 0.9, 0.55)
 
 var _title: Label
 var _detail: Label
+var _rewards: VBoxContainer
 var _restart: Button
 var _team_select: Button
 
@@ -39,6 +42,10 @@ func _init() -> void:
 	column.add_child(_title)
 	_detail = _make_label(18)
 	column.add_child(_detail)
+	_rewards = VBoxContainer.new()
+	_rewards.add_theme_constant_override("separation", 6)
+	_rewards.visible = false
+	column.add_child(_rewards)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 12)
@@ -64,6 +71,52 @@ func show_result(winner: int, player_team: int, fight_seconds: float) -> void:
 		_set_title("Defeat", COLOR_DEFEAT)
 	_detail.text = "Battle time %s" % format_time(fight_seconds)
 	visible = true
+
+
+## One row per beast of [param beasts] (slot order) with its [param results] entry: "Name  +N XP",
+## the XP bar of its current level (XpRules.level_progress) and the level-up line, if any.
+## Replaces rows shown before.
+func show_rewards(
+	beasts: Array[BeastInstance], results: Array[LevelUpResult], xp_config: XpConfig
+) -> void:
+	for child in _rewards.get_children():
+		_rewards.remove_child(child)
+		child.queue_free()
+	for index in beasts.size():
+		var beast := beasts[index]
+		var result := results[index]
+		var row := VBoxContainer.new()
+		row.add_child(_make_line("%s  +%d XP" % [beast.get_display_name(), result.xp_gained]))
+		var bar := ProgressBar.new()
+		bar.min_value = 0.0
+		bar.max_value = 1.0
+		bar.step = 0.0
+		bar.show_percentage = false
+		bar.custom_minimum_size.y = XP_BAR_HEIGHT
+		bar.value = XpRules.level_progress(beast.xp, beast.level, xp_config)
+		row.add_child(bar)
+		var summary := result.get_summary()
+		if summary != "":
+			var line := _make_line(summary)
+			line.add_theme_color_override("font_color", LEVEL_UP_COLOR)
+			row.add_child(line)
+		_rewards.add_child(row)
+	_rewards.visible = not beasts.is_empty()
+
+
+## The text of every reward row, one line per label; "" without rewards.
+func get_reward_text() -> String:
+	var lines := PackedStringArray()
+	for label: Label in _rewards.find_children("*", "Label", true, false):
+		lines.append(label.text)
+	return "\n".join(lines)
+
+
+## The XP bars of the reward rows, in row order.
+func get_xp_bars() -> Array[ProgressBar]:
+	var bars: Array[ProgressBar] = []
+	bars.assign(_rewards.find_children("*", "ProgressBar", true, false))
+	return bars
 
 
 func get_title() -> String:
@@ -125,4 +178,10 @@ func _make_label(font_size: int) -> Label:
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_constant_override("outline_size", 6)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	return label
+
+
+func _make_line(text: String) -> Label:
+	var label := _make_label(16)
+	label.text = text
 	return label
