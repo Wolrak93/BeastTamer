@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="XpConfig" format=3]
+
+[ext_resource type="Script" path="res://core/progression/xp_config.gd" id="1_xpcfg"]
+
+[resource]
+script = ExtResource("1_xpcfg")

@@ -116,6 +116,28 @@ static func validate_stat_config(config: StatConfig) -> Array[String]:
 	return errors
 
 
+static func validate_xp_config(config: XpConfig) -> Array[String]:
+	var errors: Array[String] = []
+	if config.curve_scale <= 0.0:
+		errors.append("XpConfig: curve_scale must be > 0")
+	elif not _xp_curve_rises(config):
+		errors.append("XpConfig: every level must need more XP than the one before")
+	if config.xp_per_level <= 0.0:
+		errors.append("XpConfig: xp_per_level must be > 0")
+	if config.ratio_exponent < 0.0:
+		errors.append("XpConfig: ratio_exponent must not be negative")
+	if config.ratio_min <= 0.0 or config.ratio_min > config.ratio_max:
+		errors.append("XpConfig: need 0 < ratio_min <= ratio_max")
+	if config.win_bonus < 1.0:
+		errors.append("XpConfig: win_bonus must be >= 1")
+	var level := config.starter_level
+	if level < StatFormula.MIN_LEVEL or level > StatFormula.MAX_LEVEL:
+		errors.append(
+			"XpConfig: starter_level must be %d-%d" % [StatFormula.MIN_LEVEL, StatFormula.MAX_LEVEL]
+		)
+	return errors
+
+
 static func validate_trainer_profile(profile: TrainerProfile) -> Array[String]:
 	var errors: Array[String] = []
 	var label := "TrainerProfile '%s'" % profile.id
@@ -428,3 +450,11 @@ static func _has_duplicates(values: Array) -> bool:
 			return true
 		seen[value] = true
 	return false
+
+
+## Whether every level needs more XP than the level before it.
+static func _xp_curve_rises(config: XpConfig) -> bool:
+	for level in range(StatFormula.MIN_LEVEL + 1, StatFormula.MAX_LEVEL + 1):
+		if XpRules.total_xp(level, config) <= XpRules.total_xp(level - 1, config):
+			return false
+	return true
