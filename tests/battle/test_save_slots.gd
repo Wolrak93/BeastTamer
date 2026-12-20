@@ -45,6 +45,7 @@ func test_create_writes_a_new_game() -> void:
 	assert_eq(info.beast_count, 6)
 	assert_eq(info.highest_level, 5)
 	assert_eq(info.played_at, 7000)
+	assert_eq(_warnings, [] as Array[String], "the real roster saves and loads cleanly")
 
 
 func test_create_refuses_a_slot_that_holds_a_file() -> void:
@@ -59,6 +60,7 @@ func test_load_returns_what_was_written() -> void:
 	assert_eq(loaded.collection.size(), save.collection.size())
 	assert_eq(loaded.collection.find(1).get_ivs(), save.collection.find(1).get_ivs())
 	assert_eq(loaded.team, save.team)
+	assert_eq(_warnings, [] as Array[String], "the real roster saves and loads cleanly")
 
 
 func test_write_sets_played_at() -> void:
@@ -85,3 +87,14 @@ func test_delete() -> void:
 	_slots.create(2, 2, 7000, _rng())
 	assert_eq(_slots.delete(2), OK)
 	assert_eq(_slots.get_info(2).state, SlotInfo.State.EMPTY)
+
+
+func test_slot_info_is_quiet_and_loading_reports_invalid_json() -> void:
+	var file := FileAccess.open(_slots.store.slot_path(1), FileAccess.WRITE)
+	file.store_string("{broken")
+	file.close()
+	assert_eq(_slots.get_info(1).state, SlotInfo.State.CORRUPT)
+	assert_eq(_warnings, [] as Array[String], "looking at a slot reports nothing")
+	assert_null(_slots.load_save(1))
+	assert_eq(_warnings.size(), 1)
+	assert_string_contains(_warnings[0], "JSON")

@@ -113,3 +113,42 @@ func test_team_ids_not_in_the_collection_become_empty_slots() -> void:
 	var loaded := _load(data)
 	assert_eq(loaded.team, [2, 0, 0] as Array[int])
 	assert_eq(_warnings.size(), 2)
+
+
+func test_a_schema_version_that_is_a_list_is_corrupt_not_a_script_error() -> void:
+	assert_null(_load({"schema_version": [], "beasts": []}))
+	assert_null(_load({"schema_version": [1, 2], "beasts": []}))
+	assert_null(_load({"schema_version": [1], "beasts": []}))
+	assert_eq(_warnings.size(), 3)
+
+
+func test_team_entries_that_are_lists_become_empty_slots() -> void:
+	var data := SaveSerializer.to_data(_save())
+	data["team"] = [[], [1, 2], 1]
+	var loaded := _load(data)
+	assert_eq(loaded.team, [0, 0, 1] as Array[int])
+	assert_eq(_warnings.size(), 2)
+
+
+func test_a_beast_twice_in_the_team_keeps_the_first_slot() -> void:
+	var data := SaveSerializer.to_data(_save())
+	data["team"] = [1, 1, 2]
+	var loaded := _load(data)
+	assert_eq(loaded.team, [1, 0, 2] as Array[int])
+	assert_eq(_warnings.size(), 1)
+
+
+func test_a_team_that_is_not_a_list_is_reported() -> void:
+	var data := SaveSerializer.to_data(_save())
+	data["team"] = "1,2"
+	var loaded := _load(data)
+	assert_eq(loaded.team, [] as Array[int])
+	assert_eq(_warnings.size(), 1)
+
+
+func test_ids_of_raw_entries_stay_reserved() -> void:
+	var data := SaveSerializer.to_data(_save())
+	data.erase("next_id")
+	data["beasts"].append({"id": 9, "species": "gone"})
+	var loaded := _load(data)
+	assert_eq(loaded.collection.get_next_id(), 10)

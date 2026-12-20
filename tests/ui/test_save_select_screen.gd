@@ -102,3 +102,23 @@ func test_format_time_gives_date_and_minutes() -> void:
 	assert_eq(text.length(), 16)
 	assert_eq(text[4], "-")
 	assert_eq(text[10], " ")
+
+
+func test_cancelling_the_delete_keeps_the_save() -> void:
+	GameSession.new_game(3)
+	await _open()
+	_screen.get_slot_card(3).get_delete_button().pressed.emit()
+	_screen.get_confirm_dialog().canceled.emit()
+	_screen.get_confirm_dialog().confirmed.emit()
+	assert_eq(GameSession.slots.get_info(3).state, SlotInfo.State.OK)
+
+
+func test_a_failed_new_game_is_shown_and_the_card_refreshed() -> void:
+	await _open()
+	# The slot fills behind the screen's back, so the card still offers New game.
+	_write_corrupt(1)
+	_screen.get_slot_card(1).get_new_game_button().pressed.emit()
+	assert_eq(_targets, [])
+	assert_string_contains(_screen.get_status_text(), "Slot 1")
+	assert_true(_screen.get_slot_card(1).get_delete_button().visible)
+	assert_false(_screen.get_slot_card(1).get_new_game_button().visible)

@@ -27,14 +27,16 @@ func _init(
 	warning_sink = _push_warning
 
 
-## The state and summary of slot [param slot].
+## The state and summary of slot [param slot]. Quiet: load warnings are reported when the save is
+## loaded to be played (see [method load_save]), not on every look at the slot.
 func get_info(slot: int) -> SlotInfo:
 	var info := SlotInfo.new()
 	info.slot = slot
 	if not store.has_save(slot):
 		info.state = SlotInfo.State.EMPTY
 		return info
-	var save := load_save(slot)
+	var ignored: Array[String] = []
+	var save := _load(slot, ignored)
 	if save == null:
 		info.state = SlotInfo.State.CORRUPT
 		return info
@@ -51,9 +53,7 @@ func load_save(slot: int) -> SaveData:
 	if not store.has_save(slot):
 		return null
 	var warnings: Array[String] = []
-	var save := SaveSerializer.from_data(
-		store.read(slot), _species_by_id, _stat_config, _xp_config, warnings
-	)
+	var save := _load(slot, warnings)
 	for warning in warnings:
 		warning_sink.call("Save slot %d: %s" % [slot, warning])
 	return save
@@ -78,6 +78,15 @@ func write(slot: int, save: SaveData, now: int) -> Error:
 
 func delete(slot: int) -> Error:
 	return store.delete(slot)
+
+
+## The save in slot [param slot] (which holds a file), or null; problems go to [param warnings].
+func _load(slot: int, warnings: Array[String]) -> SaveData:
+	var data: Variant = store.read(slot)
+	if data == null:
+		warnings.append("the file cannot be read or holds no JSON object")
+		return null
+	return SaveSerializer.from_data(data, _species_by_id, _stat_config, _xp_config, warnings)
 
 
 func _push_warning(text: String) -> void:

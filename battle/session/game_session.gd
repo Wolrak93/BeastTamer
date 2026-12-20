@@ -42,8 +42,12 @@ func go_to_team_select() -> void:
 	_change_scene(TEAM_SELECT_SCENE)
 
 
-## Leaves the current scene for the save select screen.
+## Saves and closes the active slot, then leaves the current scene for the save select screen.
 func go_to_save_select() -> void:
+	save()
+	active_slot = 0
+	save_data = null
+	battle_setup = null
 	replay_setup = null
 	_change_scene(SAVE_SELECT_SCENE)
 
@@ -117,7 +121,9 @@ func _open(slot: int, save: SaveData) -> void:
 
 func _team_size() -> int:
 	var setup := load(DEFAULT_SETUP) as BattleSetup
-	return setup.teams[maxi(setup.get_player_team(), 0)].members.size()
+	var player := setup.get_player_team()
+	assert(player >= 0, "%s has no player team" % DEFAULT_SETUP)
+	return setup.teams[maxi(player, 0)].members.size()
 
 
 func _now() -> int:

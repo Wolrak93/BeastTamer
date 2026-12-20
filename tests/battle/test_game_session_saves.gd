@@ -92,3 +92,31 @@ func test_go_to_save_select() -> void:
 	GameSession.go_to_save_select()
 	assert_null(GameSession.replay_setup)
 	assert_eq(_targets, [GameSession.SAVE_SELECT_SCENE])
+
+
+func test_go_to_save_select_saves_and_closes_the_active_slot() -> void:
+	GameSession.new_game(2)
+	GameSession.save_data.collection.find(1).nickname = "Kept"
+	GameSession.battle_setup = BattleSetup.new()
+	GameSession.go_to_save_select()
+	assert_eq(GameSession.active_slot, 0)
+	assert_null(GameSession.save_data)
+	assert_null(GameSession.battle_setup)
+	assert_eq(GameSession.slots.load_save(2).collection.find(1).nickname, "Kept")
+
+
+func test_continue_clears_the_previous_battle() -> void:
+	GameSession.new_game(1)
+	GameSession.battle_setup = BattleSetup.new()
+	GameSession.replay_setup = BattleSetup.new()
+	GameSession.continue_game(1)
+	assert_null(GameSession.battle_setup)
+	assert_null(GameSession.replay_setup)
+
+
+func test_deleting_another_slot_keeps_the_active_one() -> void:
+	GameSession.new_game(1)
+	GameSession.new_game(2)
+	assert_eq(GameSession.delete_slot(1), OK)
+	assert_eq(GameSession.active_slot, 2)
+	assert_not_null(GameSession.save_data)

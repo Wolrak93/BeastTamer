@@ -88,3 +88,33 @@ func test_delete_removes_the_save() -> void:
 	assert_eq(_store.delete(3), OK)
 	assert_false(_store.has_save(3))
 	assert_eq(_store.delete(3), OK, "nothing to delete is fine")
+
+
+func test_a_half_written_temp_file_is_removed_not_promoted() -> void:
+	_write_text(_store.slot_path(2) + SaveStore.TEMP_SUFFIX, '{"saved": tr')
+	assert_false(_store.has_save(2))
+	assert_false(FileAccess.file_exists(_store.slot_path(2) + SaveStore.TEMP_SUFFIX))
+
+
+func test_the_slot_file_wins_over_a_stale_temp_file() -> void:
+	_store.write(1, {"round": 1})
+	_write_text(_store.slot_path(1) + SaveStore.TEMP_SUFFIX, '{"round": 0}')
+	assert_eq(_store.read(1), {"round": 1.0})
+
+
+func test_delete_also_removes_a_left_over_temp_file() -> void:
+	_store.write(1, {"round": 1})
+	_write_text(_store.slot_path(1) + SaveStore.TEMP_SUFFIX, '{"round": 0}')
+	assert_eq(_store.delete(1), OK)
+	assert_false(_store.has_save(1))
+	assert_false(FileAccess.file_exists(_store.slot_path(1) + SaveStore.TEMP_SUFFIX))
+
+
+func test_a_failed_write_keeps_the_old_save() -> void:
+	_store.write(1, {"round": 1})
+	# A directory where the temp file should go makes the write fail.
+	var blocker := _store.slot_path(1) + SaveStore.TEMP_SUFFIX
+	DirAccess.make_dir_absolute(blocker)
+	assert_ne(_store.write(1, {"round": 2}), OK)
+	DirAccess.remove_absolute(blocker)
+	assert_eq(_store.read(1), {"round": 1.0})

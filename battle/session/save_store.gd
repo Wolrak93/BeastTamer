@@ -31,25 +31,29 @@ func has_save(slot: int) -> bool:
 func read(slot: int) -> Variant:
 	if not has_save(slot):
 		return null
-	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(slot_path(slot))) != OK:
-		return null
-	return json.data if json.data is Dictionary else null
+	return _read_object(slot_path(slot))
 
 
 ## Writes [param data] to slot [param slot]: into a temp file with full float precision, which then
-## replaces the slot file. OK or the error.
+## replaces the slot file. The temp file is read back first: a failed or partial write (e.g. a full
+## disk) is removed and returned as an error, so it never replaces a good save. OK or the error.
 func write(slot: int, data: Dictionary) -> Error:
 	var error := DirAccess.make_dir_recursive_absolute(_dir)
 	if error != OK:
 		return error
 	var path := slot_path(slot)
 	var temp := path + TEMP_SUFFIX
+	var text := JSON.stringify(data, "\t", false, true)
 	var file := FileAccess.open(temp, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(data, "\t", false, true))
+	var stored := file.store_string(text)
+	error = file.get_error()
 	file.close()
+	# close() reports nothing, so the file is compared with what was meant to be in it.
+	if not stored or error != OK or FileAccess.get_file_as_string(temp) != text:
+		DirAccess.remove_absolute(temp)
+		return error if error != OK else ERR_FILE_CANT_WRITE
 	return DirAccess.rename_absolute(temp, path)
 
 
@@ -64,10 +68,23 @@ func delete(slot: int) -> Error:
 
 
 ## A temp file without its slot file is a write that stopped after the old file was removed (a
-## rename may remove the target before moving): the temp file is the newest save, so it becomes the
-## slot file.
+## rename may remove the target before moving): when it holds a JSON object it is the newest save
+## and becomes the slot file; otherwise it is a write that stopped halfway and is removed.
 func _recover(slot: int) -> void:
 	var path := slot_path(slot)
 	var temp := path + TEMP_SUFFIX
-	if not FileAccess.file_exists(path) and FileAccess.file_exists(temp):
+	if FileAccess.file_exists(path) or not FileAccess.file_exists(temp):
+		return
+	if _read_object(temp) != null:
 		DirAccess.rename_absolute(temp, path)
+	else:
+		DirAccess.remove_absolute(temp)
+
+
+## The JSON object in [param file_path], or null when the file cannot be read or holds no JSON
+## object.
+func _read_object(file_path: String) -> Variant:
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(file_path)) != OK:
+		return null
+	return json.data if json.data is Dictionary else null

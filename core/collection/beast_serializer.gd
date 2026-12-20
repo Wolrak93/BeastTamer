@@ -4,6 +4,9 @@ extends RefCounted
 ## value the beast's rules depend on and adds a line per repair to a warnings list. An entry that
 ## cannot become a beast (unknown species, no id > 0) gives null; the caller keeps it raw.
 
+## Bound for [method to_int]: larger floats would wrap around when converted to int.
+const INT_LIMIT := 9.0e18
+
 
 static func to_data(beast: BeastInstance) -> Dictionary:
 	var loadout := []
@@ -63,23 +66,23 @@ static func from_data(
 	return beast
 
 
-## [param raw] as an int when it is an int or a finite float (JSON numbers are floats); else
-## [param fallback].
+## [param raw] as an int when it is an int or a finite float (JSON numbers are floats), kept within
+## ±INT_LIMIT; else [param fallback].
 static func to_int(raw: Variant, fallback: int) -> int:
 	if (raw is int or raw is float) and is_finite(float(raw)):
-		return int(raw)
+		return int(clampf(float(raw), -INT_LIMIT, INT_LIMIT)) if raw is float else raw
 	return fallback
 
 
-## data[key] as an int clamped to low..high; a missing, non-numeric or out-of-range value adds a
-## warning.
+## data[key] as an int clamped to low..high; a missing, non-numeric, fractional or out-of-range
+## value adds a warning.
 static func _read_int(
 	data: Dictionary, key: String, low: int, high: int, label: String, warnings: Array[String]
 ) -> int:
 	var raw: Variant = data.get(key)
 	var value := to_int(raw, low)
 	var clamped := clampi(value, low, high)
-	if not (raw is int or raw is float) or clamped != value:
+	if not (raw is int or raw is float) or float(raw) != value or clamped != value:
 		warnings.append("%s: %s %s replaced by %d" % [label, key, raw, clamped])
 	return clamped
 
@@ -98,10 +101,11 @@ static func _read_training(
 			"%s: training has %d values, expected %d" % [label, values.size(), Stat.Type.size()]
 		)
 	for stat in Stat.all():
-		var value: int = to_int(values[stat], 0) if stat < values.size() else 0
+		var raw_value: Variant = values[stat] if stat < values.size() else 0
+		var value := to_int(raw_value, 0)
 		beast.training[stat] = clampi(value, 0, config.training_max)
-		if beast.training[stat] != value:
-			warnings.append("%s: training value %d clamped" % [label, value])
+		if beast.training[stat] != value or not (raw_value is int or raw_value is float):
+			warnings.append("%s: training value %s replaced" % [label, raw_value])
 	var focus := to_int(data.get("focus"), -1)
 	if focus < 0 or focus >= Stat.Type.size():
 		warnings.append("%s: focus %s replaced" % [label, data.get("focus")])
@@ -110,6 +114,8 @@ static func _read_training(
 	var budget := TrainingRules.budget(beast.level, config)
 	beast.banked_points = _read_int(data, "banked_points", 0, budget, label, warnings)
 	_fit_to_budget(beast, budget, label, warnings)
+	# Banked points belong in the focus while it has room (spec §4.2).
+	beast.set_focus(beast.focus, config)
 
 
 ## Makes sum(training) + banked_points equal [param budget] (spec §6.4): surplus points come off the

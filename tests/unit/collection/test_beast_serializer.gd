@@ -121,13 +121,42 @@ func test_surplus_training_comes_off_the_banked_points_then_the_highest_value() 
 	assert_eq(loaded.training[Stat.Type.HP], 4, "level 5: budget 4")
 
 
-func test_missing_training_points_are_banked() -> void:
+func test_missing_training_points_flow_into_the_focus() -> void:
 	var data := BeastSerializer.to_data(_beast(50))
 	data["training"] = [0, 0, 0, 0, 0, 0, 0, 0, 0]
 	data["banked_points"] = 0
+	data["focus"] = Stat.Type.HP
 	var loaded := _load(data)
-	assert_eq(loaded.banked_points, 49)
+	assert_eq(loaded.training[Stat.Type.HP], 49)
+	assert_eq(loaded.banked_points, 0)
 	assert_eq(_warnings.size(), 1)
+
+
+func test_missing_training_points_stay_banked_when_the_focus_is_full() -> void:
+	var data := BeastSerializer.to_data(_beast(100))
+	data["training"] = [63, 0, 0, 0, 0, 0, 0, 0, 0]
+	data["banked_points"] = 0
+	data["focus"] = Stat.Type.HP
+	var loaded := _load(data)
+	assert_eq(loaded.training[Stat.Type.HP], 63)
+	assert_eq(loaded.banked_points, 36, "level 100: budget 99")
+
+
+func test_huge_and_fractional_numbers_are_clamped_and_reported() -> void:
+	var huge := _load(_data({"level": 1e20, "xp": 1e300}))
+	assert_eq(huge.level, 256)
+	assert_eq(huge.xp, 9536061)
+	_warnings.clear()
+	var fractional := _load(_data({"level": 5.7}))
+	assert_eq(fractional.level, 5)
+	assert_eq(_warnings.size(), 1)
+
+
+func test_a_training_value_that_is_not_a_number_is_reported() -> void:
+	var training := ["x", 4, 0, 0, 0, 0, 0, 0, 0]
+	var loaded := _load(_data({"training": training, "focus": Stat.Type.STRENGTH}))
+	assert_eq(loaded.training[Stat.Type.HP], 0)
+	assert_gt(_warnings.size(), 0)
 
 
 func test_loadout_drops_unknown_duplicate_and_extra_entries() -> void:
@@ -154,3 +183,5 @@ func test_to_int_accepts_ints_and_finite_floats() -> void:
 	assert_eq(BeastSerializer.to_int("5", -1), -1)
 	assert_eq(BeastSerializer.to_int(null, -1), -1)
 	assert_eq(BeastSerializer.to_int(INF, -1), -1)
+	assert_eq(BeastSerializer.to_int(1e20, -1), int(BeastSerializer.INT_LIMIT))
+	assert_eq(BeastSerializer.to_int(-1e20, -1), -int(BeastSerializer.INT_LIMIT))
