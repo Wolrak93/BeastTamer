@@ -219,6 +219,13 @@ about level 20). There is no cap per battle.
 | Team beast id not in the collection | Its team slot stays empty |
 | Values out of range (level, training, allele) | Clamped on load, with a warning. `Allele` clamps silently (and turns NaN into 0), so the serializer checks the raw value before it builds the allele, to log the warning |
 
+The serializer is the one place that normalises loaded data: IVs come only from the genome, a stat
+group with a gene count other than `GeneGroups.STAT_GENES` is logged as out-of-range data, and
+training is turned into exactly nine clamped values. JSON gives untyped arrays of floats, so they
+are converted with `Array[int].assign()` before they reach `Combatant` or `StatBlock`, whose
+`Array[int]` parameters would otherwise fail at runtime. `StatBlock.compute` checks the array sizes
+only with `assert`, which release builds strip.
+
 ### 6.5 Autosave
 
 `GameSession.save()` is called after every battle that gave XP, after every change in the collection
@@ -289,6 +296,8 @@ Save select (new main scene)
 - The own level control is removed: every beast has its own level. The enemy keeps its level
   control, which starts at the rounded average level of the own team when the screen opens.
 - Loadout editing works as today, writes to the beast and triggers an autosave.
+- The stat preview of the info box uses the beast's IVs and training (today it uses the
+  placeholders), so it matches the battle.
 - New buttons: "Collection" and "Change save".
 - With fewer beasts than team slots, slots stay empty and FIGHT stays disabled ("Fill every slot").
 
