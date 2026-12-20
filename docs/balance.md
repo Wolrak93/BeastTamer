@@ -386,3 +386,34 @@ roster, because only Glutschwinge deals Fire damage. Its new weaknesses meet man
 (×2.25 with Dragon) from Frost Wave, Chilling Mist and Chill Touch, and Water from Gezeitenschlund's
 basic attack, Water Jet and Tidal Slam. The type values stay as they are (playtest-driven), so the
 base values have to make up for it.
+
+### Round 2
+
+Changes:
+- Glutschwinge 100/125/110/90/115/115/90/100/55 → 80/130/125/90/120/110/80/105/60
+  (HP −20, Res −10, Wil −5 into Tou +15, Str/Agi/Spd/Ref +5)
+- Dornranke Pre 115 → 110, Str 80 → 85; Funkenwerk Pre 120 → 115, Wil 75 → 80. Strength and
+  Willpower are unused by these two beasts' default loadouts, so this is a nerf that does not make
+  battles longer.
+
+| Beast | Default (2 runs) | Random (3 runs) |
+|---|---|---|
+| Dornranke | 62.5 | 58.9 |
+| Felsbrecher | 53.3 | 59.4 |
+| Gezeitenschlund | 50.0 | 33.3 |
+| Aschmotte | 48.3 | 46.1 |
+| Funkenwerk | 45.0 | 56.7 |
+| Glutschwinge | 40.8 | 42.2 |
+
+Battles: default 27.8 s, 0 timeouts; random 33.9 s, 3 timeouts. In all three, Funkenwerk is left
+against a beast that resists Lightning (Felsbrecher, Dornranke) and outheals its damage.
+Random outliers above 60 %: Sap Mend 67, Caustic Seed 66, Spore Cloud 64, Rock Smash 63, Rallying Stomp
+63, Arc Bolt 63, Shoulder Charge 63, Self-Repair 62. Below 40 %: every Gezeitenschlund ability
+(Water Jet 32, Abyssal Gaze 31, Frost Wave 29, Chilling Mist 28 and others), Thunder Roar 39, Solar
+Flare 39, Fire Breath 37.
+
+Result: Glutschwinge moved up (41 / 42 %). Funkenwerk dropped 16 points in default after a small nerf;
+the random run (57 %) suggests that is mostly noise. Gezeitenschlund is below 40 % with random
+loadouts for the third run in a row (39, 40, 33): its pool spreads over all three categories and its
+base values sit in HP (135), the stat that matters least. Sap Mend and Self-Repair are above 60 % in
+every run and take part in the timeouts.
