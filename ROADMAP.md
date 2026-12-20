@@ -10,6 +10,7 @@ Design specs:
 - Cycle 1: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md`
 - Cycle 2: `docs/superpowers/specs/2026-12-18-team-building-design.md`
 - Cycle 3.1: `docs/superpowers/specs/2026-12-19-combat-model-v2-design.md`
+- Cycle 3.2: `docs/superpowers/specs/2026-12-20-individual-beasts-design.md`
 
 ## Development Cycles
 
@@ -52,12 +53,19 @@ Split into four sub-projects, each with its own spec and plan.
 * [x] Beast level UI — level per team and stat display in team select
 * [x] Stat balancing — balance runs at level 128 and with a level gap, tuning pass
 
-#### 3.2 Individual beasts (spec to be written)
+#### 3.2 Individual beasts (spec: `docs/superpowers/specs/2026-12-20-individual-beasts-design.md`)
 
-* [ ] Beast instances instead of species copies; saved collection
-* [ ] Genome from which IVs are computed
-* [ ] Levels 1–256 and XP from battles
-* [ ] Training focus (a simple replacement for Pokémon EVs)
+* [ ] Genome — alleles (active + recessive, 0–8), gene groups, 4 genes per stat, IVs 0–31;
+  stat block takes IVs and training
+* [ ] Beast instance — training focus (1 point per level-up up to level 200, max 63 per stat),
+  automatic distribution, collection
+* [ ] XP & progression — XP curve (levels 1–256, ~400 battles), XP per defeated enemy, level-ups
+* [ ] Save system — versioned JSON, 3 save slots, save select as main scene, starter collection (level 5)
+* [ ] Team select from collection — own beasts from the collection, throw-away enemy instances,
+  enemy level from the own average
+* [ ] Battle XP — XP after battle, result panel with level-ups, autosave
+* [ ] Collection screen — details, focus, rename, release; generator and allele view in debug builds
+* [ ] Progression balancing — balance runs with random genomes, at level 5 and with a level gap
 
 #### 3.3 Breeding (spec to be written)
 
@@ -76,7 +84,8 @@ Split into four sub-projects, each with its own spec and plan.
 
 ## Open Questions
 
-- Cycle 3.2–3.4 details: genome model, training focus, seal stones (brainstorm per sub-project)
+- Cycle 3.3–3.4 details: broken genes and their effect, size/colour genes, seal stones (brainstorm per
+  sub-project)
 - Final type values (playtest-driven)
 - Draw / time-limit rule for battles where no side can deal damage (immunities, e.g. an all-Lightning
   loadout against a Charged beast)

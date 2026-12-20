@@ -1,0 +1,336 @@
+# BeastTamer — Individual Beasts Design (Cycle 3, sub-project 2)
+
+Date: 2026-12-20 · Status: approved by user in brainstorming, written spec awaiting review ·
+Builds on: `2026-12-19-combat-model-v2-design.md` (Cycle 3.1)
+
+## 1. Goal
+
+Beasts stop being species copies and become individuals: each beast in the player's collection has its
+own genome (from which its IVs come), its own level and XP, its own training and its own loadout. The
+collection is saved in one of three save slots.
+
+The Cycle 3.1 stat formula stays unchanged. Its IV and training placeholders (`StatConfig.iv_placeholder`,
+`training_placeholder`) get real values per beast.
+
+Out of scope for this sub-project:
+- breeding, inheritance, broken genes in play, size / colour / shininess genes (sub-project 3). The genome
+  model is built so that they fit in later (§3).
+- catching beasts and wild encounters (sub-project 4). Until then, beasts come from a starter collection
+  and a debug-only generator (§7).
+- a gene analysis that reveals alleles to the player (possible later, Cycle 4)
+
+## 2. Decisions
+
+| Topic | Decision |
+|---|---|
+| Source of beasts | Starter collection (one beast per species) plus a generator for development |
+| Enemy beasts | Throw-away instances per battle: chosen species and level, random genome, automatic training for their level |
+| Gene | A pair of alleles: one active (expressed) and one recessive (only inherited) |
+| Allele | A float, 0 ≤ value < 8, and a `broken` flag |
+| IV | Four genes per stat; IV = floor(sum of the four active alleles), so 0–31 |
+| Random alleles | Uniform over [0, 8); the sum of four gives a bell curve around 16 |
+| Inheritance (sub-project 3) | The child gets one random allele per gene from each parent; which of the two is active is random, except that a broken allele is always the recessive one |
+| Extensibility | The genome holds gene groups; size, colour etc. are added as new groups |
+| Training | One training focus (a stat) per beast; each level-up up to level 200 gives 1 point to the focus stat |
+| Training limits | 0–63 per stat; 199 points in total (3 full stats plus 10) |
+| XP pace | About 400 won battles from level 1 to 256 at equal level; 3–4 level-ups per win at level 5 |
+| Starter level | 5 |
+| Saving | Versioned JSON, 3 save slots, autosave |
+| Visibility | The player sees only the IVs (the sums); all alleles are hidden, outside debug builds |
+| Collection management | Own collection screen; team select only picks beasts and edits loadouts |
+| Duplicates | Two beasts of the same species may be in the own team; the same beast never twice |
+| Loadout | Belongs to the beast and is saved with it |
+
+## 3. Genome
+
+### 3.1 Units (`core/genetics/`, pure logic)
+
+| Unit | Content |
+|---|---|
+| `Allele` | `value: float` (0 ≤ value < `MAX_VALUE` = 8.0), `broken: bool` |
+| `Gene` | `active: Allele`, `recessive: Allele` |
+| `Genome` | Gene groups: a `Dictionary` from group id (`StringName`) to `Array[Gene]` |
+| `GeneGroups` | The group ids and their gene counts; in this sub-project the nine stat groups |
+
+The nine stat groups are `stat_hp`, `stat_strength`, `stat_toughness`, `stat_precision`,
+`stat_agility`, `stat_willpower`, `stat_resolve`, `stat_speed` and `stat_reflex`, with 4 genes each
+(`GeneGroups.STAT_GENES = 4`). `GeneGroups.stat_group(stat)` maps a `Stat.Type` to its group id.
+
+### 3.2 IVs
+
+```
+IV(stat) = floor(sum of the active allele values of the stat's 4 genes)    → 0–31
+```
+
+`Genome.get_iv(stat)` computes it, and `Genome.get_ivs()` returns all nine in `Stat.Type` order.
+Broken alleles are never active (§2), so this sub-project needs no rule for them in the IV.
+
+### 3.3 Random genomes
+
+`Genome.random(rng)` fills every gene of every group with two new alleles. Each value is
+`rng.randf() * MAX_VALUE`, clamped to just below `MAX_VALUE`, because `randf()` can return 1.0. Random
+alleles are never broken. The mean IV is 16; about two thirds of the IVs fall between 11 and 20.
+
+### 3.4 Left for sub-project 3
+
+- inheritance and recombination (the rule is fixed in §2)
+- what a broken allele does, and what happens when both alleles of a gene are broken
+- size, colour tone and shininess groups
+
+The genome stores groups generically, so sub-project 3 adds groups and rules without changing the
+storage format beyond a schema version bump (§6.3).
+
+## 4. Training
+
+### 4.1 Values
+
+Each beast has:
+- `training: Array[int]`: nine values in `Stat.Type` order, each 0 to `StatConfig.training_max` (63)
+- `focus: Stat.Type`: the stat that receives new training points
+- `banked_points: int`: points that could not go into the focus because it was full
+
+New `StatConfig` fields: `training_max = 63`, `training_last_level = 200`.
+
+### 4.2 Rules
+
+- Each level-up to a level ≤ `training_last_level` gives 1 training point. It goes into the focus stat,
+  or into `banked_points` when the focus stat is at `training_max`.
+- Changing the focus to a stat below `training_max` moves banked points into it, up to
+  `training_max`. The rest stays banked.
+- Invariant: `sum(training) + banked_points == min(level, training_last_level) − 1`. At level 200 and
+  above that is 199 points: three full stats (189) and 10 more.
+
+### 4.3 Automatic distribution
+
+Used for enemies, starters and generated beasts: the budget for the level
+(`min(level, training_last_level) − 1`) fills the species' three highest base values one after another,
+each up to `training_max`. The rest goes into the fourth highest. Ties are broken by `Stat.Type` order.
+The focus is then the first of these four stats that is not full (the fourth when all are full), and
+nothing is banked.
+
+Example: a starter at level 5 has 4 points in its highest base stat, which is also its focus.
+
+### 4.4 Stat block
+
+`StatBlock.compute(species, level, config, ivs = [], training = [])`: empty arrays mean the
+`StatConfig` placeholders, as before. The stat formula (Cycle 3.1 spec §3.2) is unchanged.
+
+## 5. XP and levels
+
+### 5.1 XP curve (`core/progression/`, values in `data/xp_config.tres`)
+
+```
+total_xp(L) = floor(curve_scale · L ^ curve_exponent) − floor(curve_scale)      (0 at level 1)
+```
+
+`XpConfig` start values: `curve_scale = 10`, `curve_exponent = 2.55`. `XpConfig` also holds
+`starter_level = 5` (§6.6).
+
+### 5.2 XP from a battle
+
+Each defeated enemy beast gives every own beast that took part:
+
+```
+xp = xp_per_level · L_enemy · clamp((L_enemy / L_own) ^ ratio_exponent, ratio_min, ratio_max)
+```
+
+Start values: `xp_per_level = 72`, `ratio_exponent = 1.0`, `ratio_min = 0.25`, `ratio_max = 2.0`.
+
+- A win multiplies the beast's total by `win_bonus` (1.5).
+- On a loss or a draw only the enemies that were actually defeated count, without the bonus.
+- Every own beast that took part gets its full XP, knocked out or not. Nothing is split.
+- No XP in practice battles (training dummies), in AI-vs-AI battles, and never for enemy instances.
+
+`XpRules.battle_xp(own_level, defeated_enemy_levels, won, config)` computes it.
+
+### 5.3 Calibration
+
+The start values aim at the pace chosen in brainstorming, for a won 2v2 battle at equal level:
+
+| Level | Level-ups per win |
+|---|---|
+| 5 | ~3.5 |
+| 50 | ~1.0 |
+| 150 | ~0.5 |
+| 250 | ~0.4 |
+
+From level 1 to 256 this takes about 410 won battles. A calibration test checks it (§10). A win
+against a much stronger enemy is rewarded strongly (a level 5 beast beating a level 50 enemy jumps to
+about level 20). There is no cap per battle.
+
+### 5.4 Level-ups
+
+- XP are credited only after the battle. Stats stay fixed during a battle.
+- One battle can give several level-ups. Each gives its training point (§4.2).
+- At level 256 the XP stop at `total_xp(256)`. There is no overflow.
+- `Progression.award(beast, xp, stat_config, xp_config)` applies XP and returns a `LevelUpResult`: old
+  and new level, XP gained, and the training points given per stat (for the result panel).
+
+## 6. Beast, collection and saving
+
+### 6.1 `BeastInstance` (`core/collection/`, RefCounted)
+
+| Field | Content |
+|---|---|
+| `id: int` | Unique within a save slot, handed out in increasing order by `Collection` |
+| `species: BeastSpeciesData` | Saved as the species id |
+| `nickname: String` | Empty = show the species' display name |
+| `genome: Genome` | |
+| `level: int`, `xp: int` | `xp` is the total XP; `level` always matches it |
+| `training`, `focus`, `banked_points` | §4 |
+| `loadout: Array[AbilityData]` | Saved as ability ids; empty = the species' default loadout |
+
+- `BeastInstance.create(species, level, rng, stat_config, xp_config)`: random genome, `xp` =
+  `total_xp(level)`, automatic training (§4.3), default loadout. Used for starters, the generator and
+  enemies. Enemy instances get no id (`id = 0`) and are never added to a collection.
+- `get_ivs()`, `get_display_name()`, `set_focus(stat)` (applies banked points, §4.2).
+
+### 6.2 `Collection` and `SaveData`
+
+- `Collection`: the beasts of a slot and the next free id; `add(beast)` (hands out the id),
+  `remove(id)`, `find(id)`, `get_beasts()`.
+- `SaveData`: `schema_version`, `created_at` and `played_at` (Unix time), the `Collection`, the last
+  own team (beast ids in slot order, 0 = empty slot) and the raw entries of beasts that could not be
+  loaded (§6.4).
+
+### 6.3 Saving
+
+- `SaveSerializer` (`core/collection/`, pure): `SaveData` ↔ `Dictionary`. Species and abilities are
+  resolved by id through lookups passed in, so `core/` stays free of file access. The current schema
+  version is 1.
+- `SaveStore` (`battle/session/`): three slots under `user://saves/slot_<n>.json` (n = 1–3). It writes
+  to a temp file first and then renames it, so a crash while saving does not destroy a save. Slot
+  states: empty, ok (with a short summary: beast count, highest level, `played_at`), corrupt.
+- The save directory is a parameter, so tests write to a temp directory.
+
+### 6.4 Error handling
+
+| Case | Behaviour |
+|---|---|
+| File unreadable or not valid JSON, or a newer schema version | Slot shown as corrupt; it can only be deleted, never overwritten silently |
+| Unknown species id | The beast is skipped with a warning; its raw entry is kept in `SaveData` and written back unchanged |
+| Unknown ability id | The ability is dropped from the loadout; an empty loadout falls back to the default |
+| Team beast id not in the collection | Its team slot stays empty |
+| Values out of range (level, training, allele) | Clamped on load, with a warning |
+
+### 6.5 Autosave
+
+`GameSession.save()` is called after every battle that gave XP, after every change in the collection
+screen (focus, name, release, generator) and after loadout or team changes in team select.
+
+### 6.6 New game
+
+A new slot gets one beast per roster species (training dummies excluded) at level
+`XpConfig.starter_level` (5). The own team is filled with the first beasts in
+roster order.
+
+## 7. Battle integration
+
+### 7.1 Line-ups
+
+- `TeamMember` gets `beast: BeastInstance` (not exported). For own members it is the collection
+  object itself, not a copy; species, level and loadout then come from the beast.
+- `Combatant` gets `ivs` and `training` (nine values each; empty = placeholders), and `BattleManager`
+  passes them to `StatBlock.compute`.
+- `BattleSetup` gets `@export var individual_beasts := false`. When it is set, `resolved()` creates a
+  throw-away instance (`BeastInstance.create`) for every member without a `beast` (training dummies
+  excluded), after drawing random members, the same way it draws them today. `resolved()` therefore
+  takes the `StatConfig` and `XpConfig` in addition to roster and rng. A restart replays the resolved
+  setup and so fights the same enemies with the same genomes.
+- `TeamSelection.to_battle_setup()` sets `individual_beasts`. The setups in `data/battles/` (AI vs AI,
+  balance runs) leave it unset and keep the placeholders, and so do training dummies.
+  `balance.ps1 -RandomGenomes` sets it, so every beast of a balance run gets a random genome and
+  automatic training instead.
+
+### 7.2 After the battle
+
+- `BattleScene._on_battle_ended` collects the levels of the defeated enemies, calls `XpRules` and
+  `Progression.award` for every own member that has a `beast`, saves, and passes the results to the
+  HUD.
+- `BattleResultPanel` additionally shows, per own beast: "+N XP", an XP bar and, if levelled up,
+  "Level 7 → 9, +2 training (Strength)".
+- Practice battles show the panel as today, without XP.
+- A restart after the end fights with the beasts' new state (new level and stats); the enemies stay
+  the same.
+
+### 7.3 Session
+
+`GameSession` (autoload) gets the active slot, the loaded `SaveData`, `save()` and the slot handling
+(`load_slot`, `new_game`, `delete_slot`), which go through `SaveStore`. Battle and UI code never touch
+files directly.
+
+## 8. Screens
+
+### 8.1 Flow
+
+```
+Save select (new main scene)
+   └─► Team select ◄──► Collection
+          └─► Battle ─► Result (XP) ─► back to team select
+```
+
+### 8.2 Save select (`ui/save_select/`)
+
+- Three slot cards. Empty: "New game". Ok: beast count, highest level, last played, "Continue" and
+  "Delete" (with confirmation). Corrupt: a note and "Delete" only (with confirmation).
+- `run/main_scene` points here.
+
+### 8.3 Team select (changes)
+
+- The own side picks from the collection instead of the species roster. A tile shows name, species and
+  level. Beasts already in the team are greyed out (`TeamSelection` checks the beast id, not the
+  species).
+- The own level control is removed: every beast has its own level. The enemy keeps its level
+  control, which starts at the rounded average level of the own team when the screen opens.
+- Loadout editing works as today, writes to the beast and triggers an autosave.
+- New buttons: "Collection" and "Change save".
+- With fewer beasts than team slots, slots stay empty and FIGHT stays disabled ("Fill every slot").
+
+### 8.4 Collection (`ui/collection/`)
+
+- Left: all beasts, sortable by level or species. Right: the selected beast's details:
+  - name (editable), species, creature types, level and XP bar
+  - the nine stats as a table: value, IV, training (0–63)
+  - focus selection and banked points
+  - "Release" with confirmation; disabled while the beast is in the own team
+- Debug builds only (`OS.is_debug_build()`):
+  - generator: pick species and level, then "Create"
+  - allele view: per stat the four genes with active and recessive value
+
+## 9. Delivery (feature branches)
+
+1. `feature/genome`: `Allele`, `Gene`, `Genome`, `GeneGroups` (random genomes, IVs); `Combatant` and
+   `StatBlock.compute` take IVs and training; `StatConfig.training_max`, `training_last_level`
+2. `feature/beast-instance`: `BeastInstance` with the training rules and automatic distribution,
+   `Collection`
+3. `feature/xp-progression`: `XpConfig` (`data/xp_config.tres`), XP curve, `XpRules`, `Progression`,
+   `LevelUpResult`
+4. `feature/save-system`: `SaveData`, `SaveSerializer`, `SaveStore`, `GameSession` slots, save select
+   as the new main scene, starter collection. Team select still shows species until item 5.
+5. `feature/team-select-collection`: `TeamMember.beast`, enemy instances in `BattleSetup.resolved`,
+   team select picks from the collection, enemy level from the own average
+6. `feature/battle-xp`: XP after battle, result panel with level-ups, autosave
+7. `feature/collection-screen`: collection screen (details, focus, rename, release), generator and
+   allele view in debug builds
+8. `feature/progression-balancing`: balance runs with random genomes, at level 5 and with a level gap;
+   tuning of `XpConfig` and `StatConfig`; results in `docs/balance.md`
+
+## 10. Testing
+
+GUT unit tests for every new `core/` unit, in particular:
+
+- **Genome:** allele range (never 8.0, also when `randf()` returns 1.0), IV = floored sum, seeded
+  distribution over many genomes (mean IV ≈ 16), unknown and new groups.
+- **Training:** the invariant over many level-ups, overflow into `banked_points`, focus change, automatic
+  distribution including ties and budgets above 189.
+- **XP:** curve strictly increasing, several level-ups from one award, cap at 256, `battle_xp` for win,
+  loss and draw. A calibration test checks ~3.5 level-ups per win at level 5 and 350–450 won battles
+  from level 1 to 256 (2v2, equal level).
+- **Saving:** lossless round trip, corrupt file, newer schema version, unknown species (raw entry kept
+  and written back) and ability ids, out-of-range values. `SaveStore` against a temp directory,
+  including the atomic write.
+- **Line-ups:** enemy instances stay the same on replay, dummies and `data/battles` use the
+  placeholders, own members reference the collection beast.
+- **`TeamSelection`:** picking by beast id, duplicate species allowed, enemy level from the own average.
+- Balance runs with `./scripts/balance.ps1` (with and without `-RandomGenomes`, at level 5 and with a
+  level gap). Target: no species clearly dominant or hopeless at level 5.
