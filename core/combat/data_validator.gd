@@ -311,6 +311,7 @@ static func _validate_team(team: TeamSetup, label: String) -> Array[String]:
 	if team.members.is_empty():
 		errors.append("%s needs at least one beast" % label)
 	var species_ids: Array[StringName] = []
+	var beasts: Array[BeastInstance] = []
 	for member in team.members:
 		if member != null and member.level != 0:
 			if member.level < StatFormula.MIN_LEVEL or member.level > StatFormula.MAX_LEVEL:
@@ -329,7 +330,13 @@ static func _validate_team(team: TeamSetup, label: String) -> Array[String]:
 			if member.dummy_type == null:
 				errors.append("%s: a training dummy needs a dummy_type" % label)
 			continue
-		species_ids.append(member.species.id)
+		# Individual beasts are told apart by object: two of one species may share a team.
+		if member.beast == null:
+			species_ids.append(member.species.id)
+		elif beasts.has(member.beast):
+			errors.append("%s has the same beast twice" % label)
+		else:
+			beasts.append(member.beast)
 		errors.append_array(_validate_loadout(member, "%s, %s" % [label, member.species.id]))
 	if _mixes_dummies(team):
 		errors.append("%s mixes training dummies with other beasts" % label)
@@ -357,7 +364,7 @@ static func _mixes_dummies(team: TeamSetup) -> bool:
 ## An empty loadout means the default loadout, which validate_species checks.
 static func _validate_loadout(member: TeamMember, label: String) -> Array[String]:
 	var errors: Array[String] = []
-	var loadout := member.loadout
+	var loadout := member.get_chosen_loadout()
 	if loadout.size() > BeastSpeciesData.MAX_SPECIALS:
 		errors.append(
 			(

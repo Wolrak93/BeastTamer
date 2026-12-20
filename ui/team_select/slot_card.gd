@@ -1,7 +1,8 @@
 class_name SlotCard
 extends Button
-## One team slot on the team select screen: empty, a species (portrait and name), Random,
-## or a training dummy with a creature type picker. A white outline marks the selected slot.
+## One team slot on the team select screen: empty, a species or a collection beast (portrait and
+## name), Random, or a training dummy with a creature type picker. A white outline marks the
+## selected slot.
 
 signal dummy_type_picked(dummy_type: CreatureTypeData)
 
@@ -70,6 +71,15 @@ func show_member(member: TeamMember) -> void:
 		_show(null, member.species.display_name, "")
 		_type_picker.visible = true
 		_type_picker.select(_types.find(member.dummy_type))
+	elif member.beast != null:
+		_show(
+			member.species,
+			member.get_display_name(),
+			(
+				"Level %d · %s"
+				% [member.get_level(), RosterTile.type_names(member.species.creature_types)]
+			)
+		)
 	else:
 		_show(
 			member.species,

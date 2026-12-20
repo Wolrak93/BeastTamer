@@ -2,11 +2,21 @@ extends GutTest
 ## Tests for the team select screen (Cycle 2 spec §4).
 
 const SCENE := preload("res://ui/team_select/team_select_screen.tscn")
+const Fx = preload("res://tests/helpers/fixtures.gd")
+## The save's beasts: 1 Glutschwinge, 2 Dornranke (the own team), 3 Felsbrecher.
+const SAVE_SPECIES := ["glutschwinge", "dornranke", "felsbrecher"]
 const OWN := TeamSelection.OWN
 const ENEMY := TeamSelection.ENEMY
 
 
+func before_each() -> void:
+	# No active slot: GameSession.save() writes nothing.
+	GameSession.active_slot = 0
+	GameSession.save_data = Fx.save_of(SAVE_SPECIES, [1, 2])
+
+
 func after_each() -> void:
+	GameSession.save_data = null
 	GameSession.battle_setup = null
 	GameSession.replay_setup = null
 	GameSession.scene_changer = Callable()
@@ -34,7 +44,7 @@ func _species(id: String) -> BeastSpeciesData:
 	return load("res://data/species/%s.tres" % id) as BeastSpeciesData
 
 
-## A session setup with own [Glutschwinge, empty] and enemy [empty, empty].
+## A session setup with own [Glutschwinge, empty] (the save's team) and enemy [empty, empty].
 func _half_empty_session() -> void:
 	var own := TeamSetup.new()
 	own.members.append(TeamMember.of(_species("glutschwinge")))
@@ -46,6 +56,7 @@ func _half_empty_session() -> void:
 	var setup := BattleSetup.new()
 	setup.teams.assign([own, enemy])
 	GameSession.battle_setup = setup
+	GameSession.save_data.team.assign([1, 0])
 
 
 func _click(button: BaseButton) -> void:
@@ -82,40 +93,6 @@ func test_it_restores_the_session_selection() -> void:
 	assert_eq(screen.get_slot_card(OWN, 1).get_title(), "Empty")
 	assert_true(screen.get_fight_button().disabled)
 	assert_eq(screen.get_problem_text(), "Fill every slot")
-
-
-func test_a_roster_click_fills_the_selected_slot_and_moves_on() -> void:
-	_half_empty_session()
-	var screen := await _spawn()
-	_click(screen.get_slot_card(OWN, 1))
-	_click(screen.get_roster_tile(&"felsbrecher"))
-	assert_eq(screen.get_slot_card(OWN, 1).get_title(), "Felsbrecher")
-	assert_true(screen.get_slot_card(ENEMY, 0).is_selected())
-
-
-func test_species_in_the_selected_team_are_greyed_out() -> void:
-	var screen := await _spawn()
-	_click(screen.get_slot_card(OWN, 1))
-	assert_true(screen.get_roster_tile(&"glutschwinge").disabled, "used in the own team")
-	assert_eq(screen.get_roster_tile(&"glutschwinge").modulate, RosterTile.UNAVAILABLE_MODULATE)
-	assert_false(screen.get_roster_tile(&"dornranke").disabled, "the selected slot's own")
-	_click(screen.get_slot_card(ENEMY, 0))
-	assert_false(screen.get_roster_tile(&"glutschwinge").disabled, "mirror matches are fine")
-	assert_eq(screen.get_roster_tile(&"glutschwinge").modulate, Color.WHITE)
-
-
-func test_random_and_dummy_only_for_enemy_slots() -> void:
-	var screen := await _spawn()
-	_click(screen.get_slot_card(OWN, 0))
-	assert_true(screen.get_random_tile().disabled)
-	assert_true(screen.get_dummy_tile().disabled)
-	assert_eq(screen.get_random_tile().modulate, RosterTile.UNAVAILABLE_MODULATE)
-	assert_eq(screen.get_dummy_tile().modulate, RosterTile.UNAVAILABLE_MODULATE)
-	_click(screen.get_slot_card(ENEMY, 0))
-	assert_false(screen.get_random_tile().disabled)
-	assert_eq(screen.get_random_tile().modulate, Color.WHITE)
-	_click(screen.get_random_tile())
-	assert_eq(screen.get_slot_card(ENEMY, 0).get_title(), "Random")
 
 
 func test_one_dummy_blocks_the_fight_until_every_enemy_is_one() -> void:
@@ -156,6 +133,8 @@ func test_fight_writes_the_session_and_opens_the_battle() -> void:
 	assert_eq(DataValidator.validate_battle_setup(setup), [] as Array[String])
 	assert_eq(setup.teams[1].trainer.id, &"hard")
 	assert_eq(setup.teams[0].members[0].species.id, &"glutschwinge")
+	assert_same(setup.teams[0].members[0].beast, GameSession.save_data.collection.find(1))
+	assert_true(setup.individual_beasts)
 
 
 func test_enter_starts_the_fight() -> void:
@@ -194,10 +173,10 @@ func test_loadout_clicks_change_the_own_beast() -> void:
 	var glut := _species("glutschwinge")
 	var first_equipped := glut.ability_pool.find(glut.specials[0])
 	_click(buttons[first_equipped])
-	assert_eq(screen.get_selection().get_member(OWN, 0).loadout.size(), 3)
+	assert_eq(GameSession.save_data.collection.find(1).loadout.size(), 3)
 	assert_string_contains(screen.get_problem_text(), "needs 4 abilities")
 	_click(screen.get_loadout_panel().get_reset_button())
-	assert_eq(screen.get_selection().get_member(OWN, 0).loadout, glut.specials)
+	assert_eq(GameSession.save_data.collection.find(1).loadout, glut.specials)
 
 
 ## Widest case: the longest FIGHT hint while an own beast shows all its ability buttons.
@@ -260,8 +239,8 @@ func test_putting_something_into_a_slot_replaces_the_ability_info() -> void:
 	var info := screen.get_info_box()
 	_click(screen.get_slot_card(OWN, 1))
 	_hover_first_ability(screen)
-	_click(screen.get_roster_tile(&"felsbrecher"))
-	assert_true(info.get_text().begins_with("Felsbrecher · Level"), "roster tile")
+	_click(screen.get_beast_tile(3))
+	assert_true(info.get_text().begins_with("Felsbrecher · Level"), "beast tile")
 	_click(screen.get_slot_card(ENEMY, 1))
 	_hover_first_ability(screen)
 	_click(screen.get_random_tile())

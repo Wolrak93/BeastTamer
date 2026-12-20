@@ -326,14 +326,18 @@ Save select (new main scene)
 ### 8.3 Team select (changes)
 
 - The own side picks from the collection instead of the species roster. A tile shows name, species and
-  level. Beasts already in the team are greyed out (`TeamSelection` checks the beast id, not the
-  species).
+  level. Beasts already in the team are greyed out (`TeamSelection` compares the beast itself, not the
+  species). The middle column shows the own beasts while an own slot is selected and the species
+  roster (with Random and the training dummy) while an enemy slot is selected. Two beasts of one
+  species may share the team; the validator then refuses only the same beast twice.
 - The own level control is removed: every beast has its own level. The enemy keeps its level
-  control, which starts at the rounded average level of the own team when the screen opens.
+  control. On a fresh selection it starts at the rounded average level of the own team; a selection
+  restored after a battle keeps the enemy level the player chose.
 - Loadout editing works as today, writes to the beast and triggers an autosave.
 - The stat preview of the info box uses the beast's IVs and training (today it uses the
-  placeholders), so it matches the battle.
-- New buttons: "Collection" and "Change save" ("Change save" came with item 4: it saves and closes
+  placeholders), so it matches the battle. Enemies show placeholder stats at the enemy level: their
+  genomes are rolled when the battle starts.
+- New buttons: "Collection" (with the collection screen, item 7) and "Change save" ("Change save" came with item 4: it saves and closes
   the active slot, then opens the save select).
 - With fewer beasts than team slots, slots stay empty and FIGHT stays disabled ("Fill every slot").
 

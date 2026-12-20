@@ -1,7 +1,8 @@
 class_name TeamSelection
 extends RefCounted
 ## What the team select screen edits (Cycle 2 spec §4): the player's team, the enemy team
-## and its trainer, the selected slot, and the own beasts' loadouts. Built from a
+## and its trainer, the selected slot, and the own beasts' loadouts. The own slots may hold
+## collection beasts (Individual beasts spec §8.3). Built from a
 ## BattleSetup and turned back into one (GameSession.battle_setup), so returning from a
 ## battle shows the last selection again. Pure logic: the screen only shows it.
 
@@ -23,15 +24,22 @@ var _selected_slot := 0
 
 ## A selection showing [param setup]: its player team (team 0 when it has none) is the own
 ## team, the other one the enemy. Members are copied, so editing never changes
-## [param setup]. Own members get their loadout spelled out (empty = the default loadout);
-## own random or dummy members become empty slots (only enemies can be those).
+## [param setup]'s members; beasts they hold are shared, so loadout edits reach them. Own members
+## get their loadout spelled out (empty = the default loadout); own random or dummy members
+## become empty slots (only enemies can be those).
+## With [param own_beasts] (BeastInstance or null per own slot, see CollectionTeam.beasts_of) the
+## own slots hold these beasts instead of the setup's own members; the slot count stays the
+## setup's. An empty beast loadout is spelled out in the beast itself (same meaning).
 ## [param fallback_trainer] leads the enemy when its team has no trainer.
 ## A team's level is the level of its first member that has one (> 0), else
 ## [param default_level] (StatConfig.default_level); every member of the team gets that level.
 ## Expects exactly 2 teams (own and enemy) with at least 1 slot each; fewer than 2 teams
 ## is a programming error and gives an empty selection.
 static func from_setup(
-	setup: BattleSetup, fallback_trainer: TrainerProfile, default_level: int = 0
+	setup: BattleSetup,
+	fallback_trainer: TrainerProfile,
+	default_level: int = 0,
+	own_beasts: Array = [],
 ) -> TeamSelection:
 	var selection := TeamSelection.new()
 	if setup.teams.size() < 2:
@@ -40,8 +48,12 @@ static func from_setup(
 	var own := maxi(setup.get_player_team(), 0)
 	var enemy := 1 if own == 0 else 0
 	var own_slots := []
-	for member in setup.teams[own].members:
-		own_slots.append(_own_copy(member))
+	for slot in setup.teams[own].members.size():
+		if own_beasts.is_empty():
+			own_slots.append(_own_copy(setup.teams[own].members[slot]))
+		else:
+			var instance: BeastInstance = own_beasts[slot] if slot < own_beasts.size() else null
+			own_slots.append(_beast_member(instance))
 	var enemy_slots := []
 	for member in setup.teams[enemy].members:
 		enemy_slots.append(_copy(member))
@@ -95,16 +107,22 @@ func get_selected_member() -> TeamMember:
 	return get_member(_selected_team, _selected_slot)
 
 
-## Whether another slot of the selected slot's team already holds [param species]
-## (greyed out in the roster). Random members and dummies never count.
-func is_used(species: BeastSpeciesData) -> bool:
+## Whether another slot of the selected slot's team already holds [param species] (greyed out
+## in the roster) or, with [param instance], that very beast (greyed out in the beast list):
+## beasts are told apart by object, so two beasts of one species may share a team, and
+## [param species] is not looked at then. Random members and dummies never count.
+func is_used(species: BeastSpeciesData, instance: BeastInstance = null) -> bool:
 	var team: Array = _slots[_selected_team]
 	for slot in team.size():
 		var member: TeamMember = team[slot]
 		if slot == _selected_slot or member == null or member.random:
 			continue
-		if not member.species.training_dummy and member.species.id == species.id:
-			return true
+		if instance != null:
+			if member.beast == instance:
+				return true
+		elif member.beast == null and not member.species.training_dummy:
+			if member.species.id == species.id:
+				return true
 	return false
 
 
@@ -118,6 +136,16 @@ func put_species(species: BeastSpeciesData) -> bool:
 	if _selected_team == OWN:
 		member.loadout = _default_loadout(species)
 	_place(member)
+	return true
+
+
+## Puts the collection beast [param instance] into the selected own slot (its loadout spelled
+## out) and selects the next empty slot. False (nothing changes) for an enemy slot or a beast
+## already in another own slot.
+func put_beast(instance: BeastInstance) -> bool:
+	if _selected_team != OWN or is_used(instance.species, instance):
+		return false
+	_place(_beast_member(instance))
 	return true
 
 
@@ -147,20 +175,21 @@ func set_dummy_type(slot: int, dummy_type: CreatureTypeData) -> void:
 		member.dummy_type = dummy_type
 
 
-## Equips [param ability] on the selected own beast (as its last slot), or unequips it if
-## it is equipped. False (nothing changes) for enemies, a full loadout
-## (BeastSpeciesData.MAX_SPECIALS) or an ability outside the beast's pool.
+## Equips [param ability] on the selected own beast (a collection beast's own loadout) as its
+## last slot, or unequips it if it is equipped. False (nothing changes) for enemies, a full
+## loadout (BeastSpeciesData.MAX_SPECIALS) or an ability outside the beast's pool.
 func toggle_ability(ability: AbilityData) -> bool:
 	var member := _selected_own_beast()
 	if member == null:
 		return false
-	if member.loadout.has(ability):
-		member.loadout.erase(ability)
+	var loadout := member.get_chosen_loadout()
+	if loadout.has(ability):
+		loadout.erase(ability)
 		return true
-	var full := member.loadout.size() >= BeastSpeciesData.MAX_SPECIALS
+	var full := loadout.size() >= BeastSpeciesData.MAX_SPECIALS
 	if full or not member.species.ability_pool.has(ability):
 		return false
-	member.loadout.append(ability)
+	loadout.append(ability)
 	return true
 
 
@@ -168,7 +197,7 @@ func toggle_ability(ability: AbilityData) -> bool:
 func reset_loadout() -> void:
 	var member := _selected_own_beast()
 	if member != null:
-		member.loadout = _default_loadout(member.species)
+		member.get_chosen_loadout().assign(_default_loadout(member.species))
 
 
 ## Why FIGHT is not possible yet, or "" when it is: every slot filled, every own beast with
@@ -180,8 +209,8 @@ func get_fight_problem() -> String:
 			return "Fill every slot"
 	for member: TeamMember in _slots[OWN]:
 		var needed := mini(BeastSpeciesData.MAX_SPECIALS, member.species.ability_pool.size())
-		if member.loadout.size() != needed:
-			return "%s needs %d abilities" % [member.species.display_name, needed]
+		if member.get_chosen_loadout().size() != needed:
+			return "%s needs %d abilities" % [member.get_display_name(), needed]
 	var dummies: int = _slots[ENEMY].filter(_is_dummy).size()
 	if dummies > 0 and dummies < _slots[ENEMY].size():
 		return "Training dummies: make every enemy a dummy"
@@ -195,7 +224,9 @@ func can_fight() -> bool:
 
 
 ## The battle this selection describes: team 0 = the player's team (no trainer), team 1 =
-## the enemy led by [member trainer]. Members are copied: later edits stay out of it.
+## the enemy led by [member trainer]. Members are copied, so later slot and level edits stay
+## out of it; collection beasts are shared, not copied (later loadout edits reach them), and
+## every other member fights as a throw-away individual beast (BattleSetup.individual_beasts).
 func to_battle_setup() -> BattleSetup:
 	var own := TeamSetup.new()
 	var enemy := TeamSetup.new()
@@ -205,12 +236,14 @@ func to_battle_setup() -> BattleSetup:
 		enemy.members.append(_copy(member))
 	enemy.trainer = trainer
 	var setup := BattleSetup.new()
+	setup.individual_beasts = true
 	setup.teams.assign([own, enemy])
 	return setup
 
 
 func _place(member: TeamMember) -> void:
-	member.level = _levels[_selected_team]
+	if member.beast == null:
+		member.level = _levels[_selected_team]
 	_slots[_selected_team][_selected_slot] = member
 	_select_next_empty()
 
@@ -223,9 +256,10 @@ func _selected_own_beast() -> TeamMember:
 	return member
 
 
+## Writes the team level into its members; a member holding a beast fights at the beast's level.
 func _apply_level(team: int) -> void:
 	for member: TeamMember in _slots[team]:
-		if member != null:
+		if member != null and member.beast == null:
 			member.level = _levels[team]
 
 
@@ -265,6 +299,7 @@ static func _copy(member: TeamMember) -> TeamMember:
 	copy.random = member.random
 	copy.dummy_type = member.dummy_type
 	copy.level = member.level
+	copy.beast = member.beast
 	return copy
 
 
@@ -275,6 +310,16 @@ static func _own_copy(member: TeamMember) -> TeamMember:
 	if copy.loadout.is_empty():
 		copy.loadout = _default_loadout(member.species)
 	return copy
+
+
+## A member holding [param instance], its empty loadout spelled out like a placed species'
+## (see [method _default_loadout]); null for null.
+static func _beast_member(instance: BeastInstance) -> TeamMember:
+	if instance == null:
+		return null
+	if instance.loadout.is_empty():
+		instance.loadout.assign(_default_loadout(instance.species))
+	return TeamMember.of_beast(instance)
 
 
 ## The spelled-out default loadout of [param species]: a copy of its specials, or empty

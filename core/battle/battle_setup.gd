@@ -4,6 +4,10 @@ extends Resource
 ## Lives in data/battles/. Checked by DataValidator.validate_battle_setup.
 
 @export var teams: Array[TeamSetup] = []
+## Every member fights as an individual beast (Individual beasts spec §7.1): members without one
+## get a throw-away BeastInstance in [method resolved]. Set by the team select; the setups in
+## data/battles leave it unset and fight with placeholder IVs and training.
+@export var individual_beasts := false
 
 
 ## The team without a trainer (commanded by the player), or -1 for AI vs AI.
@@ -15,25 +19,40 @@ func get_player_team() -> int:
 
 
 ## A copy of this setup in which every random member is replaced by a drawn species with
-## its default loadout: a roster species not yet in that team (see [method _draw]). Other
-## members and the trainers are shared, not copied. The battle scene fights the resolved
-## setup and replays it on restart, so a restart keeps the drawn beasts. A drawn beast keeps
-## the level of the slot it fills.
-func resolved(roster: Array = [], rng: RandomNumberGenerator = null) -> BattleSetup:
+## its default loadout: a roster species not yet in that team (see [method _draw]). With
+## [member individual_beasts], every member without a beast (training dummies excluded) is then
+## replaced by a copy holding a throw-away BeastInstance of its species, level (0 =
+## StatConfig.default_level) and chosen loadout; that needs [param stat_config] and
+## [param xp_config]. Other members and the trainers are shared, not copied. The battle scene
+## fights the resolved setup and replays it on restart, so a restart keeps the drawn beasts and
+## their genomes. A drawn beast keeps the level of the slot it fills.
+func resolved(
+	roster: Array = [],
+	rng: RandomNumberGenerator = null,
+	stat_config: StatConfig = null,
+	xp_config: XpConfig = null,
+) -> BattleSetup:
 	if rng == null:
 		rng = RandomNumberGenerator.new()
 		rng.randomize()
 	var copy := BattleSetup.new()
+	copy.individual_beasts = individual_beasts
 	for team in teams:
-		copy.teams.append(_resolved_team(team, roster, rng))
+		var team_copy := _resolved_team(team, roster, rng)
+		if individual_beasts:
+			_give_instances(team_copy, rng, stat_config, xp_config)
+		copy.teams.append(team_copy)
 	return copy
 
 
 ## One Array of Combatant per team, as BattleManager.setup takes it. Random members are
 ## drawn first (see [method resolved]). Every entry is a Combatant: a battle copy of the
-## member's species, whose specials are the member's loadout, and the member's level. A
-## training dummy's copy gets the member's [member TeamMember.dummy_type] as its only
+## member's species, whose specials are the member's loadout, and the member's level. A member
+## with a beast fights at the beast's level with its IVs and training. A training dummy's copy
+## gets the member's [member TeamMember.dummy_type] as its only
 ## creature type and no specials (a dummy never acts, and its loadout is not validated).
+## A setup with [member individual_beasts] must be [method resolved] with the configs first:
+## get_lineups resolves without them.
 func get_lineups(roster: Array = [], rng: RandomNumberGenerator = null) -> Array:
 	var lineups := []
 	for team in resolved(roster, rng).teams:
@@ -63,13 +82,36 @@ static func _resolved_team(team: TeamSetup, roster: Array, rng: RandomNumberGene
 	return copy
 
 
+## Replaces every member of [param team] without a beast (training dummies excluded) by a copy
+## holding a throw-away BeastInstance (Individual beasts spec §7.1).
+static func _give_instances(
+	team: TeamSetup, rng: RandomNumberGenerator, stat_config: StatConfig, xp_config: XpConfig
+) -> void:
+	for slot in team.members.size():
+		var member := team.members[slot]
+		if member.beast != null or member.species.training_dummy:
+			continue
+		assert(stat_config != null and xp_config != null, "Instances need StatConfig and XpConfig")
+		var level := member.level if member.level > 0 else stat_config.default_level
+		var instance := BeastInstance.create(member.species, level, rng, stat_config, xp_config)
+		if not member.loadout.is_empty():
+			instance.loadout.assign(member.loadout)
+		var copy := TeamMember.of_beast(instance)
+		copy.level = level
+		team.members[slot] = copy
+
+
 static func _team_lineup(team: TeamSetup) -> Array:
 	var lineup: Array[Combatant] = []
 	for member in team.members:
 		var copy := _battle_copy(member.species, member.get_loadout())
 		if copy.training_dummy:
 			_make_dummy(copy, member.dummy_type)
-		lineup.append(Combatant.new(copy, member.level))
+		if member.beast != null:
+			var beast := member.beast
+			lineup.append(Combatant.new(copy, beast.level, beast.get_ivs(), beast.training))
+		else:
+			lineup.append(Combatant.new(copy, member.level))
 	return lineup
 
 

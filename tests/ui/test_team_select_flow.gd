@@ -3,16 +3,21 @@ extends GutTest
 
 const SCREEN := preload("res://ui/team_select/team_select_screen.tscn")
 const BATTLE := preload("res://battle/battle_scene.tscn")
+const Fx = preload("res://tests/helpers/fixtures.gd")
 
 var _targets := []
 
 
 func before_each() -> void:
+	# No active slot: GameSession.save() writes nothing.
+	GameSession.active_slot = 0
 	_targets = []
+	GameSession.save_data = Fx.save_of(["glutschwinge", "dornranke", "felsbrecher"], [1, 2])
 	GameSession.scene_changer = func(path: String) -> void: _targets.append(path)
 
 
 func after_each() -> void:
+	GameSession.save_data = null
 	GameSession.battle_setup = null
 	GameSession.replay_setup = null
 	GameSession.scene_changer = Callable()
@@ -39,7 +44,7 @@ func test_esc_from_battle_returns_to_the_last_selection() -> void:
 	add_child_autofree(screen)
 	await wait_process_frames(1)
 	screen.get_slot_card(TeamSelection.OWN, 1).pressed.emit()
-	screen.get_roster_tile(&"felsbrecher").pressed.emit()
+	screen.get_beast_tile(3).pressed.emit()
 	screen.get_fight_button().pressed.emit()
 	assert_eq(_targets, [GameSession.BATTLE_SCENE])
 	screen.queue_free()

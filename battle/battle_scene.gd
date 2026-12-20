@@ -63,7 +63,13 @@ func _ready() -> void:
 	_manager = BattleManager.new()
 	_manager.name = "BattleManager"
 	add_child(_manager)
-	_resolved = setup.resolved(Roster.load_species())
+	# Individual beasts (the team select's battles) need the configs for the enemy instances.
+	_resolved = setup.resolved(
+		Roster.load_species(),
+		null,
+		load(BeastActor.STAT_CONFIG_PATH) as StatConfig,
+		load(XpConfig.PATH) as XpConfig
+	)
 	_manager.setup(_arena, _controller, _resolved.get_lineups())
 	_hud.setup(_manager.get_actors())
 	if _manager.is_practice():

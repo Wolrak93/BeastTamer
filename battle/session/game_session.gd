@@ -10,7 +10,6 @@ const TEAM_SELECT_SCENE := "res://ui/team_select/team_select_screen.tscn"
 const SAVE_SELECT_SCENE := "res://ui/save_select/save_select_screen.tscn"
 ## Its player team sets the team size of a new game.
 const DEFAULT_SETUP := "res://data/battles/default.tres"
-const XP_CONFIG_PATH := "res://data/xp_config.tres"
 
 ## The battle the team select screen set up; null until the player picked one.
 var battle_setup: BattleSetup
@@ -32,7 +31,7 @@ func _ready() -> void:
 		SaveStore.new(),
 		Roster.load_species(),
 		load(BeastActor.STAT_CONFIG_PATH) as StatConfig,
-		load(XP_CONFIG_PATH) as XpConfig
+		load(XpConfig.PATH) as XpConfig
 	)
 
 
