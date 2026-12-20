@@ -112,3 +112,7 @@ func test_random_ivs_form_a_bell_curve_around_15_5() -> void:
 	assert_eq(out_of_range, 0, "IVs outside 0-31")
 	assert_between(mean, 15.0, 16.0, "mean IV")
 	assert_between(share, 0.55, 0.8, "share of IVs in 11-20")
+
+
+func test_allele_range_and_gene_count_match_the_iv_range() -> void:
+	assert_eq(int(Allele.MAX_VALUE) * GeneGroups.STAT_GENES, StatFormula.MAX_IV + 1)

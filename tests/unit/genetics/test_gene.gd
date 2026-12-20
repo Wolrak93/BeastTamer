@@ -46,4 +46,4 @@ func test_random_gene_has_two_intact_alleles() -> void:
 	var gene := Gene.random(rng)
 	assert_false(gene.active.broken)
 	assert_false(gene.recessive.broken)
-	assert_ne(gene.active, gene.recessive)
+	assert_ne(gene.active.value, gene.recessive.value, "two independent draws")

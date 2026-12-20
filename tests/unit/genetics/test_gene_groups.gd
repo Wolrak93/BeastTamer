@@ -21,3 +21,21 @@ func test_layout_has_four_genes_per_stat_group() -> void:
 	for stat in Stat.all():
 		assert_eq(layout[GeneGroups.stat_group(stat)], 4)
 	assert_eq(GeneGroups.STAT_GENES, 4)
+
+
+func test_stat_group_ids_are_fixed() -> void:
+	var expected: Array[StringName] = [
+		&"stat_hp",
+		&"stat_strength",
+		&"stat_toughness",
+		&"stat_precision",
+		&"stat_agility",
+		&"stat_willpower",
+		&"stat_resolve",
+		&"stat_speed",
+		&"stat_reflex",
+	]
+	var actual: Array[StringName] = []
+	for stat in Stat.all():
+		actual.append(GeneGroups.stat_group(stat))
+	assert_eq(actual, expected, "persisted in save files: never change an id")

@@ -6,13 +6,26 @@ extends RefCounted
 
 ## Genes per stat group; their active alleles sum to the stat's IV.
 const STAT_GENES := 4
-const _STAT_PREFIX := "stat_"
+
+## Persisted in save files: never change an id. Explicit rather than derived from the Stat.Type
+## names, so renaming a stat keeps old saves readable.
+const _STAT_GROUP_IDS := {
+	Stat.Type.HP: &"stat_hp",
+	Stat.Type.STRENGTH: &"stat_strength",
+	Stat.Type.TOUGHNESS: &"stat_toughness",
+	Stat.Type.PRECISION: &"stat_precision",
+	Stat.Type.AGILITY: &"stat_agility",
+	Stat.Type.WILLPOWER: &"stat_willpower",
+	Stat.Type.RESOLVE: &"stat_resolve",
+	Stat.Type.SPEED: &"stat_speed",
+	Stat.Type.REFLEX: &"stat_reflex",
+}
 
 
-## The group id of [param stat] (a Stat.Type): "stat_" + the lower-case stat name.
+## The group id of [param stat] (a Stat.Type), e.g. &"stat_hp".
 static func stat_group(stat: int) -> StringName:
-	assert(stat >= 0 and stat < Stat.Type.size(), "Unknown stat %d" % stat)
-	return StringName(_STAT_PREFIX + String(Stat.Type.keys()[stat]).to_lower())
+	assert(_STAT_GROUP_IDS.has(stat), "Unknown stat %d" % stat)
+	return _STAT_GROUP_IDS[stat]
 
 
 ## Every group of a full genome: group id (StringName) -> gene count (int).

@@ -41,3 +41,16 @@ func test_random_alleles_are_in_range_and_intact() -> void:
 		var allele := Allele.random(rng)
 		assert_true(allele.value >= 0.0 and allele.value < Allele.MAX_VALUE)
 		assert_false(allele.broken)
+
+
+func test_assigned_values_are_clamped_too() -> void:
+	var allele := Allele.new(1.0)
+	allele.value = 99.0
+	assert_eq(allele.value, Allele.TOP_VALUE)
+	allele.value = -1.0
+	assert_eq(allele.value, 0.0)
+
+
+func test_non_finite_values_become_zero() -> void:
+	assert_eq(Allele.new(NAN).value, 0.0)
+	assert_eq(Allele.new(INF).value, 0.0)
