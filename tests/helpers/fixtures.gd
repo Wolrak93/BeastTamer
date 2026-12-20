@@ -205,3 +205,19 @@ static func remove_dir(dir: String) -> void:
 ## [param data] after a trip through JSON text, as a save file makes it (numbers become floats).
 static func json_round_trip(data: Variant) -> Variant:
 	return JSON.parse_string(JSON.stringify(data, "", false, true))
+
+
+## A save holding beasts of [param species_ids] (data/species; ids 1, 2, ... in that order) at
+## [param level], with the own team [param team] (beast ids, 0 = empty slot). Seeded: the same
+## call gives the same genomes.
+static func save_of(species_ids: Array, team: Array, level: int = 5) -> SaveData:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var stat_config := load(BeastActor.STAT_CONFIG_PATH) as StatConfig
+	var xp_config := load(XpConfig.PATH) as XpConfig
+	var save := SaveData.new()
+	for species_id in species_ids:
+		var species := load("res://data/species/%s.tres" % species_id) as BeastSpeciesData
+		save.collection.add(BeastInstance.create(species, level, rng, stat_config, xp_config))
+	save.team.assign(team)
+	return save

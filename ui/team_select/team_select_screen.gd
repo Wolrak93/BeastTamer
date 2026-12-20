@@ -1,9 +1,11 @@
 class_name TeamSelectScreen
 extends Control
 ## The team select screen, the main scene (Cycle 2 spec §4, layout A): your team on the
-## left, the roster in the middle, the enemy and its trainer on the right, the loadout of
+## left, in the middle your beasts (while an own slot is selected) or the species roster
+## (while an enemy slot is selected), the enemy and its trainer on the right, the loadout of
 ## the selected beast and the ability info below, FIGHT at the bottom right. The state is a
-## TeamSelection; FIGHT (or Enter) hands its BattleSetup to GameSession.
+## TeamSelection; FIGHT (or Enter) hands its BattleSetup to GameSession. The own team is made
+## of the active save's beasts (Individual beasts spec §8.3) and is saved after every change.
 
 const DEFAULT_SETUP := "res://data/battles/default.tres"
 const DUMMY_PATH := "res://data/dummy/training_dummy.tres"
@@ -28,6 +30,7 @@ const MARGIN := 16
 const FIGHT_SIZE := Vector2(200, 64)
 
 var _selection: TeamSelection
+var _save: SaveData
 var _roster: Array[BeastSpeciesData] = []
 var _dummy: BeastSpeciesData
 var _dummy_types: Array[CreatureTypeData] = []
@@ -38,10 +41,14 @@ var _stat_config: StatConfig
 ## Per team (TeamSelection.OWN, ENEMY): its SlotCards in slot order.
 var _cards: Array = [[], []]
 var _tiles := {}
+## Beast id -> RosterTile of the beast list.
+var _beast_tiles := {}
 var _random_tile: RosterTile
 var _dummy_tile: RosterTile
+var _beast_list: VBoxContainer
+var _roster_list: VBoxContainer
 var _trainer_picker: OptionButton
-var _level_pickers: Array[SpinBox] = [null, null]
+var _enemy_level: SpinBox
 var _loadout: LoadoutPanel
 var _info: AbilityInfoBox
 var _fight: Button
@@ -58,9 +65,20 @@ func _ready() -> void:
 	_chart = TypeChart.new(load(TYPE_CONFIG_PATH) as TypeConfig)
 	_heal_decay = (load(COMBAT_CONFIG_PATH) as CombatConfig).heal_decay
 	_stat_config = load(BeastActor.STAT_CONFIG_PATH) as StatConfig
+	var setup := _start_setup()
+	var own_size := setup.teams[maxi(setup.get_player_team(), 0)].members.size()
+	_save = _load_save(own_size)
 	_selection = TeamSelection.from_setup(
-		_start_setup(), load(DEFAULT_TRAINER), _stat_config.default_level
+		setup,
+		load(DEFAULT_TRAINER),
+		_stat_config.default_level,
+		CollectionTeam.beasts_of(_save, own_size)
 	)
+	if not _has_session_setup():
+		# A fresh selection: the enemy starts at the own team's average level (spec §8.3).
+		var average := CollectionTeam.average_level(_selection)
+		if average > 0:
+			_selection.set_level(TeamSelection.ENEMY, average)
 	_selection.select(TeamSelection.OWN, 0)
 	_build()
 	_refresh()
@@ -96,9 +114,14 @@ func get_trainer_picker() -> OptionButton:
 	return _trainer_picker
 
 
-## The beast level picker of [param team] (TeamSelection.OWN or ENEMY).
-func get_level_picker(team: int) -> SpinBox:
-	return _level_pickers[team]
+## The enemy's beast level picker; own beasts have their own levels.
+func get_enemy_level_picker() -> SpinBox:
+	return _enemy_level
+
+
+## The beast list's tile of the collection beast with [param beast_id].
+func get_beast_tile(beast_id: int) -> RosterTile:
+	return _beast_tiles[beast_id]
 
 
 func get_loadout_panel() -> LoadoutPanel:
@@ -122,10 +145,27 @@ func get_problem_text() -> String:
 
 
 func _start_setup() -> BattleSetup:
-	var session := get_node_or_null(SESSION_PATH)
-	if session != null and session.battle_setup != null:
-		return session.battle_setup
+	if _has_session_setup():
+		return get_node(SESSION_PATH).battle_setup
 	return load(DEFAULT_SETUP) as BattleSetup
+
+
+## Whether the session holds the last fight's selection (then it is shown again).
+func _has_session_setup() -> bool:
+	var session := get_node_or_null(SESSION_PATH)
+	return session != null and session.battle_setup != null
+
+
+## The active save, or (started without one, e.g. from the editor) a starter collection with
+## [param team_size] team slots that is never saved.
+func _load_save(team_size: int) -> SaveData:
+	var session := get_node_or_null(SESSION_PATH)
+	if session != null and session.save_data != null:
+		return session.save_data
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var xp_config := load(XpConfig.PATH) as XpConfig
+	return StarterCollection.create_save(_roster, team_size, 0, rng, _stat_config, xp_config)
 
 
 func _load_creature_types() -> Array[CreatureTypeData]:
@@ -158,7 +198,7 @@ func _build() -> void:
 	teams.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	teams.add_theme_constant_override("separation", 24)
 	teams.add_child(_build_team_column(TeamSelection.OWN, "Your team"))
-	teams.add_child(_build_roster())
+	teams.add_child(_build_middle())
 	teams.add_child(_build_team_column(TeamSelection.ENEMY, "Enemy"))
 	page.add_child(teams)
 	page.add_child(_build_bottom())
@@ -171,7 +211,8 @@ func _build_team_column(team: int, title: String) -> VBoxContainer:
 	var label := _make_label(title, 20)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(label)
-	header.add_child(_build_level_picker(team))
+	if team == TeamSelection.ENEMY:
+		header.add_child(_build_level_picker())
 	column.add_child(header)
 	if team == TeamSelection.ENEMY:
 		_trainer_picker = OptionButton.new()
@@ -195,6 +236,39 @@ func _build_team_column(team: int, title: String) -> VBoxContainer:
 		column.add_child(card)
 		_cards[team].append(card)
 	return column
+
+
+## The middle column: the own beasts while an own slot is selected, the species roster (with
+## Random and the training dummy) while an enemy slot is selected.
+func _build_middle() -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_beast_list = _build_beast_list()
+	column.add_child(_beast_list)
+	_roster_list = _build_roster()
+	column.add_child(_roster_list)
+	return column
+
+
+## The save's beasts as tiles; scrolls once the collection outgrows the column.
+func _build_beast_list() -> VBoxContainer:
+	var list := VBoxContainer.new()
+	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	list.add_child(_make_label("Your beasts", 20))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var grid := GridContainer.new()
+	grid.columns = ROSTER_COLUMNS
+	for beast in _save.collection.get_beasts():
+		var tile := RosterTile.new()
+		tile.setup_beast(beast)
+		tile.pressed.connect(_on_beast_tile_pressed.bind(beast))
+		grid.add_child(tile)
+		_beast_tiles[beast.id] = tile
+	scroll.add_child(grid)
+	list.add_child(scroll)
+	return list
 
 
 func _build_roster() -> VBoxContainer:
@@ -267,6 +341,10 @@ func _refresh() -> void:
 				team == _selection.get_selected_team() and slot == _selection.get_selected_slot()
 			)
 	var enemy_selected := _selection.get_selected_team() == TeamSelection.ENEMY
+	_beast_list.visible = not enemy_selected
+	_roster_list.visible = enemy_selected
+	for tile: RosterTile in _beast_tiles.values():
+		tile.set_available(not _selection.is_used(tile.species, tile.beast))
 	for tile: RosterTile in _tiles.values():
 		tile.set_available(not _selection.is_used(tile.species))
 	_random_tile.set_available(enemy_selected)
@@ -276,31 +354,31 @@ func _refresh() -> void:
 	_fight.disabled = not _selection.can_fight()
 
 
-## A level picker (1–256) in the title row: one beast level for the whole team.
-func _build_level_picker(team: int) -> SpinBox:
+## The enemy's level picker (1–256) in its title row: one beast level for the whole enemy team.
+func _build_level_picker() -> SpinBox:
 	var picker := SpinBox.new()
 	picker.min_value = StatFormula.MIN_LEVEL
 	picker.max_value = StatFormula.MAX_LEVEL
 	picker.step = 1
 	picker.prefix = "Level"
-	picker.value = _selection.get_level(team)
-	picker.value_changed.connect(_on_level_changed.bind(team))
+	picker.value = _selection.get_level(TeamSelection.ENEMY)
+	picker.value_changed.connect(_on_level_changed)
 	# Every control here is FOCUS_NONE so that Enter starts the fight, but the SpinBox's text
 	# field keeps focus after typing and would swallow the next Enter: give the focus back.
 	# (Releasing it also applies the typed value.)
 	picker.get_line_edit().text_submitted.connect(
 		func(_text: String) -> void: picker.get_line_edit().release_focus()
 	)
-	_level_pickers[team] = picker
+	_enemy_level = picker
 	return picker
 
 
-func _on_level_changed(value: float, team: int) -> void:
-	_selection.set_level(team, roundi(value))
+func _on_level_changed(value: float) -> void:
+	_selection.set_level(TeamSelection.ENEMY, roundi(value))
 	_show_selected_beast()
 
 
-## Shows the stats of the selected beast at its team's level, or the hint when the selected
+## Shows the stats of the selected beast (see [method _stats_of]), or the hint when the selected
 ## slot is empty, random or a training dummy.
 func _show_selected_beast() -> void:
 	var member := _selection.get_selected_member()
@@ -310,7 +388,14 @@ func _show_selected_beast() -> void:
 	_info.show_beast(member.species, _stats_of(member, _selection.get_selected_team()))
 
 
+## A collection beast's real stats (level, IVs, training); an enemy's placeholder stats at the
+## enemy level (its genome is rolled when the battle starts).
 func _stats_of(member: TeamMember, team: int) -> StatBlock:
+	var beast := member.beast
+	if beast != null:
+		return StatBlock.compute(
+			member.species, beast.level, _stat_config, beast.get_ivs(), beast.training
+		)
 	return StatBlock.compute(member.species, _selection.get_level(team), _stat_config)
 
 
@@ -322,6 +407,13 @@ func _on_card_pressed(team: int, slot: int) -> void:
 
 func _on_tile_pressed(species: BeastSpeciesData) -> void:
 	if _selection.put_species(species):
+		_show_selected_beast()
+		_refresh()
+
+
+func _on_beast_tile_pressed(beast: BeastInstance) -> void:
+	if _selection.put_beast(beast):
+		_commit()
 		_show_selected_beast()
 		_refresh()
 
@@ -354,6 +446,7 @@ func _on_trainer_picked(index: int) -> void:
 
 func _on_ability_toggled(ability: AbilityData) -> void:
 	if _selection.toggle_ability(ability):
+		_commit()
 		_refresh()
 
 
@@ -379,6 +472,7 @@ func _on_ability_hovered(ability: AbilityData) -> void:
 
 func _on_reset() -> void:
 	_selection.reset_loadout()
+	_commit()
 	_refresh()
 
 
@@ -389,6 +483,7 @@ func _on_fight() -> void:
 	if session == null:
 		push_error("TeamSelectScreen: no GameSession to start the battle")
 		return
+	_commit()
 	session.start_battle(_selection.to_battle_setup())
 
 
@@ -396,6 +491,16 @@ func _on_change_save() -> void:
 	var session := get_node_or_null(SESSION_PATH)
 	if session != null:
 		session.go_to_save_select()
+
+
+## Writes the own team into the active save and saves it (spec §6.5); does nothing for the
+## unsaved starter collection of a screen started without a save.
+func _commit() -> void:
+	var session := get_node_or_null(SESSION_PATH)
+	if session == null or session.save_data != _save:
+		return
+	_save.team = CollectionTeam.ids_of(_selection)
+	session.save()
 
 
 func _make_label(text: String, font_size: int) -> Label:
