@@ -183,3 +183,25 @@ static func dummy_member(dummy_type: CreatureTypeData) -> TeamMember:
 	var member := TeamMember.of(dummy_species())
 	member.dummy_type = dummy_type
 	return member
+
+
+## A fresh, empty directory under user:// for tests that write files. Remove it with
+## [method remove_dir] in after_each.
+static func temp_dir(prefix: String) -> String:
+	var dir := "user://test_%s_%d" % [prefix, Time.get_ticks_usec()]
+	DirAccess.make_dir_recursive_absolute(dir)
+	return dir
+
+
+## Deletes the files in [param dir] (no subdirectories) and the directory itself.
+static func remove_dir(dir: String) -> void:
+	if not DirAccess.dir_exists_absolute(dir):
+		return
+	for file in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(file))
+	DirAccess.remove_absolute(dir)
+
+
+## [param data] after a trip through JSON text, as a save file makes it (numbers become floats).
+static func json_round_trip(data: Variant) -> Variant:
+	return JSON.parse_string(JSON.stringify(data, "", false, true))
