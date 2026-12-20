@@ -131,18 +131,18 @@ func _rng(seed_value: int) -> RandomNumberGenerator:
 func test_create_builds_a_beast_at_the_level() -> void:
 	var config := StatConfig.new()
 	var species := Fx.species_with_pool(&"pooled", 6, 4)
-	var beast := BeastInstance.create(species, 64, _rng(1), config)
+	var beast := BeastInstance.create(species, 64, _rng(1), config, XpConfig.new())
 	assert_eq(beast.id, 0)
 	assert_same(beast.species, species)
 	assert_eq(beast.level, 64)
-	assert_eq(beast.xp, 0, "XP come with Progression (item 3)")
+	assert_eq(beast.xp, XpRules.total_xp(64, XpConfig.new()), "the XP of its level")
 	assert_eq(beast.genome.get_group_ids().size(), GeneGroups.layout().size())
 	assert_eq(_sum(beast.training) + beast.banked_points, 63)
 
 
 func test_create_uses_the_automatic_training() -> void:
 	var config := StatConfig.new()
-	var beast := BeastInstance.create(Fx.species(), 100, _rng(1), config)
+	var beast := BeastInstance.create(Fx.species(), 100, _rng(1), config, XpConfig.new())
 	var expected := BeastInstance.new()
 	expected.species = beast.species
 	expected.level = 100
@@ -154,28 +154,28 @@ func test_create_uses_the_automatic_training() -> void:
 
 func test_create_spells_out_the_default_loadout_as_a_copy() -> void:
 	var species := Fx.species_with_pool(&"pooled", 6, 4)
-	var beast := BeastInstance.create(species, 5, _rng(1), StatConfig.new())
+	var beast := BeastInstance.create(species, 5, _rng(1), StatConfig.new(), XpConfig.new())
 	assert_eq(beast.loadout, species.specials)
 	beast.loadout.clear()
 	assert_eq(species.specials.size(), 4, "the species keeps its default loadout")
 
 
 func test_create_leaves_the_loadout_empty_without_a_pool() -> void:
-	var beast := BeastInstance.create(Fx.species(), 5, _rng(1), StatConfig.new())
+	var beast := BeastInstance.create(Fx.species(), 5, _rng(1), StatConfig.new(), XpConfig.new())
 	assert_true(beast.loadout.is_empty())
 
 
 func test_create_is_reproducible_with_the_same_seed() -> void:
 	var config := StatConfig.new()
-	var first := BeastInstance.create(Fx.species(), 30, _rng(9), config)
-	var second := BeastInstance.create(Fx.species(), 30, _rng(9), config)
+	var first := BeastInstance.create(Fx.species(), 30, _rng(9), config, XpConfig.new())
+	var second := BeastInstance.create(Fx.species(), 30, _rng(9), config, XpConfig.new())
 	assert_eq(first.get_ivs(), second.get_ivs())
 
 
 func test_training_invariant_holds_over_every_level_up() -> void:
 	var config := StatConfig.new()
 	var rng := _rng(99)
-	var beast := BeastInstance.create(Fx.species(), 1, rng, config)
+	var beast := BeastInstance.create(Fx.species(), 1, rng, config, XpConfig.new())
 	var broken := 0
 	while beast.level < StatFormula.MAX_LEVEL:
 		if rng.randf() < 0.1:

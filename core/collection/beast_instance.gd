@@ -18,7 +18,7 @@ var nickname := ""
 var genome := Genome.new()
 ## 1–256.
 var level := 1
-## Total XP (spec §5); always matches [member level] once Progression exists (Cycle 3.2 item 3).
+## Total XP (spec §5.1); Progression keeps the level in step with it.
 var xp := 0
 ## One value per Stat.Type, each 0..StatConfig.training_max (spec §4.1).
 var training: Array[int] = []
@@ -35,15 +35,16 @@ func _init() -> void:
 	training.fill(0)
 
 
-## A new beast of [param species] at [param beast_level] (spec §6.1): a random genome (§3.3), the
-## automatic training of its level (§4.3) and the species' default loadout, spelled out when the
-## species has an ability pool. Its XP stay 0 until Progression exists (Cycle 3.2 item 3).
-## Training dummies are never individual beasts.
+## A new beast of [param beast_species] at [param beast_level] (spec §6.1): a random genome (§3.3),
+## the XP of its level (§5.1), the automatic training of its level (§4.3) and the species' default
+## loadout, spelled out when the species has an ability pool. Training dummies are never individual
+## beasts.
 static func create(
 	beast_species: BeastSpeciesData,
 	beast_level: int,
 	rng: RandomNumberGenerator,
 	config: StatConfig,
+	xp_config: XpConfig,
 ) -> BeastInstance:
 	assert(not beast_species.training_dummy, "A training dummy is not an individual beast")
 	assert(
@@ -52,6 +53,7 @@ static func create(
 	var beast := BeastInstance.new()
 	beast.species = beast_species
 	beast.level = beast_level
+	beast.xp = XpRules.total_xp(beast_level, xp_config)
 	beast.genome = Genome.random(rng)
 	if not beast_species.ability_pool.is_empty():
 		beast.loadout.assign(beast_species.specials)
