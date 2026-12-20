@@ -57,7 +57,7 @@ Split into four sub-projects, each with its own spec and plan.
 
 * [x] Genome — alleles (active + recessive, 0–8), gene groups, 4 genes per stat, IVs 0–31;
   stat block takes IVs and training
-* [ ] Beast instance — training focus (1 point per level-up up to level 200, max 63 per stat),
+* [x] Beast instance — training focus (1 point per level-up up to level 200, max 63 per stat),
   automatic distribution, collection
 * [ ] XP & progression — XP curve (levels 1–256, ~400 battles), XP per defeated enemy, level-ups
 * [ ] Save system — versioned JSON, 3 save slots, save select as main scene, starter collection (level 5)

@@ -111,8 +111,9 @@ New `StatConfig` fields: `training_max = 63`, `training_last_level = 200`.
 Used for enemies, starters and generated beasts: the budget for the level
 (`min(level, training_last_level) − 1`) fills the species' three highest base values one after another,
 each up to `training_max`. The rest goes into the fourth highest. Ties are broken by `Stat.Type` order.
-The focus is then the first of these four stats that is not full (the fourth when all are full), and
-nothing is banked.
+The focus is then the first of these four stats that is not full (the fourth when all are full).
+With the default config nothing is banked; only a `training_max` below 50 leaves points that fit
+nowhere, and those are banked.
 
 Example: a starter at level 5 has 4 points in its highest base stat, which is also its focus.
 
@@ -189,7 +190,12 @@ about level 20). There is no cap per battle.
 - `BeastInstance.create(species, level, rng, stat_config, xp_config)`: random genome, `xp` =
   `total_xp(level)`, automatic training (§4.3), default loadout. Used for starters, the generator and
   enemies. Enemy instances get no id (`id = 0`) and are never added to a collection.
-- `get_ivs()`, `get_display_name()`, `set_focus(stat)` (applies banked points, §4.2).
+  `feature/beast-instance` (item 2) builds `create` without `xp_config` and leaves `xp` at 0;
+  `feature/xp-progression` (item 3) adds the parameter and sets `xp = total_xp(level)`.
+- `get_ivs()`, `get_display_name()`, `get_loadout()`, `set_focus(stat, stat_config)` (applies banked
+  points, §4.2), `level_up(stat_config)` (returns the stat that got the training point,
+  `TRAINING_BANKED` or `NO_TRAINING`). The training rules themselves (budget, focus order, automatic
+  distribution) live in `TrainingRules`.
 
 ### 6.2 `Collection` and `SaveData`
 
@@ -226,6 +232,17 @@ are converted with `Array[int].assign()` before they reach `Combatant` or `StatB
 `Array[int]` parameters would otherwise fail at runtime. `StatBlock.compute` checks the array sizes
 only with `assert`, which release builds strip.
 
+`BeastInstance` keeps its fields public (the serializer and `Progression` write them) and guards its
+rules only with `assert`, so the serializer also checks, with a warning each:
+- `focus` outside the nine stats → the species' first `TrainingRules.focus_order` stat
+- negative `banked_points` → 0
+- `sum(training) + banked_points` different from `TrainingRules.budget(level)` → surplus points are
+  removed from the banked points first, then from the highest training values; missing points are
+  added to the banked points
+- an id ≤ 0 or one that is already taken (`Collection.add` returns 0) → the beast is skipped and its
+  raw entry kept, like an unknown species
+- a stored next id at or below an existing id → `Collection` raises it on its own
+
 ### 6.5 Autosave
 
 `GameSession.save()` is called after every battle that gave XP, after every change in the collection
@@ -249,7 +266,9 @@ roster order.
   throw-away instance (`BeastInstance.create`) for every member without a `beast` (training dummies
   excluded), after drawing random members, the same way it draws them today. `resolved()` therefore
   takes the `StatConfig` and `XpConfig` in addition to roster and rng. A restart replays the resolved
-  setup and so fights the same enemies with the same genomes.
+  setup and so fights the same enemies with the same genomes. `BeastInstance.create` asserts a level
+  of 1–256 and refuses training dummies, so `resolved()` turns a member level of 0 into
+  `StatConfig.default_level` first and skips dummies.
 - `TeamSelection.to_battle_setup()` sets `individual_beasts`. The setups in `data/battles/` (AI vs AI,
   balance runs) leave it unset and keep the placeholders, and so do training dummies.
   `balance.ps1 -RandomGenomes` sets it, so every beast of a balance run gets a random genome and
