@@ -354,3 +354,35 @@ Diagnosis:
 Round 1 plan: Glutschwinge moves points from HP, Resolve and Precision into Agility, Speed and
 Reflex. Dornranke and Funkenwerk each move 10 Precision into HP.
 
+
+### Round 1
+
+Changes (base values, order HP / Str / Tou / Pre / Agi / Wil / Res / Spd / Ref):
+- Glutschwinge 120/125/110/95/95/115/100/90/50 → 100/125/110/90/115/115/90/100/55
+  (HP −20, Pre −5, Res −10 into Agi +20, Spd +10, Ref +5)
+- Dornranke Pre 125 → 115, HP 105 → 115
+- Funkenwerk Pre 130 → 120, HP 100 → 110
+
+| Beast | Default (2 runs) | Random (3 runs) |
+|---|---|---|
+| Funkenwerk | 60.8 | 57.2 |
+| Dornranke | 59.2 | 60.6 |
+| Felsbrecher | 52.5 | 58.9 |
+| Gezeitenschlund | 47.5 | 40.0 |
+| Aschmotte | 46.7 | 42.2 |
+| Glutschwinge | 33.3 | 40.0 |
+
+Battles: default 28.8 s, 0 timeouts; random 30.7 s, 1 timeout (Dornranke against Funkenwerk again).
+Random outliers above 60 %: Sap Mend 70, Shoulder Charge 66, Self-Repair 65, Thorn Volley 65, Caustic
+Seed 64, Rock Smash 64, Prism Beam 63, Arc Bolt 62, Root Grip 61. Below 40 %: Wing Gust 37, Crushing
+Pressure 36, Fire Breath 34, Tail Slam 31, Frost Wave 31.
+
+Result: random loadouts are closer together (40–61 %), but Glutschwinge with its default loadout did
+not improve (33 %). Dornranke and Funkenwerk are still near 60 %. The default battle got longer
+(28.8 s, just over the target): the two ranged beasts have more HP and less damage now.
+
+Glutschwinge's handicap comes from type system v2. Blaze's Fire immunity is worth nothing in this
+roster, because only Glutschwinge deals Fire damage. Its new weaknesses meet many attacks: Cold
+(×2.25 with Dragon) from Frost Wave, Chilling Mist and Chill Touch, and Water from Gezeitenschlund's
+basic attack, Water Jet and Tidal Slam. The type values stay as they are (playtest-driven), so the
+base values have to make up for it.
