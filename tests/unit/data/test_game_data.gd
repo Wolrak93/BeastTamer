@@ -7,8 +7,8 @@ const DUMMY_PATH := "res://data/dummy/training_dummy.tres"
 const BASE_VALUES := {
 	&"felsbrecher": [130, 130, 140, 80, 120, 60, 120, 60, 60],
 	&"glutschwinge": [80, 130, 125, 90, 120, 110, 80, 105, 60],
-	&"gezeitenschlund": [135, 100, 120, 100, 100, 90, 120, 80, 55],
-	&"dornranke": [115, 85, 75, 110, 100, 110, 125, 80, 100],
+	&"gezeitenschlund": [105, 110, 120, 110, 110, 90, 120, 80, 55],
+	&"dornranke": [115, 100, 75, 105, 100, 110, 125, 80, 90],
 	&"funkenwerk": [110, 85, 100, 115, 125, 80, 75, 100, 110],
 	&"aschmotte": [85, 105, 75, 90, 105, 120, 85, 115, 120],
 }

@@ -417,3 +417,35 @@ the random run (57 %) suggests that is mostly noise. Gezeitenschlund is below 40
 loadouts for the third run in a row (39, 40, 33): its pool spreads over all three categories and its
 base values sit in HP (135), the stat that matters least. Sap Mend and Self-Repair are above 60 % in
 every run and take part in the timeouts.
+
+### Round 3
+
+Changes:
+- Gezeitenschlund 135/100/120/100/100/90/120/80/55 → 105/110/120/110/110/90/120/80/55
+  (HP −30 into Str, Pre, Agi +10 each)
+- Dornranke 115/85/75/110/100/110/125/80/100 → 115/100/75/105/100/110/125/80/90
+  (Ref −10, Pre −5 into Str)
+- Self-Repair cooldown 16 → 18 s, Sap Mend cooldown 14 → 16 s
+
+| Beast | Default (2 runs) | Random (3 runs) |
+|---|---|---|
+| Dornranke | 58.3 | 63.9 |
+| Felsbrecher | 57.5 | 56.7 |
+| Gezeitenschlund | 50.8 | 40.6 |
+| Aschmotte | 47.5 | 48.9 |
+| Funkenwerk | 45.0 | 52.2 |
+| Glutschwinge | 40.8 | 35.6 |
+
+Battles: default 26.4 s, 0 timeouts; random 30.7 s, 2 timeouts.
+Random outliers above 60 %: Shoulder Charge 68, Sap Mend 67, Caustic Seed 67, Thorn Volley 66,
+Hypnotic Bloom 66, Root Grip 63, Spore Cloud 61, Rock Smash 61. Below 40 %: every Glutschwinge ability
+(Wing Gust 28 to Tail Slam 38), Frost Wave 38, Shell Guard 40, Chilling Mist 40.
+
+Result: with default loadouts every beast is in band now (40.8–58.3 %). With random loadouts
+Dornranke (64 %) and Glutschwinge (36 %) are still out.
+
+The timeouts follow one pattern. In all 10 random-mode timeouts so far, Funkenwerk had neither Prism
+Beam nor Arc Bolt, and in nearly all of them Funkenwerk and Dornranke were the last two. Each resists
+the other's basic attack (Plant resists Lightning, Construct resists Piercing). Sap Mend or Self-Repair
+then outheals the rest. This is the type stalemate listed under the ROADMAP open questions (draw /
+time-limit rule), made worse by heals.

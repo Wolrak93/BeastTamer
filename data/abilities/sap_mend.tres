@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"sap_mend"
 display_name = "Sap Mend"
-cooldown = 14.0
+cooldown = 16.0
 wind_up = 0.5
 shape = 3
 reach = 0.0

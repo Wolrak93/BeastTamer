@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"self_repair"
 display_name = "Self-Repair"
-cooldown = 16.0
+cooldown = 18.0
 wind_up = 0.3
 shape = 5
 reach = 0.0
