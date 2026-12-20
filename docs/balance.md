@@ -504,3 +504,80 @@ Result: every default target is met (40.8–58.3 %, 27.5 s, 0 timeouts). With ra
 beasts are in band. Aschmotte (37.8 %) is below 40 % for the first time; its five earlier random runs
 were 42–49 %, so this is not yet a repeated outlier. The random-mode timeouts remain: the Funkenwerk
 and Dornranke type stalemate is not fixed by heal and stat tuning.
+
+The user decided (2026-12-20) to accept the remaining random-mode timeouts as a known type stalemate,
+part of the ROADMAP open question on a draw / time-limit rule, and to go on to the final check.
+
+### Final check
+
+Runs: default `-Runs 3`, random `-Runs 5`, gap `-Runs 2 -LevelGap 12`, `-Level 32`, `-Level 256`.
+
+| Beast | Default 128 (3) | Random 128 (5) | Gap 140/128 (2) | Level 32 (1) | Level 256 (1) |
+|---|---|---|---|---|---|
+| Felsbrecher | 57.8 | 56.0 | 53.3 | 58.3 | 56.7 |
+| Dornranke | 55.6 | 62.3 | 51.7 | 50.0 | 53.3 |
+| Funkenwerk | 51.7 | 51.0 | 49.2 | 48.3 | 50.0 |
+| Gezeitenschlund | 48.9 | 40.7 | 53.3 | 46.7 | 56.7 |
+| Glutschwinge | 43.9 | 46.0 | 46.7 | 46.7 | 48.3 |
+| Aschmotte | 42.2 | 44.0 | 45.8 | 50.0 | 35.0 |
+
+| Run | Average battle | Timeouts |
+|---|---|---|
+| Default 128 | 27.3 s (min 8.9, max 63.1) | 0 |
+| Random 128 | 29.3 s (min 10.0, max 118.0) | 0 |
+| Gap 140/128 | 24.5 s | 0 |
+| Level 32 | 27.6 s (+1 % against level 128) | 0 |
+| Level 256 | 26.4 s (−3 %) | 0 |
+
+Level lead (+12 levels): the higher-level team won 145 of 180 (80.6 %; baseline 77.2 %).
+
+Random outliers above 60 %: Caustic Seed 69, Sap Mend 67, Root Grip 64, Thorn Volley 64, Shoulder
+Charge 62, Hypnotic Bloom 61, Spore Cloud 61. Below 40 %: Water Jet 39.9, Frost Wave 39, Chilling Mist
+39, Shell Guard 38.
+
+| Target | Result |
+|---|---|
+| Level 128 default: every beast 40–60 % | met (42.2–57.8 %) |
+| Level 128 random: every beast 40–60 % | missed by Dornranke (62.3 %); the other five are 40.7–56.0 % |
+| Abilities 40–60 % in random | missed: 7 Dornranke / Felsbrecher abilities above, 4 Gezeitenschlund abilities just below |
+| 0 timeouts | met in this check; random runs during tuning had 1–3 per 270 battles (accepted, see above) |
+| Average battle 23–28 s at level 128 | met (27.3 s) |
+| Level 32 and 256 within ±20 % | met (+1 %, −3 %) |
+| Level gap measured | 80.6 % for the team 12 levels ahead |
+
+Compared with the baseline: Glutschwinge rose from 35 to 44 % (default) and from 31 to 46 % (random).
+Dornranke fell from 69 to 62 % in random. Every beast is in band with default loadouts.
+
+Tuned values (base values HP / Str / Tou / Pre / Agi / Wil / Res / Spd / Ref, all 900 in total):
+
+| Species | Before | After |
+|---|---|---|
+| Felsbrecher | 130/130/140/80/120/60/120/60/60 | unchanged |
+| Glutschwinge | 120/125/110/95/95/115/100/90/50 | 80/135/125/85/120/110/70/115/60 |
+| Gezeitenschlund | 135/100/120/100/100/90/120/80/55 | 105/110/120/110/110/90/120/80/55 |
+| Dornranke | 105/80/75/125/100/110/125/80/100 | 130/100/75/100/100/110/115/80/90 |
+| Funkenwerk | 100/85/100/130/125/75/75/100/110 | 110/85/100/115/125/80/75/100/110 |
+| Aschmotte | 85/105/75/90/105/120/85/115/120 | unchanged |
+
+Other values: `damage_scale` 0.67 → 0.70; Glutschwinge basic attack power 9 → 10; Abyssal Gaze power
+9 → 11; Sap Mend cooldown 14 → 16 s and heal 20 → 15 %; Self-Repair cooldown 16 → 18 s.
+
+### Open points for the playtest
+
+- **Dornranke with random loadouts** stays just above 60 % (62.3 % in 5 runs). Its whole pool is
+  strong (Caustic Seed 69 %, Sap Mend 67 %, Root Grip 64 %), while its default loadout is in band
+  (55.6 %). Next lever: Caustic Seed power or cooldown, or a further Sap Mend cut.
+- **Gezeitenschlund's non-default pool** (Water Jet, Frost Wave, Chilling Mist, Shell Guard) sits just
+  below 40 % in random runs.
+- **Aschmotte at level 256** was 35 % in a single run (noise ±9 points). At levels 32 and 128 it is
+  42–50 %. Recheck with more runs before acting.
+- **Type stalemate Funkenwerk vs Dornranke**: about 1 % of random-loadout battles time out when
+  Funkenwerk has neither Prism Beam nor Arc Bolt (ROADMAP open question: draw / time-limit rule).
+- **HP base values are cheap.** At level 128 a stat is base + 12, but HP is base + 145, so 20 base
+  points are about 8 % HP but about 18 % of a stat. The tuning used this: points moved out of HP buff
+  a beast, points moved into HP nerf it mildly. Sub-project 2 (IVs, training) should keep it in mind;
+  a different HP formula would change every tuned value here.
+- **A level lead is strong**: +12 levels wins about 4 of 5 battles. Whether that feels right needs a
+  playtest in team select (for example 128 against 140).
+- **No player in these numbers**: Speed (move speed, cooldowns) and Reflex (dodging) only show in
+  win rates here; their feel needs a playtest.
