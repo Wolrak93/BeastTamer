@@ -18,6 +18,12 @@ Each pool ability is equipped in about 100 games per 5 runs, so its win rate is 
 ±10 points. Every battle that runs out of time prints a `Timeout:` line with the beasts, their HP and
 the loadouts.
 
+`-Level n` sets the level of every beast (default `StatConfig.default_level`, 128). `-LevelGap n` puts
+team 0 n levels above `-Level`. Every pairing is played from both sides, so every line-up is ahead once
+and behind once, and the report line `Level lead` gives the win rate of the team that is ahead.
+`./scripts/type_tally.ps1` prints the spread of the type matrix (Combat model v2 spec §6.4) and how
+many roster abilities deal each damage type.
+
 Target for Cycle 1: every beast wins 40–60 % of its games, and an average battle lasts long enough to
 give orders (about 25 s or more).
 
@@ -270,3 +276,81 @@ fast Shoulder Charge dash interrupts most often.
   25 s. If orders feel rushed, raise HP across the board rather than per beast.
 - **No player in these numbers.** Taunt, Root Grip, Shell Guard and Overcharge deal no damage, so
   their value shows only in win rates. Slow and weaken effects need a feel check in play.
+
+## 2026-12-20 — Combat model v2 (feature/stat-balancing)
+
+Plan: `docs/superpowers/plans/2026-12-20-stat-balancing.md`. Decided with the user: the level gap is
+only measured, the base total stays 900 per species, at most 5 tuning rounds and a final check.
+
+| Check | Target |
+|---|---|
+| Level 128, default loadouts | every beast 40–60 % (aim 45–55 %) |
+| Level 128, random loadouts | every beast 40–60 %; abilities 40–60 %, acting only on repeated outliers |
+| Timeouts | 0 in every mode, including the level-gap and level-sample runs |
+| Average battle, level 128 default | 23–28 s |
+| Average battle, level 32 and 256 | within ±20 % of the level 128 average |
+| Level gap 128 vs 140 | measured and logged only |
+
+### Type tally
+
+`./scripts/type_tally.ps1` matches spec §6.4 exactly:
+- Damage types: Sonic +2; Radiant, Water +1; Bludgeoning, Lightning 0; Slashing, Piercing, Fire,
+  Cold, Acid, Necrotic, Psychic −1; Poison −2.
+- Creature types: Aquatic, Blaze, Charged, Construct, Frost, Ooze, Undead +1; Avian, Fey −1; the rest 0.
+- Abilities per damage type (basic attacks and pools): Bludgeoning 9, Lightning 4, Piercing 4, and
+  2–3 for every other type. Bludgeoning is still the most common type after the Water conversion.
+
+### Baseline
+
+Runs: default `-Runs 2`, random `-Runs 3`, gap `-Runs 2 -LevelGap 12`, `-Level 32`, `-Level 256`
+(one run each). A 2v2 run of 90 match-ups takes about 1.5 minutes.
+
+| Beast | Default 128 | Random 128 | Gap 140/128 | Level 32 | Level 256 |
+|---|---|---|---|---|---|
+| Dornranke | 57.5 | 69.4 | 57.5 | 63.3 | 63.3 |
+| Funkenwerk | 56.7 | 63.3 | 57.5 | 51.7 | 61.7 |
+| Felsbrecher | 55.8 | 48.3 | 55.8 | 60.0 | 53.3 |
+| Aschmotte | 48.3 | 45.0 | 44.2 | 50.0 | 48.3 |
+| Gezeitenschlund | 46.7 | 38.9 | 50.8 | 46.7 | 50.0 |
+| Glutschwinge | 35.0 | 30.6 | 34.2 | 28.3 | 23.3 |
+
+| Run | Average battle | Timeouts |
+|---|---|---|
+| Default 128 | 25.5 s (min 9.9, max 68.8) | 0 |
+| Random 128 | 30.3 s (min 9.4, max 120) | 4 |
+| Gap 140/128 | 24.9 s | 0 |
+| Level 32 | 25.8 s | 0 |
+| Level 256 | 27.2 s | 0 |
+
+Level lead (+12 levels): the higher-level team won 139 of 180 (77.2 %).
+
+Abilities out of band in random (3 runs): above 60 % are Caustic Seed 78, Thorn Volley 74, Hypnotic
+Bloom 71, Bramble Snare 70, Sap Mend 69, Prism Beam 69, Arc Bolt 67, Self-Repair 66, Root Grip 64,
+Sonic Screech 63, Overcharge 62, Shoulder Charge 61 and Spore Cloud 61. They all belong to Dornranke
+and Funkenwerk, except Shoulder Charge. Below 40 % are Water Jet 39, Frost Wave 38, Shell Guard 37,
+Chilling Mist 35, Solar Flare 32, Tail Slam 31, Fire Breath 29, Thunder Roar 29, Cauterize 28 and Wing
+Gust 23. These are all Glutschwinge and Gezeitenschlund abilities. The ability table mostly mirrors
+the beasts.
+
+All 4 timeouts end with Funkenwerk against Dornranke: two ranged beasts that resist each other's
+basic attack (Plant resists Lightning, Construct resists Piercing), with Sap Mend or Self-Repair
+equipped, and in three of them without Prism Beam or Arc Bolt.
+
+Diagnosis:
+- **Battle length is on target.** The default 25.5 s is inside 23–28 s. Level 32 (+1 %) and level
+  256 (+7 %) are well within ±20 %, so the level factor works as intended. `damage_scale` stays
+  0.67.
+- **Glutschwinge is far too weak** at every level (23–35 %). Since type system v2 it is Dragon +
+  Blaze: Cold hits it ×2.25, Water and Piercing ×1.5. It takes the most damage of all beasts. It is
+  a slow melee beast (Speed 90) with weak ranged defence (Agility 95) against the two best ranged
+  attackers.
+- **Dornranke and Funkenwerk are too strong**, most clearly with random loadouts (69 % and 63 %).
+  Both are ranged beasts with high Precision (125, 130).
+- **HP base values matter little.** At level 128 a stat is base + 12, but HP is base + 145. 20 base
+  points are about 8 % HP but about 18 % of a stat. Moving HP points into other stats is a strong
+  buff, and moving points into HP is a mild nerf.
+- **The level lead** of 12 levels wins about three in four battles: strong, but not decisive.
+
+Round 1 plan: Glutschwinge moves points from HP, Resolve and Precision into Agility, Speed and
+Reflex. Dornranke and Funkenwerk each move 10 Precision into HP.
+
