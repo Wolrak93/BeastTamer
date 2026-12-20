@@ -14,9 +14,14 @@ extends SceneTree
 ## - --timeout=<game seconds> (default 120)
 ## - --loadouts=default|random (default: default loadouts; random: every beast gets
 ##   MAX_SPECIALS random pool abilities, drawn anew for every battle)
+## - --level=<1–256> (default 0 = StatConfig.default_level): level of every beast
+## - --level-gap=<n> (default 0): team 0 is n levels above --level. Every pairing is played from
+##   both sides, so every line-up is ahead once and behind once. The report gives the win rate of
+##   the team that is ahead.
 
 const SCENE_PATH := "res://battle/battle_scene.tscn"
 const LOADOUT_MODES: Array[String] = ["default", "random"]
+const MAX_LEVEL := 256
 
 var _stats := BalanceStats.new()
 var _rng := RandomNumberGenerator.new()
@@ -29,6 +34,16 @@ func _init() -> void:
 		push_error("Unknown --loadouts=%s (use default or random)" % options.loadouts)
 		quit(1)
 		return
+	var config: StatConfig = load(BeastActor.STAT_CONFIG_PATH)
+	var level: int = options.level if options.level > 0 else config.default_level
+	var gap: int = options.level_gap
+	if level < 1 or gap < 0 or level + gap > MAX_LEVEL:
+		push_error(
+			"Levels out of range: --level=%d --level-gap=%d (1–%d)" % [level, gap, MAX_LEVEL]
+		)
+		quit(1)
+		return
+	var levels: Array[int] = [level + gap, level]
 	_rng.randomize()
 	var roster := _load_roster()
 	var ids: Array = roster.keys()
@@ -37,36 +52,48 @@ func _init() -> void:
 	var matchups := BalanceStats.matchups(ids, options.team_size)
 	print(
 		(
-			"Balance run: %d beasts, %d match-ups x %d run(s), trainer %s, %s loadouts"
-			% [ids.size(), matchups.size(), options.runs, options.trainer, options.loadouts]
+			"Balance run: %d beasts, %d match-ups x %d run(s), trainer %s, %s loadouts, levels %s"
+			% [
+				ids.size(),
+				matchups.size(),
+				options.runs,
+				options.trainer,
+				options.loadouts,
+				levels,
+			]
 		)
 	)
 	var random: bool = options.loadouts == "random"
+	var leader: int = 0 if gap > 0 else -1
 	for run in options.runs:
 		for matchup: Array in matchups:
-			await _play(matchup, _setup_for(matchup, roster, trainer, random), options.timeout)
+			var setup := _setup_for(matchup, roster, trainer, random, levels)
+			await _play(matchup, setup, options.timeout, leader)
 	print(_stats.report())
 	quit(1 if _stats.get_battle_count() == 0 else 0)
 
 
 ## One team per line-up. Each beast gets its default loadout, or a random one when
-## [param random] is set.
+## [param random] is set, and the level of its team from [param levels].
 func _setup_for(
-	lineups: Array, roster: Dictionary, trainer: TrainerProfile, random: bool
+	lineups: Array, roster: Dictionary, trainer: TrainerProfile, random: bool, levels: Array[int]
 ) -> BattleSetup:
 	var setup := BattleSetup.new()
-	for lineup: Array in lineups:
+	for team_index in lineups.size():
 		var team := TeamSetup.new()
-		for id: StringName in lineup:
+		for id: StringName in lineups[team_index]:
 			var species: BeastSpeciesData = roster[id]
 			var loadout: Array = RandomLoadout.draw(species, _rng) if random else []
-			team.members.append(TeamMember.of(species, loadout))
+			var member := TeamMember.of(species, loadout)
+			member.level = levels[team_index]
+			team.members.append(member)
 		team.trainer = trainer
 		setup.teams.append(team)
 	return setup
 
 
-func _play(lineups: Array, setup: BattleSetup, timeout: float) -> void:
+## [param leader]: the team with the higher level, or -1 when both teams have the same level.
+func _play(lineups: Array, setup: BattleSetup, timeout: float, leader: int) -> void:
 	var scene: Node = (load(SCENE_PATH) as PackedScene).instantiate()
 	scene.setup = setup
 	root.add_child(scene)
@@ -80,6 +107,8 @@ func _play(lineups: Array, setup: BattleSetup, timeout: float) -> void:
 	var winner := manager.get_winner()
 	_stats.record_battle(lineups, winner, manager.get_fight_time())
 	_stats.abilities.record_loadouts(AbilityStats.team_loadouts(setup), winner)
+	if leader >= 0:
+		_stats.record_level_lead(leader, winner)
 	if winner == BattleRules.ONGOING:
 		print(_timeout_line(setup))
 	scene.queue_free()
@@ -128,7 +157,13 @@ func _load_roster() -> Dictionary:
 
 func _parse_args() -> Dictionary:
 	var options := {
-		"trainer": "normal", "runs": 1, "team_size": 2, "timeout": 120.0, "loadouts": "default"
+		"trainer": "normal",
+		"runs": 1,
+		"team_size": 2,
+		"timeout": 120.0,
+		"loadouts": "default",
+		"level": 0,
+		"level_gap": 0,
 	}
 	for arg in OS.get_cmdline_user_args():
 		var parts := arg.trim_prefix("--").split("=")
@@ -145,4 +180,8 @@ func _parse_args() -> Dictionary:
 				options.timeout = float(parts[1])
 			"loadouts":
 				options.loadouts = parts[1].to_lower()
+			"level":
+				options.level = int(parts[1])
+			"level-gap":
+				options.level_gap = int(parts[1])
 	return options

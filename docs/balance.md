@@ -18,6 +18,12 @@ Each pool ability is equipped in about 100 games per 5 runs, so its win rate is 
 ±10 points. Every battle that runs out of time prints a `Timeout:` line with the beasts, their HP and
 the loadouts.
 
+`-Level n` sets the level of every beast (default `StatConfig.default_level`, 128). `-LevelGap n` puts
+team 0 n levels above `-Level`. Every pairing is played from both sides, so every line-up is ahead once
+and behind once, and the report line `Level lead` gives the win rate of the team that is ahead.
+`./scripts/type_tally.ps1` prints the spread of the type matrix (Combat model v2 spec §6.4) and how
+many roster abilities deal each damage type.
+
 Target for Cycle 1: every beast wins 40–60 % of its games, and an average battle lasts long enough to
 give orders (about 25 s or more).
 
@@ -270,3 +276,308 @@ fast Shoulder Charge dash interrupts most often.
   25 s. If orders feel rushed, raise HP across the board rather than per beast.
 - **No player in these numbers.** Taunt, Root Grip, Shell Guard and Overcharge deal no damage, so
   their value shows only in win rates. Slow and weaken effects need a feel check in play.
+
+## 2026-12-20 — Combat model v2 (feature/stat-balancing)
+
+Plan: `docs/superpowers/plans/2026-12-20-stat-balancing.md`. Decided with the user: the level gap is
+only measured, the base total stays 900 per species, at most 5 tuning rounds and a final check.
+
+| Check | Target |
+|---|---|
+| Level 128, default loadouts | every beast 40–60 % (aim 45–55 %) |
+| Level 128, random loadouts | every beast 40–60 %; abilities 40–60 %, acting only on repeated outliers |
+| Timeouts | 0 in every mode, including the level-gap and level-sample runs |
+| Average battle, level 128 default | 23–28 s |
+| Average battle, level 32 and 256 | within ±20 % of the level 128 average |
+| Level gap 128 vs 140 | measured and logged only |
+
+### Type tally
+
+`./scripts/type_tally.ps1` matches spec §6.4 exactly:
+- Damage types: Sonic +2; Radiant, Water +1; Bludgeoning, Lightning 0; Slashing, Piercing, Fire,
+  Cold, Acid, Necrotic, Psychic −1; Poison −2.
+- Creature types: Aquatic, Blaze, Charged, Construct, Frost, Ooze, Undead +1; Avian, Fey −1; the rest 0.
+- Abilities per damage type (basic attacks and pools): Bludgeoning 9, Lightning 4, Piercing 4, and
+  2–3 for every other type. Bludgeoning is still the most common type after the Water conversion.
+
+### Baseline
+
+Runs: default `-Runs 2`, random `-Runs 3`, gap `-Runs 2 -LevelGap 12`, `-Level 32`, `-Level 256`
+(one run each). A 2v2 run of 90 match-ups takes about 1.5 minutes.
+
+| Beast | Default 128 | Random 128 | Gap 140/128 | Level 32 | Level 256 |
+|---|---|---|---|---|---|
+| Dornranke | 57.5 | 69.4 | 57.5 | 63.3 | 63.3 |
+| Funkenwerk | 56.7 | 63.3 | 57.5 | 51.7 | 61.7 |
+| Felsbrecher | 55.8 | 48.3 | 55.8 | 60.0 | 53.3 |
+| Aschmotte | 48.3 | 45.0 | 44.2 | 50.0 | 48.3 |
+| Gezeitenschlund | 46.7 | 38.9 | 50.8 | 46.7 | 50.0 |
+| Glutschwinge | 35.0 | 30.6 | 34.2 | 28.3 | 23.3 |
+
+| Run | Average battle | Timeouts |
+|---|---|---|
+| Default 128 | 25.5 s (min 9.9, max 68.8) | 0 |
+| Random 128 | 30.3 s (min 9.4, max 120) | 4 |
+| Gap 140/128 | 24.9 s | 0 |
+| Level 32 | 25.8 s | 0 |
+| Level 256 | 27.2 s | 0 |
+
+Level lead (+12 levels): the higher-level team won 139 of 180 (77.2 %).
+
+Abilities out of band in random (3 runs): above 60 % are Caustic Seed 78, Thorn Volley 74, Hypnotic
+Bloom 71, Bramble Snare 70, Sap Mend 69, Prism Beam 69, Arc Bolt 67, Self-Repair 66, Root Grip 64,
+Sonic Screech 63, Overcharge 62, Shoulder Charge 61 and Spore Cloud 61. They all belong to Dornranke
+and Funkenwerk, except Shoulder Charge. Below 40 % are Water Jet 39, Frost Wave 38, Shell Guard 37,
+Chilling Mist 35, Solar Flare 32, Tail Slam 31, Fire Breath 29, Thunder Roar 29, Cauterize 28 and Wing
+Gust 23. These are all Glutschwinge and Gezeitenschlund abilities. The ability table mostly mirrors
+the beasts.
+
+All 4 timeouts end with Funkenwerk against Dornranke: two ranged beasts that resist each other's
+basic attack (Plant resists Lightning, Construct resists Piercing), with Sap Mend or Self-Repair
+equipped, and in three of them without Prism Beam or Arc Bolt.
+
+Diagnosis:
+- **Battle length is on target.** The default 25.5 s is inside 23–28 s. Level 32 (+1 %) and level
+  256 (+7 %) are well within ±20 %, so the level factor works as intended. `damage_scale` stays
+  0.67.
+- **Glutschwinge is far too weak** at every level (23–35 %). Since type system v2 it is Dragon +
+  Blaze: Cold hits it ×2.25, Water and Piercing ×1.5. It takes the most damage of all beasts. It is
+  a slow melee beast (Speed 90) with weak ranged defence (Agility 95) against the two best ranged
+  attackers.
+- **Dornranke and Funkenwerk are too strong**, most clearly with random loadouts (69 % and 63 %).
+  Both are ranged beasts with high Precision (125, 130).
+- **HP base values matter little.** At level 128 a stat is base + 12, but HP is base + 145. 20 base
+  points are about 8 % HP but about 18 % of a stat. Moving HP points into other stats is a strong
+  buff, and moving points into HP is a mild nerf.
+- **The level lead** of 12 levels wins about three in four battles: strong, but not decisive.
+
+Round 1 plan: Glutschwinge moves points from HP, Resolve and Precision into Agility, Speed and
+Reflex. Dornranke and Funkenwerk each move 10 Precision into HP.
+
+
+### Round 1
+
+Changes (base values, order HP / Str / Tou / Pre / Agi / Wil / Res / Spd / Ref):
+- Glutschwinge 120/125/110/95/95/115/100/90/50 → 100/125/110/90/115/115/90/100/55
+  (HP −20, Pre −5, Res −10 into Agi +20, Spd +10, Ref +5)
+- Dornranke Pre 125 → 115, HP 105 → 115
+- Funkenwerk Pre 130 → 120, HP 100 → 110
+
+| Beast | Default (2 runs) | Random (3 runs) |
+|---|---|---|
+| Funkenwerk | 60.8 | 57.2 |
+| Dornranke | 59.2 | 60.6 |
+| Felsbrecher | 52.5 | 58.9 |
+| Gezeitenschlund | 47.5 | 40.0 |
+| Aschmotte | 46.7 | 42.2 |
+| Glutschwinge | 33.3 | 40.0 |
+
+Battles: default 28.8 s, 0 timeouts; random 30.7 s, 1 timeout (Dornranke against Funkenwerk again).
+Random outliers above 60 %: Sap Mend 70, Shoulder Charge 66, Self-Repair 65, Thorn Volley 65, Caustic
+Seed 64, Rock Smash 64, Prism Beam 63, Arc Bolt 62, Root Grip 61. Below 40 %: Wing Gust 37, Crushing
+Pressure 36, Fire Breath 34, Tail Slam 31, Frost Wave 31.
+
+Result: random loadouts are closer together (40–61 %), but Glutschwinge with its default loadout did
+not improve (33 %). Dornranke and Funkenwerk are still near 60 %. The default battle got longer
+(28.8 s, just over the target): the two ranged beasts have more HP and less damage now.
+
+Glutschwinge's handicap comes from type system v2. Blaze's Fire immunity is worth nothing in this
+roster, because only Glutschwinge deals Fire damage. Its new weaknesses meet many attacks: Cold
+(×2.25 with Dragon) from Frost Wave, Chilling Mist and Chill Touch, and Water from Gezeitenschlund's
+basic attack, Water Jet and Tidal Slam. The type values stay as they are (playtest-driven), so the
+base values have to make up for it.
+
+### Round 2
+
+Changes:
+- Glutschwinge 100/125/110/90/115/115/90/100/55 → 80/130/125/90/120/110/80/105/60
+  (HP −20, Res −10, Wil −5 into Tou +15, Str/Agi/Spd/Ref +5)
+- Dornranke Pre 115 → 110, Str 80 → 85; Funkenwerk Pre 120 → 115, Wil 75 → 80. Strength and
+  Willpower are unused by these two beasts' default loadouts, so this is a nerf that does not make
+  battles longer.
+
+| Beast | Default (2 runs) | Random (3 runs) |
+|---|---|---|
+| Dornranke | 62.5 | 58.9 |
+| Felsbrecher | 53.3 | 59.4 |
+| Gezeitenschlund | 50.0 | 33.3 |
+| Aschmotte | 48.3 | 46.1 |
+| Funkenwerk | 45.0 | 56.7 |
+| Glutschwinge | 40.8 | 42.2 |
+
+Battles: default 27.8 s, 0 timeouts; random 33.9 s, 3 timeouts. In all three, Funkenwerk is left
+against a beast that resists Lightning (Felsbrecher, Dornranke) and outheals its damage.
+Random outliers above 60 %: Sap Mend 67, Caustic Seed 66, Spore Cloud 64, Rock Smash 63, Rallying Stomp
+63, Arc Bolt 63, Shoulder Charge 63, Self-Repair 62. Below 40 %: every Gezeitenschlund ability
+(Water Jet 32, Abyssal Gaze 31, Frost Wave 29, Chilling Mist 28 and others), Thunder Roar 39, Solar
+Flare 39, Fire Breath 37.
+
+Result: Glutschwinge moved up (41 / 42 %). Funkenwerk dropped 16 points in default after a small nerf;
+the random run (57 %) suggests that is mostly noise. Gezeitenschlund is below 40 % with random
+loadouts for the third run in a row (39, 40, 33): its pool spreads over all three categories and its
+base values sit in HP (135), the stat that matters least. Sap Mend and Self-Repair are above 60 % in
+every run and take part in the timeouts.
+
+### Round 3
+
+Changes:
+- Gezeitenschlund 135/100/120/100/100/90/120/80/55 → 105/110/120/110/110/90/120/80/55
+  (HP −30 into Str, Pre, Agi +10 each)
+- Dornranke 115/85/75/110/100/110/125/80/100 → 115/100/75/105/100/110/125/80/90
+  (Ref −10, Pre −5 into Str)
+- Self-Repair cooldown 16 → 18 s, Sap Mend cooldown 14 → 16 s
+
+| Beast | Default (2 runs) | Random (3 runs) |
+|---|---|---|
+| Dornranke | 58.3 | 63.9 |
+| Felsbrecher | 57.5 | 56.7 |
+| Gezeitenschlund | 50.8 | 40.6 |
+| Aschmotte | 47.5 | 48.9 |
+| Funkenwerk | 45.0 | 52.2 |
+| Glutschwinge | 40.8 | 35.6 |
+
+Battles: default 26.4 s, 0 timeouts; random 30.7 s, 2 timeouts.
+Random outliers above 60 %: Shoulder Charge 68, Sap Mend 67, Caustic Seed 67, Thorn Volley 66,
+Hypnotic Bloom 66, Root Grip 63, Spore Cloud 61, Rock Smash 61. Below 40 %: every Glutschwinge ability
+(Wing Gust 28 to Tail Slam 38), Frost Wave 38, Shell Guard 40, Chilling Mist 40.
+
+Result: with default loadouts every beast is in band now (40.8–58.3 %). With random loadouts
+Dornranke (64 %) and Glutschwinge (36 %) are still out.
+
+The timeouts follow one pattern. In all 10 random-mode timeouts so far, Funkenwerk had neither Prism
+Beam nor Arc Bolt, and in nearly all of them Funkenwerk and Dornranke were the last two. Each resists
+the other's basic attack (Plant resists Lightning, Construct resists Piercing). Sap Mend or Self-Repair
+then outheals the rest. This is the type stalemate listed under the ROADMAP open questions (draw /
+time-limit rule), made worse by heals.
+
+### Round 4
+
+Changes:
+- Sap Mend heals 15 % instead of 20 % (above 60 % in every random run, part of the timeouts)
+- Dornranke 115/100/75/105/100/110/125/80/90 → 130/100/75/100/100/110/115/80/90
+  (Pre −5, Res −10 into HP)
+- Glutschwinge basic attack power 9 → 10
+
+| Beast | Default (2 runs) | Random (3 runs) |
+|---|---|---|
+| Felsbrecher | 57.5 | 61.7 |
+| Gezeitenschlund | 55.8 | 38.9 |
+| Dornranke | 52.5 | 58.9 |
+| Funkenwerk | 51.7 | 54.4 |
+| Aschmotte | 43.3 | 46.1 |
+| Glutschwinge | 39.2 | 38.9 |
+
+Battles: default 28.9 s, 0 timeouts; random 31.8 s, 1 timeout (Dornranke against Funkenwerk).
+Random outliers above 60 %: Root Grip 66, Taunt 65, Crystal Flash 65, Rallying Stomp 64, Shoulder
+Charge 64, Thorn Volley 64, Boulder Toss 63, Self-Repair 62, Sap Mend 61, Caustic Seed 61, Prism Beam
+61. Below 40 %: Wing Gust 33, Tidal Slam 35, Thunder Roar 35, Abyssal Gaze 37 and other Glutschwinge
+and Gezeitenschlund abilities.
+
+Result: Dornranke is back in band in both modes. Default battles are a little over the 28 s target:
+the HP moves of rounds 1, 3 and 4 add up. Gezeitenschlund is fine with its default loadout (50–56 %)
+but stays near 39 % with random loadouts (5 of 5 runs at or below 41 %). Its non-default pool
+abilities are weak.
+
+### Round 5
+
+Changes:
+- `StatConfig.damage_scale` 0.67 → 0.70 (battles had grown to 28.9 s)
+- Glutschwinge 80/130/125/90/120/110/80/105/60 → 80/135/125/85/120/110/70/115/60
+  (Res −10, Pre −5 into Spd +10, Str +5)
+- Abyssal Gaze power 9 → 11 (new ability, below 40 % in random runs)
+
+| Beast | Default (2 runs) | Random (3 runs) |
+|---|---|---|
+| Funkenwerk | 58.3 | 55.0 |
+| Felsbrecher | 53.3 | 53.9 |
+| Dornranke | 53.3 | 58.9 |
+| Glutschwinge | 51.7 | 48.3 |
+| Gezeitenschlund | 42.5 | 42.8 |
+| Aschmotte | 40.8 | 37.8 |
+
+Battles: default 27.5 s, 0 timeouts; random 30.0 s, 3 timeouts. All three again end with Funkenwerk
+against Dornranke.
+Random outliers above 60 %: Caustic Seed 63, Sap Mend 61, Shoulder Charge 61, Thorn Volley 60. Below
+40 %: most Aschmotte abilities (Necrotic Dust 32 to Acid Bite 39), Frost Wave 37, Wing Gust 39.
+
+Result: every default target is met (40.8–58.3 %, 27.5 s, 0 timeouts). With random loadouts five
+beasts are in band. Aschmotte (37.8 %) is below 40 % for the first time; its five earlier random runs
+were 42–49 %, so this is not yet a repeated outlier. The random-mode timeouts remain: the Funkenwerk
+and Dornranke type stalemate is not fixed by heal and stat tuning.
+
+The user decided (2026-12-20) to accept the remaining random-mode timeouts as a known type stalemate,
+part of the ROADMAP open question on a draw / time-limit rule, and to go on to the final check.
+
+### Final check
+
+Runs: default `-Runs 3`, random `-Runs 5`, gap `-Runs 2 -LevelGap 12`, `-Level 32`, `-Level 256`.
+
+| Beast | Default 128 (3) | Random 128 (5) | Gap 140/128 (2) | Level 32 (1) | Level 256 (1) |
+|---|---|---|---|---|---|
+| Felsbrecher | 57.8 | 56.0 | 53.3 | 58.3 | 56.7 |
+| Dornranke | 55.6 | 62.3 | 51.7 | 50.0 | 53.3 |
+| Funkenwerk | 51.7 | 51.0 | 49.2 | 48.3 | 50.0 |
+| Gezeitenschlund | 48.9 | 40.7 | 53.3 | 46.7 | 56.7 |
+| Glutschwinge | 43.9 | 46.0 | 46.7 | 46.7 | 48.3 |
+| Aschmotte | 42.2 | 44.0 | 45.8 | 50.0 | 35.0 |
+
+| Run | Average battle | Timeouts |
+|---|---|---|
+| Default 128 | 27.3 s (min 8.9, max 63.1) | 0 |
+| Random 128 | 29.3 s (min 10.0, max 118.0) | 0 |
+| Gap 140/128 | 24.5 s | 0 |
+| Level 32 | 27.6 s (+1 % against level 128) | 0 |
+| Level 256 | 26.4 s (−3 %) | 0 |
+
+Level lead (+12 levels): the higher-level team won 145 of 180 (80.6 %; baseline 77.2 %).
+
+Random outliers above 60 %: Caustic Seed 69, Sap Mend 67, Root Grip 64, Thorn Volley 64, Shoulder
+Charge 62, Hypnotic Bloom 61, Spore Cloud 61. Below 40 %: Water Jet 39.9, Frost Wave 39, Chilling Mist
+39, Shell Guard 38.
+
+| Target | Result |
+|---|---|
+| Level 128 default: every beast 40–60 % | met (42.2–57.8 %) |
+| Level 128 random: every beast 40–60 % | missed by Dornranke (62.3 %); the other five are 40.7–56.0 % |
+| Abilities 40–60 % in random | missed: 7 Dornranke / Felsbrecher abilities above, 4 Gezeitenschlund abilities just below |
+| 0 timeouts | met in this check; random runs during tuning had 1–3 per 270 battles (accepted, see above) |
+| Average battle 23–28 s at level 128 | met (27.3 s) |
+| Level 32 and 256 within ±20 % | met (+1 %, −3 %) |
+| Level gap measured | 80.6 % for the team 12 levels ahead |
+
+Compared with the baseline: Glutschwinge rose from 35 to 44 % (default) and from 31 to 46 % (random).
+Dornranke fell from 69 to 62 % in random. Every beast is in band with default loadouts.
+
+Tuned values (base values HP / Str / Tou / Pre / Agi / Wil / Res / Spd / Ref, all 900 in total):
+
+| Species | Before | After |
+|---|---|---|
+| Felsbrecher | 130/130/140/80/120/60/120/60/60 | unchanged |
+| Glutschwinge | 120/125/110/95/95/115/100/90/50 | 80/135/125/85/120/110/70/115/60 |
+| Gezeitenschlund | 135/100/120/100/100/90/120/80/55 | 105/110/120/110/110/90/120/80/55 |
+| Dornranke | 105/80/75/125/100/110/125/80/100 | 130/100/75/100/100/110/115/80/90 |
+| Funkenwerk | 100/85/100/130/125/75/75/100/110 | 110/85/100/115/125/80/75/100/110 |
+| Aschmotte | 85/105/75/90/105/120/85/115/120 | unchanged |
+
+Other values: `damage_scale` 0.67 → 0.70; Glutschwinge basic attack power 9 → 10; Abyssal Gaze power
+9 → 11; Sap Mend cooldown 14 → 16 s and heal 20 → 15 %; Self-Repair cooldown 16 → 18 s.
+
+### Open points for the playtest
+
+- **Dornranke with random loadouts** stays just above 60 % (62.3 % in 5 runs). Its whole pool is
+  strong (Caustic Seed 69 %, Sap Mend 67 %, Root Grip 64 %), while its default loadout is in band
+  (55.6 %). Next lever: Caustic Seed power or cooldown, or a further Sap Mend cut.
+- **Gezeitenschlund's non-default pool** (Water Jet, Frost Wave, Chilling Mist, Shell Guard) sits just
+  below 40 % in random runs.
+- **Aschmotte at level 256** was 35 % in a single run (noise ±9 points). At levels 32 and 128 it is
+  42–50 %. Recheck with more runs before acting.
+- **Type stalemate Funkenwerk vs Dornranke**: about 1 % of random-loadout battles time out when
+  Funkenwerk has neither Prism Beam nor Arc Bolt (ROADMAP open question: draw / time-limit rule).
+- **HP base values are cheap.** At level 128 a stat is base + 12, but HP is base + 145, so 20 base
+  points are about 8 % HP but about 18 % of a stat. The tuning used this: points moved out of HP buff
+  a beast, points moved into HP nerf it mildly. Sub-project 2 (IVs, training) should keep it in mind;
+  a different HP formula would change every tuned value here.
+- **A level lead is strong**: +12 levels wins about 4 of 5 battles. Whether that feels right needs a
+  playtest in team select (for example 128 against 140).
+- **No player in these numbers**: Speed (move speed, cooldowns) and Reflex (dodging) only show in
+  win rates here; their feel needs a playtest.

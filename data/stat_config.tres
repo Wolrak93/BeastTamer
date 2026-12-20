@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_statcfg")
+damage_scale = 0.7

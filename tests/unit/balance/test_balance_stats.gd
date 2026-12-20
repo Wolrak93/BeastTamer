@@ -86,3 +86,28 @@ func test_healing_per_battle_per_beast() -> void:
 	assert_almost_eq(stats.get_healing_per_battle(&"a"), 20.0, 0.001)
 	assert_eq(stats.get_healing_per_battle(&"b"), 0.0)
 	assert_string_contains(stats.report(), "Heal/btl")
+
+
+func test_level_lead_win_rate() -> void:
+	var stats := BalanceStats.new()
+	stats.record_level_lead(0, 0)
+	stats.record_level_lead(0, 1)
+	stats.record_level_lead(1, 1)
+	stats.record_level_lead(0, BattleRules.ONGOING)
+	assert_eq(stats.get_level_lead_battles(), 4)
+	assert_almost_eq(stats.get_level_lead_win_rate(), 0.5, 0.001, "2 of 4 won by the team ahead")
+
+
+func test_no_level_lead_means_no_rate_and_no_report_line() -> void:
+	var stats := BalanceStats.new()
+	stats.record_battle([[&"a"], [&"b"]], 0, 10.0)
+	assert_eq(stats.get_level_lead_battles(), 0)
+	assert_eq(stats.get_level_lead_win_rate(), 0.0)
+	assert_false(stats.report().contains("Level lead"))
+
+
+func test_report_names_the_level_lead() -> void:
+	var stats := BalanceStats.new()
+	stats.record_battle([[&"a"], [&"b"]], 0, 10.0)
+	stats.record_level_lead(0, 0)
+	assert_string_contains(stats.report(), "Level lead: the higher-level team won 1 of 1 (100.0 %)")
