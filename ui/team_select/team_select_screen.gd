@@ -157,7 +157,8 @@ func _has_session_setup() -> bool:
 
 
 ## The active save, or (started without one, e.g. from the editor) a starter collection with
-## [param team_size] team slots that is never saved.
+## [param team_size] team slots that is never saved. Each visit rolls a new one, so such a test
+## run keeps no own team between battles.
 func _load_save(team_size: int) -> SaveData:
 	var session := get_node_or_null(SESSION_PATH)
 	if session != null and session.save_data != null:

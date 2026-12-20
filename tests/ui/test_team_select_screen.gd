@@ -10,6 +10,8 @@ const ENEMY := TeamSelection.ENEMY
 
 
 func before_each() -> void:
+	# No active slot: GameSession.save() writes nothing.
+	GameSession.active_slot = 0
 	GameSession.save_data = Fx.save_of(SAVE_SPECIES, [1, 2])
 
 

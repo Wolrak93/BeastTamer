@@ -51,6 +51,8 @@ func resolved(
 ## with a beast fights at the beast's level with its IVs and training. A training dummy's copy
 ## gets the member's [member TeamMember.dummy_type] as its only
 ## creature type and no specials (a dummy never acts, and its loadout is not validated).
+## A setup with [member individual_beasts] must be [method resolved] with the configs first:
+## get_lineups resolves without them.
 func get_lineups(roster: Array = [], rng: RandomNumberGenerator = null) -> Array:
 	var lineups := []
 	for team in resolved(roster, rng).teams:

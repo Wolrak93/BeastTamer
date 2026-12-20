@@ -24,11 +24,12 @@ var _selected_slot := 0
 
 ## A selection showing [param setup]: its player team (team 0 when it has none) is the own
 ## team, the other one the enemy. Members are copied, so editing never changes
-## [param setup]. Own members get their loadout spelled out (empty = the default loadout);
-## own random or dummy members become empty slots (only enemies can be those).
+## [param setup]'s members; beasts they hold are shared, so loadout edits reach them. Own members
+## get their loadout spelled out (empty = the default loadout); own random or dummy members
+## become empty slots (only enemies can be those).
 ## With [param own_beasts] (BeastInstance or null per own slot, see CollectionTeam.beasts_of) the
 ## own slots hold these beasts instead of the setup's own members; the slot count stays the
-## setup's.
+## setup's. An empty beast loadout is spelled out in the beast itself (same meaning).
 ## [param fallback_trainer] leads the enemy when its team has no trainer.
 ## A team's level is the level of its first member that has one (> 0), else
 ## [param default_level] (StatConfig.default_level); every member of the team gets that level.
@@ -108,8 +109,8 @@ func get_selected_member() -> TeamMember:
 
 ## Whether another slot of the selected slot's team already holds [param species] (greyed out
 ## in the roster) or, with [param instance], that very beast (greyed out in the beast list):
-## beasts are told apart by object, so two beasts of one species may share a team. Random
-## members and dummies never count.
+## beasts are told apart by object, so two beasts of one species may share a team, and
+## [param species] is not looked at then. Random members and dummies never count.
 func is_used(species: BeastSpeciesData, instance: BeastInstance = null) -> bool:
 	var team: Array = _slots[_selected_team]
 	for slot in team.size():
@@ -223,9 +224,9 @@ func can_fight() -> bool:
 
 
 ## The battle this selection describes: team 0 = the player's team (no trainer), team 1 =
-## the enemy led by [member trainer]. Members are copied: later edits stay out of it.
-## Collection beasts are shared, not copied, and every other member fights as a throw-away
-## individual beast (BattleSetup.individual_beasts).
+## the enemy led by [member trainer]. Members are copied, so later slot and level edits stay
+## out of it; collection beasts are shared, not copied (later loadout edits reach them), and
+## every other member fights as a throw-away individual beast (BattleSetup.individual_beasts).
 func to_battle_setup() -> BattleSetup:
 	var own := TeamSetup.new()
 	var enemy := TeamSetup.new()
@@ -241,7 +242,8 @@ func to_battle_setup() -> BattleSetup:
 
 
 func _place(member: TeamMember) -> void:
-	member.level = _levels[_selected_team]
+	if member.beast == null:
+		member.level = _levels[_selected_team]
 	_slots[_selected_team][_selected_slot] = member
 	_select_next_empty()
 
@@ -254,9 +256,10 @@ func _selected_own_beast() -> TeamMember:
 	return member
 
 
+## Writes the team level into its members; a member holding a beast fights at the beast's level.
 func _apply_level(team: int) -> void:
 	for member: TeamMember in _slots[team]:
-		if member != null:
+		if member != null and member.beast == null:
 			member.level = _levels[team]
 
 

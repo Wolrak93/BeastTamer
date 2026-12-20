@@ -77,7 +77,7 @@ func show_member(member: TeamMember) -> void:
 			member.get_display_name(),
 			(
 				"Level %d · %s"
-				% [member.beast.level, RosterTile.type_names(member.species.creature_types)]
+				% [member.get_level(), RosterTile.type_names(member.species.creature_types)]
 			)
 		)
 	else:

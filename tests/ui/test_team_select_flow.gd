@@ -9,6 +9,8 @@ var _targets := []
 
 
 func before_each() -> void:
+	# No active slot: GameSession.save() writes nothing.
+	GameSession.active_slot = 0
 	_targets = []
 	GameSession.save_data = Fx.save_of(["glutschwinge", "dornranke", "felsbrecher"], [1, 2])
 	GameSession.scene_changer = func(path: String) -> void: _targets.append(path)

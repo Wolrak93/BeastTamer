@@ -7,13 +7,23 @@ const SCENE := preload("res://ui/team_select/team_select_screen.tscn")
 const OWN := TeamSelection.OWN
 const ENEMY := TeamSelection.ENEMY
 
+var _dir := ""
+var _original_slots: SaveSlots
+
 
 func before_each() -> void:
+	# No active slot: GameSession.save() writes nothing unless a test opens a temp slot.
+	GameSession.active_slot = 0
 	# Beasts 1 and 2 are both Glutschwinge, beast 3 is a Felsbrecher; own team [1, empty].
 	GameSession.save_data = Fx.save_of(["glutschwinge", "glutschwinge", "felsbrecher"], [1, 0])
 
 
 func after_each() -> void:
+	if _original_slots != null:
+		GameSession.slots = _original_slots
+		_original_slots = null
+		Fx.remove_dir(_dir)
+	GameSession.active_slot = 0
 	GameSession.save_data = null
 	GameSession.battle_setup = null
 	GameSession.replay_setup = null
@@ -99,3 +109,26 @@ func test_without_a_save_the_screen_uses_an_unsaved_starter_collection() -> void
 	assert_eq(first.get_level(), (load(XpConfig.PATH) as XpConfig).starter_level)
 	assert_not_null(screen.get_beast_tile(6), "one beast per species")
 	assert_null(GameSession.save_data, "nothing is saved")
+
+
+func test_team_and_loadout_changes_are_written_to_the_slot() -> void:
+	_dir = Fx.temp_dir("team_select")
+	_original_slots = GameSession.slots
+	GameSession.slots = SaveSlots.new(
+		SaveStore.new(_dir), Roster.load_species(), StatConfig.new(), XpConfig.new()
+	)
+	GameSession.slots.warning_sink = func(_text: String) -> void: pass
+	GameSession.scene_changer = func(_path: String) -> void: pass
+	assert_true(GameSession.new_game(1))
+	GameSession.battle_setup = null
+	var screen := await _spawn()
+	_click(screen.get_slot_card(OWN, 1))
+	_click(screen.get_beast_tile(3))
+	assert_eq(GameSession.slots.load_save(1).team, [1, 3] as Array[int], "the team is saved")
+	_click(screen.get_slot_card(OWN, 0))
+	var species := GameSession.save_data.collection.find(1).species
+	var equipped := species.ability_pool.find(species.specials[0])
+	_click(screen.get_loadout_panel().get_ability_buttons()[equipped])
+	var saved := GameSession.slots.load_save(1).collection.find(1)
+	assert_eq(saved.loadout, GameSession.save_data.collection.find(1).loadout, "the loadout too")
+	assert_eq(saved.loadout.size(), 3)

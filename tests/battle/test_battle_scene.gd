@@ -266,3 +266,16 @@ func test_restart_keeps_the_enemy_instances() -> void:
 	var second_stats := _first_actor(second, 1).state.stats
 	for stat in Stat.all():
 		assert_eq(second_stats.get_value(stat), first_stats.get_value(stat))
+
+
+## A restart fights with the own beast as it is now (after XP, its new level), not as it was.
+func test_restart_uses_the_current_own_beast() -> void:
+	var targets := _record_scene_changes()
+	var beast := _felsbrecher(40)
+	var first := await _spawn(_individual_setup(beast))
+	var hud: BattleHud = first.get_node("BattleHud")
+	hud.get_restart_button().pressed.emit()
+	assert_eq(targets, [GameSession.BATTLE_SCENE])
+	beast.level = 60
+	var second := await _spawn()
+	assert_eq(_first_actor(second, 0).state.stats.level, 60)

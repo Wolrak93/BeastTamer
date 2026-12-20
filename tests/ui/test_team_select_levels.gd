@@ -33,6 +33,8 @@ func _window_size() -> Vector2:
 
 
 func before_each() -> void:
+	# No active slot: GameSession.save() writes nothing.
+	GameSession.active_slot = 0
 	GameSession.save_data = Fx.save_of(["glutschwinge", "dornranke"], [1, 2], 30)
 
 
