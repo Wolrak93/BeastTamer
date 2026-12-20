@@ -1,11 +1,16 @@
 extends Node
-## Autoload "GameSession" (Cycle 2 spec §3.3): what the player picked for the next battle.
-## Lives as long as the game runs; nothing is saved to disk.
+## Autoload "GameSession" (Cycle 2 spec §3.3, Individual beasts spec §7.3): what the player picked
+## for the next battle, and the save slot being played. Lives as long as the game runs.
 
 ## The battle scene (BattleScene).
 const BATTLE_SCENE := "res://battle/battle_scene.tscn"
 ## Where "Team select (Esc)" leads.
 const TEAM_SELECT_SCENE := "res://ui/team_select/team_select_screen.tscn"
+## The save select screen, the main scene.
+const SAVE_SELECT_SCENE := "res://ui/save_select/save_select_screen.tscn"
+## Its player team sets the team size of a new game.
+const DEFAULT_SETUP := "res://data/battles/default.tres"
+const XP_CONFIG_PATH := "res://data/xp_config.tres"
 
 ## The battle the team select screen set up; null until the player picked one.
 var battle_setup: BattleSetup
@@ -14,12 +19,33 @@ var battle_setup: BattleSetup
 var replay_setup: BattleSetup
 ## Test seam: when valid, called with the scene path instead of changing the scene.
 var scene_changer: Callable
+## The save slots in user://saves. Tests replace it with slots on a temp directory.
+var slots: SaveSlots
+## The slot being played (1..SaveStore.SLOT_COUNT); 0 = none, e.g. a scene started from the editor.
+var active_slot := 0
+## The loaded save of [member active_slot]; null when there is none.
+var save_data: SaveData
+
+
+func _ready() -> void:
+	slots = SaveSlots.new(
+		SaveStore.new(),
+		Roster.load_species(),
+		load(BeastActor.STAT_CONFIG_PATH) as StatConfig,
+		load(XP_CONFIG_PATH) as XpConfig
+	)
 
 
 ## Leaves the current scene for the team select screen.
 func go_to_team_select() -> void:
 	replay_setup = null
 	_change_scene(TEAM_SELECT_SCENE)
+
+
+## Leaves the current scene for the save select screen.
+func go_to_save_select() -> void:
+	replay_setup = null
+	_change_scene(SAVE_SELECT_SCENE)
 
 
 ## Starts a new battle of [param setup] (random members are drawn anew).
@@ -40,6 +66,62 @@ func take_replay_setup() -> BattleSetup:
 	var setup := replay_setup
 	replay_setup = null
 	return setup
+
+
+## Starts a new game in the empty slot [param slot] and opens the team select. False when the slot
+## holds a file or writing failed.
+func new_game(slot: int) -> bool:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var save := slots.create(slot, _team_size(), _now(), rng)
+	if save == null:
+		return false
+	_open(slot, save)
+	return true
+
+
+## Loads slot [param slot] and opens the team select. False when it is empty or corrupt.
+func continue_game(slot: int) -> bool:
+	var save := slots.load_save(slot)
+	if save == null:
+		return false
+	_open(slot, save)
+	return true
+
+
+## Deletes slot [param slot]; closes it first when it is the active one.
+func delete_slot(slot: int) -> Error:
+	if slot == active_slot:
+		active_slot = 0
+		save_data = null
+	return slots.delete(slot)
+
+
+## Writes the active save with played_at = now. False without an active save or when writing
+## failed.
+func save() -> bool:
+	if save_data == null or active_slot == 0:
+		return false
+	var error := slots.write(active_slot, save_data, _now())
+	if error != OK:
+		push_warning("GameSession: saving slot %d failed (%s)" % [active_slot, error_string(error)])
+	return error == OK
+
+
+func _open(slot: int, save: SaveData) -> void:
+	active_slot = slot
+	save_data = save
+	battle_setup = null
+	go_to_team_select()
+
+
+func _team_size() -> int:
+	var setup := load(DEFAULT_SETUP) as BattleSetup
+	return setup.teams[maxi(setup.get_player_team(), 0)].members.size()
+
+
+func _now() -> int:
+	return int(Time.get_unix_time_from_system())
 
 
 func _change_scene(path: String) -> void:
