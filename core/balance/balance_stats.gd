@@ -3,6 +3,7 @@ extends RefCounted
 ## Results of an AI-vs-AI balance run (Cycle 1 item 10, Cycle 2 spec §9):
 ## - which line-ups play
 ## - per beast: how often it wins, how much damage it deals and takes, how much it heals
+## - battles with a level lead: how often the higher-level team wins
 ## Per-ability numbers are in [member abilities]. Line-ups are Arrays of species ids;
 ## team index = team id.
 
@@ -17,6 +18,8 @@ var _wins: Dictionary = {}  # species id -> int
 var _damage: Dictionary = {}  # species id -> int
 var _damage_taken: Dictionary = {}  # species id -> int
 var _healing: Dictionary = {}  # species id -> int (HP restored by this beast's heals)
+var _lead_battles := 0  # battles in which one team had the higher level
+var _lead_wins := 0  # ... and that team won
 
 
 ## Every line-up of [param team_size] beasts out of [param ids] against every line-up
@@ -74,6 +77,23 @@ func get_healing_per_battle(id: StringName) -> float:
 	return float(_healing.get(id, 0)) / games if games > 0 else 0.0
 
 
+## A battle in which team [param leader] had the higher level, and its [param winner] (team id,
+## BattleRules.DRAW or BattleRules.ONGOING). Draws and timeouts count as not won.
+func record_level_lead(leader: int, winner: int) -> void:
+	_lead_battles += 1
+	if winner == leader:
+		_lead_wins += 1
+
+
+func get_level_lead_battles() -> int:
+	return _lead_battles
+
+
+## Share of the level-lead battles that the higher-level team won; 0 without such battles.
+func get_level_lead_win_rate() -> float:
+	return float(_lead_wins) / _lead_battles if _lead_battles > 0 else 0.0
+
+
 func get_games(id: StringName) -> int:
 	return _games.get(id, 0)
 
@@ -122,6 +142,13 @@ func report() -> String:
 			% [_battles, _timeouts, get_average_duration(), shortest, longest]
 		)
 	)
+	if _lead_battles > 0:
+		lines.append(
+			(
+				"Level lead: the higher-level team won %d of %d (%.1f %%)"
+				% [_lead_wins, _lead_battles, get_level_lead_win_rate() * 100.0]
+			)
+		)
 	lines.append(
 		(
 			"%-16s %6s %6s %10s %10s %10s"
