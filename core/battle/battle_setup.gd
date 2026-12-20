@@ -17,7 +17,8 @@ func get_player_team() -> int:
 ## A copy of this setup in which every random member is replaced by a drawn species with
 ## its default loadout: a roster species not yet in that team (see [method _draw]). Other
 ## members and the trainers are shared, not copied. The battle scene fights the resolved
-## setup and replays it on restart, so a restart keeps the drawn beasts.
+## setup and replays it on restart, so a restart keeps the drawn beasts. A drawn beast keeps
+## the level of the slot it fills.
 func resolved(roster: Array = [], rng: RandomNumberGenerator = null) -> BattleSetup:
 	if rng == null:
 		rng = RandomNumberGenerator.new()
@@ -28,12 +29,11 @@ func resolved(roster: Array = [], rng: RandomNumberGenerator = null) -> BattleSe
 	return copy
 
 
-## One Array of Combatant per team, as BattleManager.setup takes it. Random members
-## are drawn first (see [method resolved]). Every entry is a Combatant: a battle copy of the
+## One Array of Combatant per team, as BattleManager.setup takes it. Random members are
+## drawn first (see [method resolved]). Every entry is a Combatant: a battle copy of the
 ## member's species, whose specials are the member's loadout, and the member's level. A
-## training dummy's copy gets the
-## member's [member TeamMember.dummy_type] as its only creature type and no specials (a
-## dummy never acts, and its loadout is not validated).
+## training dummy's copy gets the member's [member TeamMember.dummy_type] as its only
+## creature type and no specials (a dummy never acts, and its loadout is not validated).
 func get_lineups(roster: Array = [], rng: RandomNumberGenerator = null) -> Array:
 	var lineups := []
 	for team in resolved(roster, rng).teams:

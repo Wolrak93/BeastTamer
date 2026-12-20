@@ -67,13 +67,54 @@ func test_the_info_box_shows_the_selected_beast_at_its_level() -> void:
 	assert_true(screen.get_info_box().get_text().begins_with("Glutschwinge · Level 200"))
 
 
+func test_the_info_box_shows_an_enemy_beast_at_the_enemy_level() -> void:
+	var screen := await _spawn()
+	screen.get_level_picker(ENEMY).value = 200
+	screen.get_level_picker(OWN).value = 50
+	_click(screen.get_slot_card(ENEMY, 1))
+	var species := screen.get_selection().get_member(ENEMY, 1).species
+	var text := screen.get_info_box().get_text()
+	assert_true(text.begins_with("%s · Level 200" % species.display_name), text)
+
+
 func test_a_hovered_ability_shows_the_cooldown_at_the_beast_speed() -> void:
 	var screen := await _spawn()
 	_click(screen.get_slot_card(OWN, 0))
+	screen.get_level_picker(OWN).value = 200
 	var glut := _species("glutschwinge")
 	var ability: AbilityData = glut.ability_pool[0]
 	var config := _stat_config()
-	var stats := StatBlock.compute(glut, config.default_level, config)
+	var stats := StatBlock.compute(glut, 200, config)
 	var cooldown := ("%.2f" % (ability.cooldown * stats.cooldown_factor)).rstrip("0").rstrip(".")
 	screen.get_loadout_panel().get_ability_buttons()[0].mouse_entered.emit()
 	assert_string_contains(screen.get_info_box().get_text(), "Cooldown %s s" % cooldown)
+
+
+## Typing a level and pressing Enter applies it and gives the focus back, so that the next
+## Enter starts the fight (every other control is FOCUS_NONE, so Enter is unhandled input).
+func test_enter_after_typing_a_level_applies_it_and_the_next_enter_starts_the_fight() -> void:
+	var targets := []
+	GameSession.scene_changer = func(path: String) -> void: targets.append(path)
+	var screen := await _spawn()
+	var edit := screen.get_level_picker(OWN).get_line_edit()
+	edit.grab_focus()
+	await wait_process_frames(1)
+	edit.text = "140"
+	await _press_enter()
+	assert_eq(screen.get_selection().get_level(OWN), 140)
+	assert_eq(targets, [], "the first Enter only submits the level")
+	await _press_enter()
+	assert_eq(targets, [GameSession.BATTLE_SCENE], "the second Enter starts the fight")
+
+
+func _press_enter() -> void:
+	var enter := InputEventKey.new()
+	enter.physical_keycode = KEY_ENTER
+	enter.keycode = KEY_ENTER
+	enter.pressed = true
+	Input.parse_input_event(enter)
+	await wait_process_frames(2)
+	var release := enter.duplicate() as InputEventKey
+	release.pressed = false
+	Input.parse_input_event(release)
+	await wait_process_frames(1)

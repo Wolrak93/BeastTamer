@@ -235,10 +235,24 @@ func test_the_layout_fits_with_the_largest_ability_info() -> void:
 	for species in Roster.load_species():
 		for ability in species.ability_pool:
 			screen.get_info_box().show_ability(
-				ability, species.creature_types, opponents, chart, decay
+				ability, species.creature_types, opponents, chart, decay, 1.13
 			)
 			await wait_process_frames(2)
 			_assert_fits(screen, "info for %s" % ability.display_name)
+
+
+## Tallest beast info: the longest species name at the highest level.
+func test_the_layout_fits_with_the_longest_beast_info() -> void:
+	var screen := await _spawn()
+	var longest: BeastSpeciesData = null
+	for species in Roster.load_species():
+		if longest == null or species.display_name.length() > longest.display_name.length():
+			longest = species
+	var config := load(BeastActor.STAT_CONFIG_PATH) as StatConfig
+	var stats := StatBlock.compute(longest, StatFormula.MAX_LEVEL, config)
+	screen.get_info_box().show_beast(longest, stats)
+	await wait_process_frames(2)
+	_assert_fits(screen, "info for %s" % longest.display_name)
 
 
 func test_putting_something_into_a_slot_replaces_the_ability_info() -> void:

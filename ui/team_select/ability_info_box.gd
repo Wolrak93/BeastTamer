@@ -4,7 +4,7 @@ extends PanelContainer
 ## and its type multiplier against each slot of the other team, or the stats of the selected
 ## beast (BeastInfo.describe).
 
-const HINT := "Hover an ability for details"
+const HINT := "Pick a beast to see its stats"
 const WIDTH := 340
 const BACKGROUND := Color(0.06, 0.07, 0.09, 0.9)
 

@@ -274,6 +274,12 @@ func _build_level_picker(team: int) -> SpinBox:
 	picker.prefix = "Level"
 	picker.value = _selection.get_level(team)
 	picker.value_changed.connect(_on_level_changed.bind(team))
+	# Every control here is FOCUS_NONE so that Enter starts the fight, but the SpinBox's text
+	# field keeps focus after typing and would swallow the next Enter: give the focus back.
+	# (Releasing it also applies the typed value.)
+	picker.get_line_edit().text_submitted.connect(
+		func(_text: String) -> void: picker.get_line_edit().release_focus()
+	)
 	_level_pickers[team] = picker
 	return picker
 

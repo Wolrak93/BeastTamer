@@ -144,7 +144,6 @@ static func species_with_pool(
 	return s
 
 
-## The ids of [param resources] (abilities, species, ...) in order.
 ## The ids of [param items]: resources with an id, or Combatants (their species' id).
 static func ids(items: Array) -> Array:
 	return items.map(

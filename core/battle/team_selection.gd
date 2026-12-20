@@ -26,8 +26,8 @@ var _selected_slot := 0
 ## [param setup]. Own members get their loadout spelled out (empty = the default loadout);
 ## own random or dummy members become empty slots (only enemies can be those).
 ## [param fallback_trainer] leads the enemy when its team has no trainer.
-## [param default_level] is used for a team whose first member has level 0
-## (StatConfig.default_level).
+## A team's level is the level of its first member that has one (> 0), else
+## [param default_level] (StatConfig.default_level); every member of the team gets that level.
 ## Expects exactly 2 teams (own and enemy) with at least 1 slot each; fewer than 2 teams
 ## is a programming error and gives an empty selection.
 static func from_setup(
