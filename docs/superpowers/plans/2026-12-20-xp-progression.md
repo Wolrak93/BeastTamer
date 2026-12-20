@@ -796,8 +796,9 @@ func test_about_one_level_up_per_win_at_level_50() -> void:
 Run: `./scripts/test.ps1 -gselect=test_xp_calibration`
 Expected: PASS (3 tests; the simulation gives 3 level-ups at level 5, 399 battles and 1 level-up at
 level 50). This test checks values that already exist, so it passes right away; to see it can fail,
-temporarily set `curve_exponent` to 2.55 in `XpConfig` (the 5 → level-ups drop to 2), run, then revert.
-Report what you saw.
+temporarily set `curve_exponent` to 2.55 in `XpConfig`, run, then revert. Report what you saw.
+*Result in implementation:* with 2.55 (and the new scale 3) the battle-count test fails (182
+battles); the level-5 test still passes, so the original guess "drops to 2" was wrong.
 
 - [ ] **Step 3: Lint and commit**
 

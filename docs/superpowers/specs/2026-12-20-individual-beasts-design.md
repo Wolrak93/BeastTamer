@@ -130,8 +130,10 @@ Example: a starter at level 5 has 4 points in its highest base stat, which is al
 total_xp(L) = floor(curve_scale · L ^ curve_exponent) − floor(curve_scale)      (0 at level 1)
 ```
 
-`XpConfig` start values: `curve_scale = 10`, `curve_exponent = 2.55`. `XpConfig` also holds
-`starter_level = 5` (§6.6).
+`XpConfig` start values: `curve_scale = 3`, `curve_exponent = 2.7`. `XpConfig` also holds
+`starter_level = 5` (§6.6). The first draft (scale 10, exponent 2.55, 72 XP per level) came from a
+continuous approximation; a simulation of whole battles showed only 2.4 level-ups per win at level 5,
+so the curve was made steeper in `feature/xp-progression` (approved by the user).
 
 ### 5.2 XP from a battle
 
@@ -141,7 +143,7 @@ Each defeated enemy beast gives every own beast that took part:
 xp = xp_per_level · L_enemy · clamp((L_enemy / L_own) ^ ratio_exponent, ratio_min, ratio_max)
 ```
 
-Start values: `xp_per_level = 72`, `ratio_exponent = 1.0`, `ratio_min = 0.25`, `ratio_max = 2.0`.
+Start values: `xp_per_level = 50`, `ratio_exponent = 1.0`, `ratio_min = 0.25`, `ratio_max = 2.0`.
 
 - A win multiplies the beast's total by `win_bonus` (1.5).
 - On a loss or a draw only the enemies that were actually defeated count, without the bonus.
@@ -157,13 +159,13 @@ The start values aim at the pace chosen in brainstorming, for a won 2v2 battle a
 | Level | Level-ups per win |
 |---|---|
 | 5 | ~3.5 |
-| 50 | ~1.0 |
-| 150 | ~0.5 |
+| 50 | ~1.2 |
+| 150 | ~0.55 |
 | 250 | ~0.4 |
 
-From level 1 to 256 this takes about 410 won battles. A calibration test checks it (§10). A win
-against a much stronger enemy is rewarded strongly (a level 5 beast beating a level 50 enemy jumps to
-about level 20). There is no cap per battle.
+From level 1 to 256 this takes about 400 won battles (399 in the simulation). A calibration test
+checks it (§10). A win against a much stronger enemy is rewarded strongly (a level 5 beast beating two
+level 50 enemies jumps to level 23). There is no cap per battle.
 
 ### 5.4 Level-ups
 
@@ -190,8 +192,6 @@ about level 20). There is no cap per battle.
 - `BeastInstance.create(species, level, rng, stat_config, xp_config)`: random genome, `xp` =
   `total_xp(level)`, automatic training (§4.3), default loadout. Used for starters, the generator and
   enemies. Enemy instances get no id (`id = 0`) and are never added to a collection.
-  `feature/beast-instance` (item 2) builds `create` without `xp_config` and leaves `xp` at 0;
-  `feature/xp-progression` (item 3) adds the parameter and sets `xp = total_xp(level)`.
 - `get_ivs()`, `get_display_name()`, `get_loadout()`, `set_focus(stat, stat_config)` (applies banked
   points, §4.2), `level_up(stat_config)` (returns the stat that got the training point,
   `TRAINING_BANKED` or `NO_TRAINING`). The training rules themselves (budget, focus order, automatic
@@ -242,6 +242,9 @@ rules only with `assert`, so the serializer also checks, with a warning each:
 - an id ≤ 0 or one that is already taken (`Collection.add` returns 0) → the beast is skipped and its
   raw entry kept, like an unknown species
 - a stored next id at or below an existing id → `Collection` raises it on its own
+- `level` and `xp` are read with `int()` (JSON numbers are floats); `xp` below `total_xp(level)` is
+  raised to it, so the XP bar starts at the beginning of the level instead of the beast silently
+  absorbing XP
 
 ### 6.5 Autosave
 
@@ -280,7 +283,9 @@ roster order.
   `Progression.award` for every own member that has a `beast`, saves, and passes the results to the
   HUD.
 - `BattleResultPanel` additionally shows, per own beast: "+N XP", an XP bar and, if levelled up,
-  "Level 7 → 9, +2 training (Strength)".
+  "Level 7 → 9, +2 training (Strength)". The bar shows `xp − total_xp(level)` of
+  `total_xp(level + 1) − total_xp(level)` (a small `XpRules` helper; full at level 256); the XP before
+  the award are `beast.xp − result.xp_gained`.
 - Practice battles show the panel as today, without XP.
 - A restart after the end fights with the beasts' new state (new level and stats); the enemies stay
   the same.
@@ -358,8 +363,8 @@ GUT unit tests for every new `core/` unit, in particular:
 - **Training:** the invariant over many level-ups, overflow into `banked_points`, focus change, automatic
   distribution including ties and budgets above 189.
 - **XP:** curve strictly increasing, several level-ups from one award, cap at 256, `battle_xp` for win,
-  loss and draw. A calibration test checks ~3.5 level-ups per win at level 5 and 350–450 won battles
-  from level 1 to 256 (2v2, equal level).
+  loss and draw. A calibration test checks 3–4 level-ups per win at level 5, 1–2 at level 50 and
+  350–450 won battles from level 1 to 256 (2v2, equal level).
 - **Saving:** lossless round trip, corrupt file, newer schema version, unknown species (raw entry kept
   and written back) and ability ids, out-of-range values. `SaveStore` against a temp directory,
   including the atomic write.
