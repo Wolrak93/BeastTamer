@@ -99,7 +99,7 @@ cooldown_factor   = clamp(1 / r ^ cooldown_exponent, cooldown_min (0.8), cooldow
   basic-attack rate. The dodge cooldowns (autonomous and "Dodge now!") are not affected.
   The flat curve keeps Speed from becoming a straight damage-per-second multiplier.
 - Initial values are chosen so that today's move speeds (3.2–5.0 m/s) are reproduced by the new base
-  values. They are tuned in the balancing pass.
+  values. The stat balancing pass kept them unchanged.
 - Dashes keep their fixed length. Slow and other move-speed multipliers still apply on top.
 
 ### 3.5 Reflex
@@ -139,8 +139,8 @@ level_factor(L) = StatConfig.damage_scale · reference_hp(L) / 100
 
 `reference_hp(L)` is the HP formula with base = `reference_base`. The initial `damage_scale` is
 calibrated so that at level 128 the ratio between HP and damage matches today's. For example,
-`reference_hp(128) = 245` against today's ~150 HP gives `damage_scale ≈ 0.67`. The value is fine-tuned
-in the balancing pass.
+`reference_hp(128) = 245` against today's ~150 HP gives `damage_scale ≈ 0.67`. The stat balancing
+pass set it to 0.70 (`docs/balance.md`).
 
 Consequence (accepted): a level lead is strong, as in Pokémon. The attacker has a higher attack stat
 and a higher level factor, and the defender has more HP and defence.
@@ -275,16 +275,17 @@ of the balancing branch.
 
 ### 7.2 Base values
 
-All species start with the same base total (900, so 100 per stat on average). The values below are
-initial, derived from today's stats and each species' role, and are tuned in the balancing pass.
+All species have the same base total (900, so 100 per stat on average). The first values were derived
+from the Cycle 2 stats and each species' role. The values below are the result of the stat balancing
+pass (`docs/balance.md`), which only moved points between the stats of a species.
 
 | Species | HP | Str | Tou | Pre | Agi | Wil | Res | Spd | Ref |
 |---|---|---|---|---|---|---|---|---|---|
 | Felsbrecher | 130 | 130 | 140 | 80 | 120 | 60 | 120 | 60 | 60 |
-| Glutschwinge | 120 | 125 | 110 | 95 | 95 | 115 | 100 | 90 | 50 |
-| Gezeitenschlund | 135 | 100 | 120 | 100 | 100 | 90 | 120 | 80 | 55 |
-| Dornranke | 105 | 80 | 75 | 125 | 100 | 110 | 125 | 80 | 100 |
-| Funkenwerk | 100 | 85 | 100 | 130 | 125 | 75 | 75 | 100 | 110 |
+| Glutschwinge | 80 | 135 | 125 | 85 | 120 | 110 | 70 | 115 | 60 |
+| Gezeitenschlund | 105 | 110 | 120 | 110 | 110 | 90 | 120 | 80 | 55 |
+| Dornranke | 130 | 100 | 75 | 100 | 100 | 110 | 115 | 80 | 90 |
+| Funkenwerk | 110 | 85 | 100 | 115 | 125 | 80 | 75 | 100 | 110 |
 | Aschmotte | 85 | 105 | 75 | 90 | 105 | 120 | 85 | 115 | 120 |
 | Training dummy | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 |
 
