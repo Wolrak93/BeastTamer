@@ -214,6 +214,15 @@ level 50 enemies jumps to level 23). There is no cap per battle.
   to a temp file first and then renames it, so a crash while saving does not destroy a save. Slot
   states: empty, ok (with a short summary: beast count, highest level, `played_at`), corrupt.
 - The save directory is a parameter, so tests write to a temp directory.
+- `GenomeSerializer` and `BeastSerializer` handle the parts; the JSON layout is in
+  `docs/superpowers/plans/2026-12-20-save-system.md`. Ability ids are resolved through the beast's
+  species pool. `SaveSlots` (`battle/session/`) joins store, serializer and starter collection and
+  reports slot states (`SlotInfo`) quietly; load warnings are reported when a save is loaded to play.
+- `SaveStore` writes with full float precision. Godot's JSON parser may still read a value back off
+  by one or two units in the last digit, which never matters for an IV. Before the rename it reads
+  the temp file back: a failed or partial write is removed and returned as an error, so it never
+  replaces a good save. A left-over temp file without its slot file becomes the save when it holds a
+  JSON object (a rename may remove the target before moving) and is removed otherwise.
 
 ### 6.4 Error handling
 
@@ -221,8 +230,8 @@ level 50 enemies jumps to level 23). There is no cap per battle.
 |---|---|
 | File unreadable or not valid JSON, or a newer schema version | Slot shown as corrupt; it can only be deleted, never overwritten silently |
 | Unknown species id | The beast is skipped with a warning; its raw entry is kept in `SaveData` and written back unchanged |
-| Unknown ability id | The ability is dropped from the loadout; an empty loadout falls back to the default |
-| Team beast id not in the collection | Its team slot stays empty |
+| Unknown ability id | The ability is dropped from the loadout, as are duplicates and entries beyond four; an empty loadout means the default loadout |
+| Team beast id not in the collection, not an id, or already in the team | Its team slot stays empty |
 | Values out of range (level, training, allele) | Clamped on load, with a warning. `Allele` clamps silently (and turns NaN into 0), so the serializer checks the raw value before it builds the allele, to log the warning |
 
 The serializer is the one place that normalises loaded data: IVs come only from the genome, a stat
@@ -238,11 +247,13 @@ rules only with `assert`, so the serializer also checks, with a warning each:
 - negative `banked_points` → 0
 - `sum(training) + banked_points` different from `TrainingRules.budget(level)` → surplus points are
   removed from the banked points first, then from the highest training values; missing points are
-  added to the banked points
+  added to the banked points, which then flow into the focus while it has room (as `set_focus` does)
 - an id ≤ 0 or one that is already taken (`Collection.add` returns 0) → the beast is skipped and its
   raw entry kept, like an unknown species
-- a stored next id at or below an existing id → `Collection` raises it on its own
-- `level` and `xp` are read with `int()` (JSON numbers are floats); `xp` below `total_xp(level)` is
+- a stored next id at or below an existing id → `Collection` raises it on its own; it is also raised
+  above the ids of raw entries, so a new beast never takes the id of a beast that could not be loaded
+- numbers are read through `BeastSerializer.to_int` (JSON numbers are floats; huge values are kept
+  within ±9·10^18 instead of wrapping around); fractional or non-numeric values are reported; `xp` below `total_xp(level)` is
   raised to it, so the XP bar starts at the beginning of the level instead of the beast silently
   absorbing XP
 
@@ -322,7 +333,8 @@ Save select (new main scene)
 - Loadout editing works as today, writes to the beast and triggers an autosave.
 - The stat preview of the info box uses the beast's IVs and training (today it uses the
   placeholders), so it matches the battle.
-- New buttons: "Collection" and "Change save".
+- New buttons: "Collection" and "Change save" ("Change save" came with item 4: it saves and closes
+  the active slot, then opens the save select).
 - With fewer beasts than team slots, slots stay empty and FIGHT stays disabled ("Fill every slot").
 
 ### 8.4 Collection (`ui/collection/`)

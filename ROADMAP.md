@@ -60,7 +60,7 @@ Split into four sub-projects, each with its own spec and plan.
 * [x] Beast instance — training focus (1 point per level-up up to level 200, max 63 per stat),
   automatic distribution, collection
 * [x] XP & progression — XP curve (levels 1–256, ~400 battles), XP per defeated enemy, level-ups
-* [ ] Save system — versioned JSON, 3 save slots, save select as main scene, starter collection (level 5)
+* [x] Save system — versioned JSON, 3 save slots, save select as main scene, starter collection (level 5)
 * [ ] Team select from collection — own beasts from the collection, throw-away enemy instances,
   enemy level from the own average
 * [ ] Battle XP — XP after battle, result panel with level-ups, autosave
