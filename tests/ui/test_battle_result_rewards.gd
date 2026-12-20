@@ -51,6 +51,7 @@ func test_showing_rewards_again_replaces_the_rows() -> void:
 	_panel.show_rewards(beasts, results, _xp)
 	_panel.show_rewards(beasts, results, _xp)
 	assert_eq(_panel.get_xp_bars().size(), 1)
+	await wait_process_frames(1)  # Lets the replaced row be freed.
 
 
 func test_the_hud_passes_the_rewards_on() -> void:

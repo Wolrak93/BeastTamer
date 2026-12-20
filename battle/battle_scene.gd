@@ -159,7 +159,8 @@ func _on_battle_ended(winner: int) -> void:
 	_award_xp(winner)
 
 
-## Gives the player's beasts their XP (spec §5.2), saves (spec §6.5) and shows the XP rows.
+## Gives the player's beasts their XP (spec §5.2), saves when there was any (spec §6.5) and
+## shows the XP rows.
 ## Only beasts of the loaded save's collection get XP: nothing in AI-vs-AI battles, without a
 ## save, or for members without a collection beast (data/battles setups, throw-away instances).
 func _award_xp(winner: int) -> void:
@@ -170,13 +171,14 @@ func _award_xp(winner: int) -> void:
 	var beasts := BattleRewards.team_beasts(_resolved, _player_team, collection)
 	if beasts.is_empty():
 		return
-	var states := []
+	var states: Array[BeastState] = []
 	for actor in _manager.get_actors():
 		states.append(actor.state)
 	var defeated := BattleRewards.defeated_levels(states, _player_team)
 	var won := winner == _player_team
 	var results := BattleRewards.award(beasts, defeated, won, _stat_config, _xp_config)
-	session.save()
+	if not defeated.is_empty():
+		session.save()
 	_hud.show_rewards(beasts, results, _xp_config)
 
 

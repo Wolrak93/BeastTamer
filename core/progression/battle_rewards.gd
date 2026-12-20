@@ -2,7 +2,7 @@ class_name BattleRewards
 extends RefCounted
 ## The XP after a battle (Individual beasts spec §5.2, §7.2): which own beasts get XP, which
 ## enemies were defeated, and the award itself. Every own beast that took part gets its full XP,
-## knocked out or not; enemies and training dummies never get or give any.
+## knocked out or not; enemies never get XP, training dummies neither get nor give any.
 
 
 ## The beasts of [param team] in the resolved [param setup] that [param collection] holds, in
@@ -25,9 +25,9 @@ static func team_beasts(
 
 ## The levels the defeated enemies of [param player_team] fought at: the BeastStates of other
 ## teams in [param states] that are down. Training dummies never count.
-static func defeated_levels(states: Array, player_team: int) -> Array[int]:
+static func defeated_levels(states: Array[BeastState], player_team: int) -> Array[int]:
 	var levels: Array[int] = []
-	for state: BeastState in states:
+	for state in states:
 		if state.team == player_team or state.is_alive() or state.species.training_dummy:
 			continue
 		levels.append(state.stats.level)

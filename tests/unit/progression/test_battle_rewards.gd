@@ -53,7 +53,7 @@ func test_team_beasts_lists_the_collection_beasts_in_slot_order() -> void:
 
 
 func test_defeated_levels_are_the_enemies_that_are_down() -> void:
-	var states := [
+	var states: Array[BeastState] = [
 		_state(0, 5, true),
 		_state(1, 12, true),
 		_state(1, 30, false),
@@ -63,7 +63,7 @@ func test_defeated_levels_are_the_enemies_that_are_down() -> void:
 
 
 func test_training_dummies_never_count() -> void:
-	var states := [_state(1, 20, true, Fx.dummy_species())]
+	var states: Array[BeastState] = [_state(1, 20, true, Fx.dummy_species())]
 	assert_eq(BattleRewards.defeated_levels(states, 0), [] as Array[int])
 
 

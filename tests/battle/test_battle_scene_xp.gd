@@ -50,7 +50,7 @@ func _setup(enemy_level: int) -> BattleSetup:
 	return setup
 
 
-func _spawn(setup: BattleSetup) -> BattleScene:
+func _spawn(setup: BattleSetup = null) -> BattleScene:
 	var scene: BattleScene = SCENE.instantiate()
 	scene.setup = setup
 	add_child_autofree(scene)
@@ -127,3 +127,17 @@ func test_no_xp_without_a_loaded_save() -> void:
 	var scene := await _spawn(setup)
 	_end(scene, 1, 0)
 	assert_eq(_hud(scene).get_result_panel().get_reward_text(), "")
+
+
+## A restart after the XP fights with the beast's new level (spec §7.2).
+func test_a_restart_after_the_xp_fights_at_the_new_level() -> void:
+	var beast := GameSession.save_data.collection.find(1)
+	var first := await _spawn(_setup(5))
+	_end(first, 1, 0)
+	assert_gt(beast.level, 5)
+	_hud(first).get_restart_button().pressed.emit()
+	var second := await _spawn()
+	var manager: BattleManager = second.get_node("BattleManager")
+	for actor in manager.get_actors():
+		if actor.state.team == 0:
+			assert_eq(actor.state.stats.level, beast.level)

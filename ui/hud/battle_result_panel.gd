@@ -79,6 +79,7 @@ func show_result(winner: int, player_team: int, fight_seconds: float) -> void:
 func show_rewards(
 	beasts: Array[BeastInstance], results: Array[LevelUpResult], xp_config: XpConfig
 ) -> void:
+	assert(results.size() == beasts.size(), "One result per beast")
 	for child in _rewards.get_children():
 		_rewards.remove_child(child)
 		child.queue_free()
