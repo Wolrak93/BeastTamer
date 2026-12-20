@@ -1,0 +1,162 @@
+class_name BeastSerializer
+extends RefCounted
+## BeastInstance ↔ JSON-ready Dictionary (Individual beasts spec §6.3, §6.4). Loading repairs every
+## value the beast's rules depend on and adds a line per repair to a warnings list. An entry that
+## cannot become a beast (unknown species, no id > 0) gives null; the caller keeps it raw.
+
+
+static func to_data(beast: BeastInstance) -> Dictionary:
+	var loadout := []
+	for ability in beast.loadout:
+		loadout.append(String(ability.id))
+	return {
+		"id": beast.id,
+		"species": String(beast.species.id),
+		"nickname": beast.nickname,
+		"level": beast.level,
+		"xp": beast.xp,
+		"training": Array(beast.training),
+		"focus": beast.focus,
+		"banked_points": beast.banked_points,
+		"loadout": loadout,
+		"genome": GenomeSerializer.to_data(beast.genome),
+	}
+
+
+## The beast stored in [param data], or null when its species is not in [param species_by_id]
+## (StringName id -> BeastSpeciesData) or it has no id > 0. Every repaired value adds a line to
+## [param warnings].
+static func from_data(
+	data: Dictionary,
+	species_by_id: Dictionary,
+	stat_config: StatConfig,
+	xp_config: XpConfig,
+	warnings: Array[String],
+) -> BeastInstance:
+	var species_id := StringName(str(data.get("species", "")))
+	var species: BeastSpeciesData = species_by_id.get(species_id)
+	if species == null:
+		warnings.append("unknown species '%s'" % species_id)
+		return null
+	var beast_id := to_int(data.get("id"), 0)
+	if beast_id <= 0:
+		warnings.append("a %s without a valid id" % species_id)
+		return null
+	var beast := BeastInstance.new()
+	beast.id = beast_id
+	beast.species = species
+	var nickname: Variant = data.get("nickname", "")
+	beast.nickname = nickname if nickname is String else ""
+	var label := "beast %d" % beast_id
+	beast.level = _read_int(
+		data, "level", StatFormula.MIN_LEVEL, StatFormula.MAX_LEVEL, label, warnings
+	)
+	var lowest_xp := XpRules.total_xp(beast.level, xp_config)
+	var highest_xp := XpRules.total_xp(StatFormula.MAX_LEVEL, xp_config)
+	beast.xp = _read_int(data, "xp", lowest_xp, highest_xp, label, warnings)
+	_read_training(beast, data, stat_config, label, warnings)
+	_read_loadout(beast, data.get("loadout", []), label, warnings)
+	var genome_warnings: Array[String] = []
+	beast.genome = GenomeSerializer.from_data(data.get("genome"), genome_warnings)
+	for warning in genome_warnings:
+		warnings.append("%s: %s" % [label, warning])
+	return beast
+
+
+## [param raw] as an int when it is an int or a finite float (JSON numbers are floats); else
+## [param fallback].
+static func to_int(raw: Variant, fallback: int) -> int:
+	if (raw is int or raw is float) and is_finite(float(raw)):
+		return int(raw)
+	return fallback
+
+
+## data[key] as an int clamped to low..high; a missing, non-numeric or out-of-range value adds a
+## warning.
+static func _read_int(
+	data: Dictionary, key: String, low: int, high: int, label: String, warnings: Array[String]
+) -> int:
+	var raw: Variant = data.get(key)
+	var value := to_int(raw, low)
+	var clamped := clampi(value, low, high)
+	if not (raw is int or raw is float) or clamped != value:
+		warnings.append("%s: %s %s replaced by %d" % [label, key, raw, clamped])
+	return clamped
+
+
+static func _read_training(
+	beast: BeastInstance,
+	data: Dictionary,
+	config: StatConfig,
+	label: String,
+	warnings: Array[String],
+) -> void:
+	var raw: Variant = data.get("training")
+	var values: Array = raw if raw is Array else []
+	if values.size() != Stat.Type.size():
+		warnings.append(
+			"%s: training has %d values, expected %d" % [label, values.size(), Stat.Type.size()]
+		)
+	for stat in Stat.all():
+		var value: int = to_int(values[stat], 0) if stat < values.size() else 0
+		beast.training[stat] = clampi(value, 0, config.training_max)
+		if beast.training[stat] != value:
+			warnings.append("%s: training value %d clamped" % [label, value])
+	var focus := to_int(data.get("focus"), -1)
+	if focus < 0 or focus >= Stat.Type.size():
+		warnings.append("%s: focus %s replaced" % [label, data.get("focus")])
+		focus = TrainingRules.focus_order(beast.species)[0]
+	beast.focus = focus
+	var budget := TrainingRules.budget(beast.level, config)
+	beast.banked_points = _read_int(data, "banked_points", 0, budget, label, warnings)
+	_fit_to_budget(beast, budget, label, warnings)
+
+
+## Makes sum(training) + banked_points equal [param budget] (spec §6.4): surplus points come off the
+## banked points first, then one at a time off the highest training value; missing points are
+## banked.
+static func _fit_to_budget(
+	beast: BeastInstance, budget: int, label: String, warnings: Array[String]
+) -> void:
+	var spent := 0
+	for value in beast.training:
+		spent += value
+	var surplus := spent + beast.banked_points - budget
+	if surplus == 0:
+		return
+	warnings.append("%s: training does not match the level (%+d points)" % [label, surplus])
+	if surplus < 0:
+		beast.banked_points -= surplus
+		return
+	var from_bank := mini(surplus, beast.banked_points)
+	beast.banked_points -= from_bank
+	surplus -= from_bank
+	while surplus > 0:
+		var highest := 0
+		for stat in Stat.all():
+			if beast.training[stat] > beast.training[highest]:
+				highest = stat
+		beast.training[highest] -= 1
+		surplus -= 1
+
+
+static func _read_loadout(
+	beast: BeastInstance, raw: Variant, label: String, warnings: Array[String]
+) -> void:
+	if not raw is Array:
+		warnings.append("%s: loadout is not a list" % label)
+		return
+	for raw_id in raw:
+		var ability := _pool_ability(beast.species, str(raw_id))
+		var full := beast.loadout.size() >= BeastSpeciesData.MAX_SPECIALS
+		if ability == null or full or beast.loadout.has(ability):
+			warnings.append("%s: loadout entry '%s' dropped" % [label, raw_id])
+		else:
+			beast.loadout.append(ability)
+
+
+static func _pool_ability(species: BeastSpeciesData, ability_id: String) -> AbilityData:
+	for ability in species.ability_pool:
+		if String(ability.id) == ability_id:
+			return ability
+	return null
