@@ -216,3 +216,53 @@ func test_enter_restarts_with_the_same_beasts() -> void:
 	await wait_process_frames(2)
 	assert_eq(targets, [GameSession.BATTLE_SCENE])
 	assert_not_null(GameSession.replay_setup, "Enter replays via the session")
+
+
+## The player's [param beast] against a Felsbrecher, with individual beasts.
+func _individual_setup(beast: BeastInstance) -> BattleSetup:
+	var player := TeamSetup.new()
+	player.members.append(TeamMember.of_beast(beast))
+	var enemy := TeamSetup.from_species([FELSBRECHER], NORMAL_TRAINER)
+	var setup := Fx.battle_setup([player, enemy])
+	setup.individual_beasts = true
+	return setup
+
+
+func _felsbrecher(level: int) -> BeastInstance:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	var config := load(BeastActor.STAT_CONFIG_PATH) as StatConfig
+	return BeastInstance.create(FELSBRECHER, level, rng, config, load(XpConfig.PATH) as XpConfig)
+
+
+func _first_actor(scene: BattleScene, team: int) -> BeastActor:
+	for actor: BeastActor in scene.find_children("*", "BeastActor", true, false):
+		if actor.state.team == team:
+			return actor
+	return null
+
+
+## Individual beasts spec §7.1: own beasts fight with their level, IVs and training.
+func test_own_beasts_fight_with_their_ivs_and_training() -> void:
+	var beast := _felsbrecher(40)
+	var scene := await _spawn(_individual_setup(beast))
+	var config := load(BeastActor.STAT_CONFIG_PATH) as StatConfig
+	var expected := StatBlock.compute(FELSBRECHER, 40, config, beast.get_ivs(), beast.training)
+	var stats := _first_actor(scene, 0).state.stats
+	for stat in Stat.all():
+		assert_eq(stats.get_value(stat), expected.get_value(stat), str(Stat.Type.keys()[stat]))
+
+
+## A restart fights the same enemy instance: same genome, same stats.
+func test_restart_keeps_the_enemy_instances() -> void:
+	var targets := _record_scene_changes()
+	var first := await _spawn(_individual_setup(_felsbrecher(40)))
+	var first_stats := _first_actor(first, 1).state.stats
+	var hud: BattleHud = first.get_node("BattleHud")
+	hud.get_restart_button().pressed.emit()
+	assert_eq(targets, [GameSession.BATTLE_SCENE])
+	assert_not_null(GameSession.replay_setup.teams[1].members[0].beast, "an enemy instance")
+	var second := await _spawn()
+	var second_stats := _first_actor(second, 1).state.stats
+	for stat in Stat.all():
+		assert_eq(second_stats.get_value(stat), first_stats.get_value(stat))
