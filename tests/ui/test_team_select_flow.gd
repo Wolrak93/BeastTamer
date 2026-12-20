@@ -18,11 +18,20 @@ func after_each() -> void:
 	GameSession.scene_changer = Callable()
 
 
-func test_the_team_select_screen_is_the_main_scene() -> void:
+func test_the_save_select_screen_is_the_main_scene() -> void:
 	assert_eq(GameSession.TEAM_SELECT_SCENE, "res://ui/team_select/team_select_screen.tscn")
+	assert_eq(GameSession.SAVE_SELECT_SCENE, "res://ui/save_select/save_select_screen.tscn")
 	assert_eq(
-		ProjectSettings.get_setting("application/run/main_scene"), GameSession.TEAM_SELECT_SCENE
+		ProjectSettings.get_setting("application/run/main_scene"), GameSession.SAVE_SELECT_SCENE
 	)
+
+
+func test_change_save_opens_the_save_select() -> void:
+	var screen: TeamSelectScreen = SCREEN.instantiate()
+	add_child_autofree(screen)
+	await wait_process_frames(1)
+	screen.get_change_save_button().pressed.emit()
+	assert_eq(_targets, [GameSession.SAVE_SELECT_SCENE])
 
 
 func test_esc_from_battle_returns_to_the_last_selection() -> void:
