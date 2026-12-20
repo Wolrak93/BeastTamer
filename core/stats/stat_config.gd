@@ -11,7 +11,7 @@ extends Resource
 @export_range(0, 63) var training_placeholder: int = 0
 ## Damage multiplier at reference HP 100; scales the level factor (spec §4.2).
 @export var damage_scale: float = 0.67
-## Level of every battle beast until levels are chosen per team member.
+## Level of a team member whose level is 0, and the start level of both teams in team select.
 @export_range(1, 256) var default_level: int = 128
 
 @export_group("Speed")

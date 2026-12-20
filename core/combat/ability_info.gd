@@ -12,11 +12,15 @@ const _CATEGORY_NAMES := {
 
 ## Name, damage types and category, shape and reach, power / cooldown / wind-up, and the effect (if
 ## any), one per line. [param heal_decay]: CombatConfig.heal_decay, shown for heals.
-static func describe(ability: AbilityData, heal_decay: float) -> String:
+## [param cooldown_factor]: the user's StatBlock.cooldown_factor (1 = the base cooldown).
+static func describe(ability: AbilityData, heal_decay: float, cooldown_factor := 1.0) -> String:
 	var lines: Array[String] = [ability.display_name, _damage_types(ability), _shape(ability)]
 	var timing := "Wind-up %s s" % _num(ability.wind_up) if ability.wind_up > 0.0 else "Instant"
 	lines.append(
-		"Power %s · Cooldown %s s · %s" % [_num(ability.power), _num(ability.cooldown), timing]
+		(
+			"Power %s · Cooldown %s s · %s"
+			% [_num(ability.power), _num(ability.cooldown * cooldown_factor), timing]
+		)
 	)
 	if ability.effect != AbilityData.Effect.NONE:
 		lines.append(_effect(ability, heal_decay))

@@ -235,19 +235,33 @@ func test_the_layout_fits_with_the_largest_ability_info() -> void:
 	for species in Roster.load_species():
 		for ability in species.ability_pool:
 			screen.get_info_box().show_ability(
-				ability, species.creature_types, opponents, chart, decay
+				ability, species.creature_types, opponents, chart, decay, 1.13
 			)
 			await wait_process_frames(2)
 			_assert_fits(screen, "info for %s" % ability.display_name)
 
 
-func test_putting_something_into_a_slot_clears_the_ability_info() -> void:
+## Tallest beast info: the longest species name at the highest level.
+func test_the_layout_fits_with_the_longest_beast_info() -> void:
+	var screen := await _spawn()
+	var longest: BeastSpeciesData = null
+	for species in Roster.load_species():
+		if longest == null or species.display_name.length() > longest.display_name.length():
+			longest = species
+	var config := load(BeastActor.STAT_CONFIG_PATH) as StatConfig
+	var stats := StatBlock.compute(longest, StatFormula.MAX_LEVEL, config)
+	screen.get_info_box().show_beast(longest, stats)
+	await wait_process_frames(2)
+	_assert_fits(screen, "info for %s" % longest.display_name)
+
+
+func test_putting_something_into_a_slot_replaces_the_ability_info() -> void:
 	var screen := await _spawn()
 	var info := screen.get_info_box()
 	_click(screen.get_slot_card(OWN, 1))
 	_hover_first_ability(screen)
 	_click(screen.get_roster_tile(&"felsbrecher"))
-	assert_eq(info.get_text(), AbilityInfoBox.HINT, "roster tile")
+	assert_true(info.get_text().begins_with("Felsbrecher · Level"), "roster tile")
 	_click(screen.get_slot_card(ENEMY, 1))
 	_hover_first_ability(screen)
 	_click(screen.get_random_tile())
@@ -261,7 +275,7 @@ func test_putting_something_into_a_slot_clears_the_ability_info() -> void:
 	screen.get_slot_card(ENEMY, 0).dummy_type_picked.emit(
 		load("res://data/creature_types/rock.tres")
 	)
-	assert_eq(info.get_text(), AbilityInfoBox.HINT, "dummy type")
+	assert_true(info.get_text().begins_with("Glutschwinge · Level"), "dummy type")
 
 
 func test_the_trainer_picker_shows_the_restored_trainer() -> void:
@@ -297,9 +311,9 @@ func test_fight_against_two_dummies_is_a_practice_battle() -> void:
 	var lineups := setup.get_lineups(Roster.load_species())
 	var config := StatConfig.new()
 	for team in lineups.size():
-		for species: BeastSpeciesData in lineups[team]:
-			var stats := StatBlock.compute(species, config.default_level, config)
-			beasts.append(BeastState.new(species, team, stats))
+		for combatant: Combatant in lineups[team]:
+			var stats := StatBlock.compute(combatant.species, config.default_level, config)
+			beasts.append(BeastState.new(combatant.species, team, stats))
 	assert_true(BattleRules.is_practice(beasts))
 
 

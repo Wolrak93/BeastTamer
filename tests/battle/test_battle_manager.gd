@@ -30,7 +30,7 @@ func _start(countdown: float, team_sizes: Array = [2, 2]) -> void:
 	for size: int in team_sizes:
 		var team := []
 		for i in size:
-			team.append(Fx.species())
+			team.append(Combatant.new(Fx.species()))
 		teams.append(team)
 	_manager = BattleManager.new()
 	add_child_autofree(_manager)
@@ -117,7 +117,12 @@ func test_battle_against_dummies_is_practice_and_does_not_end() -> void:
 	_manager = BattleManager.new()
 	add_child_autofree(_manager)
 	watch_signals(_manager)
-	_manager.setup(_arena, _controller, [[Fx.species()], [Fx.dummy_species()]], config)
+	_manager.setup(
+		_arena,
+		_controller,
+		[[Combatant.new(Fx.species())], [Combatant.new(Fx.dummy_species())]],
+		config
+	)
 	assert_true(_manager.is_practice())
 	await wait_seconds(0.3)
 	# A "lethal" hit on the only dummy must not end a practice battle either.
@@ -125,3 +130,15 @@ func test_battle_against_dummies_is_practice_and_does_not_end() -> void:
 	await wait_physics_frames(3)
 	assert_eq(_manager.get_phase(), BattleManager.Phase.FIGHTING)
 	assert_signal_not_emitted(_manager, "battle_ended")
+
+
+func test_spawns_each_beast_at_its_level() -> void:
+	var stat_config := StatConfig.new()
+	stat_config.default_level = 90
+	_manager = BattleManager.new()
+	add_child_autofree(_manager)
+	var teams := [[Combatant.new(Fx.species(), 140)], [Combatant.new(Fx.species())]]
+	_manager.setup(_arena, _controller, teams, CombatConfig.new(), stat_config)
+	var actors := _manager.get_actors()
+	assert_eq(actors[0].state.stats.level, 140)
+	assert_eq(actors[1].state.stats.level, 90, "level 0 = the config's default level")

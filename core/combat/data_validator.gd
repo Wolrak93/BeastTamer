@@ -278,6 +278,14 @@ static func _validate_team(team: TeamSetup, label: String) -> Array[String]:
 		errors.append("%s needs at least one beast" % label)
 	var species_ids: Array[StringName] = []
 	for member in team.members:
+		if member != null and member.level != 0:
+			if member.level < StatFormula.MIN_LEVEL or member.level > StatFormula.MAX_LEVEL:
+				errors.append(
+					(
+						"%s: level must be 0 (default) or %d-%d, is %d"
+						% [label, StatFormula.MIN_LEVEL, StatFormula.MAX_LEVEL, member.level]
+					)
+				)
 		if member != null and member.random:
 			continue
 		if member == null or member.species == null:

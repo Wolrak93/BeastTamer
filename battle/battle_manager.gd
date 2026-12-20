@@ -19,6 +19,7 @@ const COMBAT_CONFIG_PATH := "res://data/combat_config.tres"
 var _arena: Arena
 var _controller: BeastAIController
 var _config: CombatConfig
+var _stat_config: StatConfig
 var _focus: FocusController
 var _actors: Array[BeastActor] = []
 var _phase := Phase.SETUP
@@ -28,14 +29,22 @@ var _fight_time := 0.0
 var _winner := BattleRules.ONGOING
 
 
-## [param teams]: one Array of BeastSpeciesData per team (index = team id).
-## [param config] defaults to data/combat_config.tres.
+## [param teams]: one Array of Combatant per team (index = team id), see
+## BattleSetup.get_lineups. [param config] defaults to data/combat_config.tres,
+## [param stat_config] to data/stat_config.tres.
 func setup(
-	arena: Arena, controller: BeastAIController, teams: Array, config: CombatConfig = null
+	arena: Arena,
+	controller: BeastAIController,
+	teams: Array,
+	config: CombatConfig = null,
+	stat_config: StatConfig = null,
 ) -> void:
 	_arena = arena
 	_controller = controller
 	_config = config if config != null else load(COMBAT_CONFIG_PATH) as CombatConfig
+	_stat_config = (
+		stat_config if stat_config != null else load(BeastActor.STAT_CONFIG_PATH) as StatConfig
+	)
 	_controller.set_physics_process(false)
 	_focus = FocusController.new(_config)
 	_focus.name = "FocusController"
@@ -94,9 +103,10 @@ func _physics_process(delta: float) -> void:
 			_check_winner()
 
 
-func _spawn(species: BeastSpeciesData, team: int, index: int, count: int) -> void:
+func _spawn(combatant: Combatant, team: int, index: int, count: int) -> void:
+	var level := combatant.level if combatant.level > 0 else _stat_config.default_level
 	var actor: BeastActor = ACTOR_SCENE.instantiate()
-	actor.setup(species, team)
+	actor.setup(combatant.species, team, StatBlock.compute(combatant.species, level, _stat_config))
 	_arena.add_child(actor)
 	actor.global_position = _arena.get_spawn_position(team, index, count)
 	actor.face_direction(_arena.get_spawn_facing(team))

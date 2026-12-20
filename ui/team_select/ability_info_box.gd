@@ -1,9 +1,10 @@
 class_name AbilityInfoBox
 extends PanelContainer
 ## Hover info for an ability on the team select screen: its values (AbilityInfo.describe)
-## and its type multiplier against each slot of the other team.
+## and its type multiplier against each slot of the other team, or the stats of the selected
+## beast (BeastInfo.describe).
 
-const HINT := "Hover an ability for details"
+const HINT := "Pick a beast to see its stats"
 const WIDTH := 340
 const BACKGROUND := Color(0.06, 0.07, 0.09, 0.9)
 
@@ -32,11 +33,17 @@ func show_ability(
 	opponents: Array,
 	chart: TypeChart,
 	heal_decay: float,
+	cooldown_factor := 1.0,
 ) -> void:
-	var lines: Array[String] = [AbilityInfo.describe(ability, heal_decay), ""]
+	var lines: Array[String] = [AbilityInfo.describe(ability, heal_decay, cooldown_factor), ""]
 	for member: TeamMember in opponents:
 		lines.append(AbilityInfo.against(ability, attacker_types, member, chart))
 	_label.text = "\n".join(lines)
+
+
+## Shows the nine stats of [param species] at [param stats]' level.
+func show_beast(species: BeastSpeciesData, stats: StatBlock) -> void:
+	_label.text = BeastInfo.describe(species, stats)
 
 
 func clear() -> void:

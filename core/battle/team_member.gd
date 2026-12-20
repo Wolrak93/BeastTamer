@@ -13,6 +13,9 @@ extends Resource
 ## The creature type of a training dummy in this slot; used only when [member species] is a
 ## training dummy.
 @export var dummy_type: CreatureTypeData
+## Beast level 1–256 (Combat model v2 spec §2); 0 = StatConfig.default_level. The team select
+## screen sets one level per team.
+@export_range(0, 256) var level := 0
 
 
 ## A member with [param beast] and [param abilities] (empty = default loadout).
