@@ -28,7 +28,7 @@ Out of scope for this sub-project:
 | Gene | A pair of alleles: one active (expressed) and one recessive (only inherited) |
 | Allele | A float, 0 ≤ value < 8, and a `broken` flag |
 | IV | Four genes per stat; IV = floor(sum of the four active alleles), so 0–31 |
-| Random alleles | Uniform over [0, 8); the sum of four gives a bell curve around 16 |
+| Random alleles | Uniform over [0, 8); the sum of four gives a bell curve; the floored IV averages about 15.5 |
 | Inheritance (sub-project 3) | The child gets one random allele per gene from each parent; which of the two is active is random, except that a broken allele is always the recessive one |
 | Extensibility | The genome holds gene groups; size, colour etc. are added as new groups |
 | Training | One training focus (a stat) per beast; each level-up up to level 200 gives 1 point to the focus stat |
@@ -69,7 +69,7 @@ Broken alleles are never active (§2), so this sub-project needs no rule for the
 
 `Genome.random(rng)` fills every gene of every group with two new alleles. Each value is
 `rng.randf() * MAX_VALUE`, clamped to just below `MAX_VALUE`, because `randf()` can return 1.0. Random
-alleles are never broken. The mean IV is 16; about two thirds of the IVs fall between 11 and 20.
+alleles are never broken. The sum averages 16 and the floored IV about 15.5 (close to the old placeholder 15); about two thirds of the IVs fall between 11 and 20.
 
 ### 3.4 Left for sub-project 3
 
@@ -320,7 +320,7 @@ Save select (new main scene)
 GUT unit tests for every new `core/` unit, in particular:
 
 - **Genome:** allele range (never 8.0, also when `randf()` returns 1.0), IV = floored sum, seeded
-  distribution over many genomes (mean IV ≈ 16), unknown and new groups.
+  distribution over many genomes (mean IV ≈ 15.5), unknown and new groups.
 - **Training:** the invariant over many level-ups, overflow into `banked_points`, focus change, automatic
   distribution including ties and budgets above 189.
 - **XP:** curve strictly increasing, several level-ups from one award, cap at 256, `battle_xp` for win,
