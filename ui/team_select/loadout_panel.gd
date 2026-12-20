@@ -89,10 +89,10 @@ func _show_pool(member: TeamMember, editable: bool) -> void:
 	if editable:
 		_title.text = (
 			"%s: %d / %d abilities"
-			% [species.display_name, equipped.size(), BeastSpeciesData.MAX_SPECIALS]
+			% [member.get_display_name(), equipped.size(), BeastSpeciesData.MAX_SPECIALS]
 		)
 	else:
-		_title.text = "%s: default loadout" % species.display_name
+		_title.text = "%s: default loadout" % member.get_display_name()
 	_reset.visible = editable
 	var pool := species.ability_pool if not species.ability_pool.is_empty() else species.specials
 	for ability in pool:

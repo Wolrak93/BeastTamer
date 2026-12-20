@@ -1,7 +1,8 @@
 class_name RosterTile
 extends Button
-## A tile of the team select roster: a species (live portrait, name, creature types) or a
-## text entry (Random, Training Dummy). Unavailable tiles are disabled and dimmed.
+## A tile of the team select roster: a species (live portrait, name, creature types), a
+## collection beast (portrait, name, species, level) or a text entry (Random, Training Dummy).
+## Unavailable tiles are disabled and dimmed.
 
 const SIZE := Vector2(140, 120)
 const PORTRAIT_SIZE := 72
@@ -11,6 +12,8 @@ const UNAVAILABLE_MODULATE := Color(1, 1, 1, 0.35)
 
 ## The species of this tile; null for a text entry.
 var species: BeastSpeciesData
+## The collection beast of this tile; null for a species or text tile.
+var beast: BeastInstance
 
 var _title: Label
 var _detail: Label
@@ -27,6 +30,14 @@ func setup_species(beast: BeastSpeciesData) -> void:
 	box.move_child(portrait, 0)
 	_title.text = beast.display_name
 	_detail.text = type_names(beast.creature_types)
+
+
+## A tile of the collection beast [param instance]: portrait, name, species and level.
+func setup_beast(instance: BeastInstance) -> void:
+	setup_species(instance.species)
+	beast = instance
+	_title.text = instance.get_display_name()
+	_detail.text = "%s · Level %d" % [instance.species.display_name, instance.level]
 
 
 ## A tile without species: [param title] and a small [param detail] line.
