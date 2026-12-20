@@ -94,3 +94,11 @@ func test_a_beast_with_too_few_xp_keeps_its_level() -> void:
 	assert_eq(beast.level, 10, "never lowered")
 	assert_eq(result.get_levels_gained(), 0)
 	assert_eq(beast.xp, 500)
+
+
+func test_huge_xp_do_not_overflow() -> void:
+	var beast := _beast(5)
+	var result := Progression.award(beast, 9223372036854775807, _stats, _xp)
+	assert_eq(beast.level, 256)
+	assert_eq(beast.xp, XpRules.total_xp(256, _xp))
+	assert_eq(result.xp_gained, XpRules.total_xp(256, _xp) - 228)

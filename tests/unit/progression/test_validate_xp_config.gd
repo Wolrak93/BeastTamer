@@ -53,3 +53,8 @@ func test_win_bonus_must_be_at_least_1() -> void:
 func test_starter_level_must_be_a_valid_level() -> void:
 	assert_eq(_errors("starter_level", 0).size(), 1)
 	assert_eq(_errors("starter_level", 257).size(), 1)
+
+
+func test_curve_must_stay_exact_in_json_saves() -> void:
+	assert_eq(_errors("curve_exponent", 7.0).size(), 1, "3 · 256^7 is above 2^53")
+	assert_eq(_errors("curve_exponent", 1000.0).size(), 1, "infinite")

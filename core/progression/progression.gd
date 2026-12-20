@@ -12,7 +12,8 @@ static func award(
 	var result := LevelUpResult.new(beast.level)
 	var cap := XpRules.total_xp(StatFormula.MAX_LEVEL, xp_config)
 	var before := beast.xp
-	beast.xp = maxi(before, mini(before + maxi(xp, 0), cap))
+	var room := maxi(cap - before, 0)
+	beast.xp = before + mini(maxi(xp, 0), room)
 	result.xp_gained = beast.xp - before
 	var target := XpRules.level_for_xp(beast.xp, xp_config)
 	while beast.level < target:

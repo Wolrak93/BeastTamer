@@ -120,6 +120,8 @@ static func validate_xp_config(config: XpConfig) -> Array[String]:
 	var errors: Array[String] = []
 	if config.curve_scale <= 0.0:
 		errors.append("XpConfig: curve_scale must be > 0")
+	elif _xp_curve_too_large(config):
+		errors.append("XpConfig: the XP of level 256 must stay below 2^53 (exact in JSON saves)")
 	elif not _xp_curve_rises(config):
 		errors.append("XpConfig: every level must need more XP than the one before")
 	if config.xp_per_level <= 0.0:
@@ -450,6 +452,12 @@ static func _has_duplicates(values: Array) -> bool:
 			return true
 		seen[value] = true
 	return false
+
+
+## Whether the XP of the top level are not finite or not below XpRules.MAX_TOTAL_XP.
+static func _xp_curve_too_large(config: XpConfig) -> bool:
+	var top := config.curve_scale * pow(float(StatFormula.MAX_LEVEL), config.curve_exponent)
+	return not is_finite(top) or top >= XpRules.MAX_TOTAL_XP
 
 
 ## Whether every level needs more XP than the level before it.
