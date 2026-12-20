@@ -50,7 +50,7 @@ Split into four sub-projects, each with its own spec and plan.
 * [x] New abilities — 6 new abilities (Mental, Radiant, Psychic), pool of 7, Water conversion;
   Prism Beam replaces Arc Bolt in Funkenwerk's default loadout, so a Funkenwerk mirror match can end
 * [x] Beast level UI — level per team and stat display in team select
-* [ ] Stat balancing — balance runs at level 128 and with a level gap, tuning pass
+* [x] Stat balancing — balance runs at level 128 and with a level gap, tuning pass
 
 #### 3.2 Individual beasts (spec to be written)
 
