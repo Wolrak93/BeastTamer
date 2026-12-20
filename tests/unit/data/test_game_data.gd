@@ -104,6 +104,12 @@ func test_stat_config_is_valid() -> void:
 	assert_eq(DataValidator.validate_stat_config(config), [] as Array[String])
 
 
+func test_xp_config_is_valid() -> void:
+	var config: XpConfig = load("res://data/xp_config.tres")
+	assert_not_null(config)
+	assert_eq(DataValidator.validate_xp_config(config), [] as Array[String])
+
+
 func test_trainer_profiles_are_valid_and_use_existing_stances() -> void:
 	var profiles := _load_all("res://data/trainers")
 	assert_gt(profiles.size(), 0)
