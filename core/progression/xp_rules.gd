@@ -9,3 +9,27 @@ extends RefCounted
 static func total_xp(level: int, config: XpConfig) -> int:
 	var raw := config.curve_scale * pow(float(level), config.curve_exponent)
 	return floori(raw) - floori(config.curve_scale)
+
+
+## The highest level (1–256) whose total XP is at most [param xp].
+static func level_for_xp(xp: int, config: XpConfig) -> int:
+	var level := StatFormula.MIN_LEVEL
+	while level < StatFormula.MAX_LEVEL and total_xp(level + 1, config) <= xp:
+		level += 1
+	return level
+
+
+## XP one own beast at [param own_level] gets from a battle (spec §5.2): per defeated enemy
+## xp_per_level · enemy level · clamp((enemy level / own level) ^ ratio_exponent, ratio_min,
+## ratio_max); a win multiplies the sum by win_bonus. Rounded once at the end.
+static func battle_xp(
+	own_level: int, defeated_levels: Array[int], won: bool, config: XpConfig
+) -> int:
+	var total := 0.0
+	for enemy_level in defeated_levels:
+		var ratio := float(enemy_level) / float(own_level)
+		var factor := clampf(pow(ratio, config.ratio_exponent), config.ratio_min, config.ratio_max)
+		total += config.xp_per_level * enemy_level * factor
+	if won:
+		total *= config.win_bonus
+	return roundi(total)
