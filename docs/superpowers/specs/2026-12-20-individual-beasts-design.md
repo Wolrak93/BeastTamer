@@ -76,6 +76,12 @@ alleles are never broken. The sum averages 16 and the floored IV about 15.5 (clo
 - inheritance and recombination (the rule is fixed in §2)
 - what a broken allele does, and what happens when both alleles of a gene are broken
 - size, colour tone and shininess groups
+- value semantics: genes and alleles are shared by reference (a `Genome` hands out its `Gene` objects),
+  so breeding must build the child from copies of the parents' alleles, never from the objects
+  themselves, or a later change to the child (e.g. breaking an allele) would change the parent too
+
+Stat group ids are persisted in save files. `GeneGroups` lists them explicitly, so renaming a
+`Stat.Type` key never orphans saved genes.
 
 The genome stores groups generically, so sub-project 3 adds groups and rules without changing the
 storage format beyond a schema version bump (§6.3).
@@ -211,7 +217,14 @@ about level 20). There is no cap per battle.
 | Unknown species id | The beast is skipped with a warning; its raw entry is kept in `SaveData` and written back unchanged |
 | Unknown ability id | The ability is dropped from the loadout; an empty loadout falls back to the default |
 | Team beast id not in the collection | Its team slot stays empty |
-| Values out of range (level, training, allele) | Clamped on load, with a warning |
+| Values out of range (level, training, allele) | Clamped on load, with a warning. `Allele` clamps silently (and turns NaN into 0), so the serializer checks the raw value before it builds the allele, to log the warning |
+
+The serializer is the one place that normalises loaded data: IVs come only from the genome, a stat
+group with a gene count other than `GeneGroups.STAT_GENES` is logged as out-of-range data, and
+training is turned into exactly nine clamped values. JSON gives untyped arrays of floats, so they
+are converted with `Array[int].assign()` before they reach `Combatant` or `StatBlock`, whose
+`Array[int]` parameters would otherwise fail at runtime. `StatBlock.compute` checks the array sizes
+only with `assert`, which release builds strip.
 
 ### 6.5 Autosave
 
@@ -283,6 +296,8 @@ Save select (new main scene)
 - The own level control is removed: every beast has its own level. The enemy keeps its level
   control, which starts at the rounded average level of the own team when the screen opens.
 - Loadout editing works as today, writes to the beast and triggers an autosave.
+- The stat preview of the info box uses the beast's IVs and training (today it uses the
+  placeholders), so it matches the battle.
 - New buttons: "Collection" and "Change save".
 - With fewer beasts than team slots, slots stay empty and FIGHT stays disabled ("Fill every slot").
 

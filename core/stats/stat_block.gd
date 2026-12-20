@@ -37,18 +37,30 @@ func _init(
 	dodge_reference = reference
 
 
-## The stats of [param species] at [param beast_level], with the IV and training
-## placeholders of [param config].
-static func compute(species: BeastSpeciesData, beast_level: int, config: StatConfig) -> StatBlock:
-	var iv := config.iv_placeholder
-	var training := config.training_placeholder
+## The stats of [param species] at [param beast_level]. [param ivs] and [param training] hold one
+## value per Stat.Type, in Stat.Type order (a beast's IVs and training, Individual beasts spec
+## §4.4); an empty array means the placeholder of [param config] for every stat.
+static func compute(
+	species: BeastSpeciesData,
+	beast_level: int,
+	config: StatConfig,
+	ivs: Array[int] = [],
+	training: Array[int] = [],
+) -> StatBlock:
+	assert(ivs.is_empty() or ivs.size() == Stat.Type.size(), "StatBlock needs one IV per stat")
+	assert(
+		training.is_empty() or training.size() == Stat.Type.size(),
+		"StatBlock needs one training value per stat"
+	)
 	var values: Array[int] = []
 	for stat in Stat.all():
 		var base := species.get_base(stat)
+		var iv: int = config.iv_placeholder if ivs.is_empty() else ivs[stat]
+		var trained: int = config.training_placeholder if training.is_empty() else training[stat]
 		if stat == Stat.Type.HP:
-			values.append(StatFormula.hp(base, iv, training, beast_level))
+			values.append(StatFormula.hp(base, iv, trained, beast_level))
 		else:
-			values.append(StatFormula.stat(base, iv, training, beast_level))
+			values.append(StatFormula.stat(base, iv, trained, beast_level))
 	var speed := values[Stat.Type.SPEED]
 	var factor := StatFormula.level_factor(beast_level, config)
 	var move := StatFormula.move_speed(speed, beast_level, config)

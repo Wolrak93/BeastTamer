@@ -55,7 +55,7 @@ Split into four sub-projects, each with its own spec and plan.
 
 #### 3.2 Individual beasts (spec: `docs/superpowers/specs/2026-12-20-individual-beasts-design.md`)
 
-* [ ] Genome — alleles (active + recessive, 0–8), gene groups, 4 genes per stat, IVs 0–31;
+* [x] Genome — alleles (active + recessive, 0–8), gene groups, 4 genes per stat, IVs 0–31;
   stat block takes IVs and training
 * [ ] Beast instance — training focus (1 point per level-up up to level 200, max 63 per stat),
   automatic distribution, collection
