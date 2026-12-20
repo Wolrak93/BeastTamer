@@ -70,3 +70,14 @@ func test_battle_xp_without_defeated_enemies_is_zero() -> void:
 	var config := XpConfig.new()
 	assert_eq(XpRules.battle_xp(30, _levels([]), true, config), 0)
 	assert_eq(XpRules.battle_xp(30, _levels([]), false, config), 0)
+
+
+func test_level_progress_fills_the_bar_within_a_level() -> void:
+	var config := XpConfig.new()
+	var start := XpRules.total_xp(5, config)
+	var span := XpRules.total_xp(6, config) - start
+	assert_eq(XpRules.level_progress(start, 5, config), 0.0)
+	assert_almost_eq(XpRules.level_progress(start + span / 2, 5, config), 0.5, 0.01)
+	assert_lt(XpRules.level_progress(start + span - 1, 5, config), 1.0)
+	var top := XpRules.total_xp(StatFormula.MAX_LEVEL, config)
+	assert_eq(XpRules.level_progress(top, StatFormula.MAX_LEVEL, config), 1.0, "full at 256")

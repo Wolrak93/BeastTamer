@@ -10,6 +10,9 @@ extends Node3D
 ##
 ## Debug controls: T = cycle all trainers' difficulty (off / easy / normal / hard),
 ## Enter = restart (same beasts), Esc = team select.
+##
+## At the end of a battle with individual beasts the player's beasts get their XP (BattleRewards),
+## the save is written and the result panel shows the XP (Individual beasts spec §7.2).
 
 ## Trainer difficulties for T (data/trainers/<id>.tres); "" = no trainer orders.
 const TRAINER_LEVELS := ["", "easy", "normal", "hard"]
@@ -36,6 +39,8 @@ var _trainer_level := -1
 var _meter: DamageMeter
 ## The battle being fought: [member setup] with its random members drawn. Restart replays it.
 var _resolved: BattleSetup
+var _stat_config: StatConfig
+var _xp_config: XpConfig
 
 @onready var _arena: Arena = $Arena
 @onready var _camera_rig: ArenaCamera = $ArenaCamera
@@ -63,13 +68,10 @@ func _ready() -> void:
 	_manager = BattleManager.new()
 	_manager.name = "BattleManager"
 	add_child(_manager)
+	_stat_config = load(BeastActor.STAT_CONFIG_PATH) as StatConfig
+	_xp_config = load(XpConfig.PATH) as XpConfig
 	# Individual beasts (the team select's battles) need the configs for the enemy instances.
-	_resolved = setup.resolved(
-		Roster.load_species(),
-		null,
-		load(BeastActor.STAT_CONFIG_PATH) as StatConfig,
-		load(XpConfig.PATH) as XpConfig
-	)
+	_resolved = setup.resolved(Roster.load_species(), null, _stat_config, _xp_config)
 	_manager.setup(_arena, _controller, _resolved.get_lineups())
 	_hud.setup(_manager.get_actors())
 	if _manager.is_practice():
@@ -154,6 +156,30 @@ func _on_battle_ended(winner: int) -> void:
 	for trainer in _trainers:
 		trainer.enabled = false
 	_hud.show_result(winner, _player_team, _manager.get_fight_time())
+	_award_xp(winner)
+
+
+## Gives the player's beasts their XP (spec §5.2), saves when there was any (spec §6.5) and
+## shows the XP rows.
+## Only beasts of the loaded save's collection get XP: nothing in AI-vs-AI battles, without a
+## save, or for members without a collection beast (data/battles setups, throw-away instances).
+func _award_xp(winner: int) -> void:
+	var session := _session()
+	if _player_team < 0 or session == null or session.save_data == null:
+		return
+	var collection: Collection = session.save_data.collection
+	var beasts := BattleRewards.team_beasts(_resolved, _player_team, collection)
+	if beasts.is_empty():
+		return
+	var states: Array[BeastState] = []
+	for actor in _manager.get_actors():
+		states.append(actor.state)
+	var defeated := BattleRewards.defeated_levels(states, _player_team)
+	var won := winner == _player_team
+	var results := BattleRewards.award(beasts, defeated, won, _stat_config, _xp_config)
+	if not defeated.is_empty():
+		session.save()
+	_hud.show_rewards(beasts, results, _xp_config)
 
 
 ## Focus slow-motion resets itself when the scene leaves the tree (FocusController).

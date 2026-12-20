@@ -292,11 +292,16 @@ roster order.
 
 - `BattleScene._on_battle_ended` collects the levels of the defeated enemies, calls `XpRules` and
   `Progression.award` for every own member that has a `beast`, saves, and passes the results to the
-  HUD.
+  HUD. `BattleRewards` (`core/progression/`) holds this logic: the own beasts (`team_beasts`), the
+  levels the defeated enemies fought at (`defeated_levels`, from the battle states), and the award.
+  Only beasts of the loaded save's collection count: the throw-away instances a resolved setup gives
+  own members without a collection beast get no XP, and without a loaded save nothing is given. The
+  save is written only when an enemy was defeated (otherwise nobody gained XP).
 - `BattleResultPanel` additionally shows, per own beast: "+N XP", an XP bar and, if levelled up,
   "Level 7 → 9, +2 training (Strength)". The bar shows `xp − total_xp(level)` of
   `total_xp(level + 1) − total_xp(level)` (a small `XpRules` helper; full at level 256); the XP before
-  the award are `beast.xp − result.xp_gained`.
+  the award are `beast.xp − result.xp_gained`. The bar is not animated yet: it shows the state after
+  the award.
 - Practice battles show the panel as today, without XP.
 - A restart after the end fights with the beasts' new state (new level and stats); the enemies stay
   the same.
