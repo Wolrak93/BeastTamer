@@ -120,3 +120,70 @@ func test_set_focus_without_banked_points_changes_only_the_focus() -> void:
 	beast.set_focus(Stat.Type.WILLPOWER, config)
 	assert_eq(beast.focus, Stat.Type.WILLPOWER)
 	assert_eq(_sum(beast.training), 0)
+
+
+func _rng(seed_value: int) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return rng
+
+
+func test_create_builds_a_beast_at_the_level() -> void:
+	var config := StatConfig.new()
+	var species := Fx.species_with_pool(&"pooled", 6, 4)
+	var beast := BeastInstance.create(species, 64, _rng(1), config)
+	assert_eq(beast.id, 0)
+	assert_same(beast.species, species)
+	assert_eq(beast.level, 64)
+	assert_eq(beast.xp, 0, "XP come with Progression (item 3)")
+	assert_eq(beast.genome.get_group_ids().size(), GeneGroups.layout().size())
+	assert_eq(_sum(beast.training) + beast.banked_points, 63)
+
+
+func test_create_uses_the_automatic_training() -> void:
+	var config := StatConfig.new()
+	var beast := BeastInstance.create(Fx.species(), 100, _rng(1), config)
+	var expected := BeastInstance.new()
+	expected.species = beast.species
+	expected.level = 100
+	TrainingRules.apply_automatic(expected, config)
+	assert_eq(beast.training, expected.training)
+	assert_eq(beast.focus, expected.focus)
+	assert_eq(beast.banked_points, expected.banked_points)
+
+
+func test_create_spells_out_the_default_loadout_as_a_copy() -> void:
+	var species := Fx.species_with_pool(&"pooled", 6, 4)
+	var beast := BeastInstance.create(species, 5, _rng(1), StatConfig.new())
+	assert_eq(beast.loadout, species.specials)
+	beast.loadout.clear()
+	assert_eq(species.specials.size(), 4, "the species keeps its default loadout")
+
+
+func test_create_leaves_the_loadout_empty_without_a_pool() -> void:
+	var beast := BeastInstance.create(Fx.species(), 5, _rng(1), StatConfig.new())
+	assert_true(beast.loadout.is_empty())
+
+
+func test_create_is_reproducible_with_the_same_seed() -> void:
+	var config := StatConfig.new()
+	var first := BeastInstance.create(Fx.species(), 30, _rng(9), config)
+	var second := BeastInstance.create(Fx.species(), 30, _rng(9), config)
+	assert_eq(first.get_ivs(), second.get_ivs())
+
+
+func test_training_invariant_holds_over_every_level_up() -> void:
+	var config := StatConfig.new()
+	var rng := _rng(99)
+	var beast := BeastInstance.create(Fx.species(), 1, rng, config)
+	var broken := 0
+	while beast.level < StatFormula.MAX_LEVEL:
+		if rng.randf() < 0.1:
+			beast.set_focus(rng.randi_range(0, Stat.Type.size() - 1), config)
+		beast.level_up(config)
+		var expected := TrainingRules.budget(beast.level, config)
+		var over_max := beast.training.any(func(v: int) -> bool: return v > config.training_max)
+		if _sum(beast.training) + beast.banked_points != expected or over_max:
+			broken += 1
+	assert_eq(broken, 0, "levels where the training invariant was broken")
+	assert_eq(_sum(beast.training) + beast.banked_points, 199)

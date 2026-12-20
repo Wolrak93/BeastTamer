@@ -45,3 +45,66 @@ func test_focus_order_breaks_ties_by_stat_order() -> void:
 		TrainingRules.focus_order(species),
 		[Stat.Type.REFLEX, Stat.Type.HP, Stat.Type.STRENGTH, Stat.Type.TOUGHNESS]
 	)
+
+
+## [Toughness, HP, Strength, Agility, banked, focus] after the automatic distribution at
+## [param level].
+func _auto(level: int, config: StatConfig) -> Array:
+	var beast := BeastInstance.new()
+	beast.species = _rock()
+	beast.level = level
+	TrainingRules.apply_automatic(beast, config)
+	var spent := 0
+	for value in beast.training:
+		spent += value
+	var expected_spent := (
+		beast.training[Stat.Type.TOUGHNESS]
+		+ beast.training[Stat.Type.HP]
+		+ beast.training[Stat.Type.STRENGTH]
+		+ beast.training[Stat.Type.AGILITY]
+	)
+	assert_eq(spent, expected_spent, "only the four focus-order stats get points")
+	return [
+		beast.training[Stat.Type.TOUGHNESS],
+		beast.training[Stat.Type.HP],
+		beast.training[Stat.Type.STRENGTH],
+		beast.training[Stat.Type.AGILITY],
+		beast.banked_points,
+		beast.focus,
+	]
+
+
+func test_automatic_training_at_low_levels() -> void:
+	var config := StatConfig.new()
+	assert_eq(_auto(1, config), [0, 0, 0, 0, 0, Stat.Type.TOUGHNESS])
+	assert_eq(_auto(5, config), [4, 0, 0, 0, 0, Stat.Type.TOUGHNESS])
+
+
+func test_automatic_training_fills_the_stats_one_after_another() -> void:
+	var config := StatConfig.new()
+	assert_eq(_auto(64, config), [63, 0, 0, 0, 0, Stat.Type.HP])
+	assert_eq(_auto(100, config), [63, 36, 0, 0, 0, Stat.Type.HP])
+
+
+func test_automatic_training_puts_the_rest_into_the_fourth_stat() -> void:
+	var config := StatConfig.new()
+	assert_eq(_auto(200, config), [63, 63, 63, 10, 0, Stat.Type.AGILITY])
+	assert_eq(_auto(256, config), [63, 63, 63, 10, 0, Stat.Type.AGILITY])
+
+
+func test_automatic_training_banks_what_fits_nowhere() -> void:
+	var config := StatConfig.new()
+	config.training_max = 10
+	assert_eq(_auto(100, config), [10, 10, 10, 10, 59, Stat.Type.AGILITY])
+
+
+func test_automatic_training_replaces_earlier_training() -> void:
+	var beast := BeastInstance.new()
+	beast.species = _rock()
+	beast.level = 5
+	beast.training[Stat.Type.SPEED] = 20
+	beast.banked_points = 3
+	TrainingRules.apply_automatic(beast, StatConfig.new())
+	assert_eq(beast.training[Stat.Type.SPEED], 0)
+	assert_eq(beast.training[Stat.Type.TOUGHNESS], 4)
+	assert_eq(beast.banked_points, 0)

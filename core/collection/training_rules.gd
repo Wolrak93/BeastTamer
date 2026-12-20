@@ -27,3 +27,27 @@ static func focus_order(species: BeastSpeciesData) -> Array[int]:
 	var order: Array[int] = []
 	order.assign(stats.slice(0, AUTO_STATS))
 	return order
+
+
+## Gives [param beast] the automatic training of its level (spec §4.3): the budget fills the
+## stats of [method focus_order] one after another, each up to StatConfig.training_max (with the
+## default config the fourth gets the last 10 points); points that fit nowhere are banked. The
+## focus becomes the first of these stats below training_max, or the last one when all are full.
+## Replaces the beast's training, focus and banked points.
+static func apply_automatic(beast: BeastInstance, config: StatConfig) -> void:
+	var training: Array[int] = []
+	training.resize(Stat.Type.size())
+	training.fill(0)
+	var order := focus_order(beast.species)
+	var left := budget(beast.level, config)
+	for stat in order:
+		var points := mini(left, config.training_max)
+		training[stat] = points
+		left -= points
+	beast.training = training
+	beast.banked_points = left
+	beast.focus = order[-1]
+	for stat in order:
+		if training[stat] < config.training_max:
+			beast.focus = stat
+			break

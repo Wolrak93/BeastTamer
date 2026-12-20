@@ -34,6 +34,30 @@ func _init() -> void:
 	training.fill(0)
 
 
+## A new beast of [param species] at [param beast_level] (spec §6.1): a random genome (§3.3), the
+## automatic training of its level (§4.3) and the species' default loadout, spelled out when the
+## species has an ability pool. Its XP stay 0 until Progression exists (Cycle 3.2 item 3).
+## Training dummies are never individual beasts.
+static func create(
+	beast_species: BeastSpeciesData,
+	beast_level: int,
+	rng: RandomNumberGenerator,
+	config: StatConfig,
+) -> BeastInstance:
+	assert(not beast_species.training_dummy, "A training dummy is not an individual beast")
+	assert(
+		beast_level >= StatFormula.MIN_LEVEL and beast_level <= StatFormula.MAX_LEVEL, "level 1-256"
+	)
+	var beast := BeastInstance.new()
+	beast.species = beast_species
+	beast.level = beast_level
+	beast.genome = Genome.random(rng)
+	if not beast_species.ability_pool.is_empty():
+		beast.loadout.assign(beast_species.specials)
+	TrainingRules.apply_automatic(beast, config)
+	return beast
+
+
 ## The nine IVs from the genome, in Stat.Type order.
 func get_ivs() -> Array[int]:
 	return genome.get_ivs()
