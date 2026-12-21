@@ -31,3 +31,11 @@ func test_a_new_battle_drops_a_pending_replay() -> void:
 	assert_null(GameSession.replay_setup)
 	assert_eq(GameSession.battle_setup, setup)
 	assert_eq(_targets, [GameSession.BATTLE_SCENE])
+
+
+func test_collection_drops_a_pending_replay() -> void:
+	GameSession.replay_setup = BattleSetup.new()
+	GameSession.go_to_collection()
+	assert_null(GameSession.replay_setup)
+	assert_eq(_targets, [GameSession.COLLECTION_SCENE])
+	assert_eq(GameSession.COLLECTION_SCENE, "res://ui/collection/collection_screen.tscn")

@@ -64,7 +64,7 @@ Split into four sub-projects, each with its own spec and plan.
 * [x] Team select from collection — own beasts from the collection, throw-away enemy instances,
   enemy level from the own average
 * [x] Battle XP — XP after battle, result panel with level-ups, autosave
-* [ ] Collection screen — details, focus, rename, release; generator and allele view in debug builds
+* [x] Collection screen — details, focus, rename, release; generator and allele view in debug builds
 * [ ] Progression balancing — balance runs with random genomes, at level 5 and with a level gap
 
 #### 3.3 Breeding (spec to be written)

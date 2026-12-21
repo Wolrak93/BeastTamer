@@ -5,7 +5,8 @@ extends Control
 ## (while an enemy slot is selected), the enemy and its trainer on the right, the loadout of
 ## the selected beast and the ability info below, FIGHT at the bottom right. The state is a
 ## TeamSelection; FIGHT (or Enter) hands its BattleSetup to GameSession. The own team is made
-## of the active save's beasts (Individual beasts spec §8.3) and is saved after every change.
+## of the active save's beasts (Individual beasts spec §8.3) and is saved after every change;
+## "Collection" opens the collection screen and keeps the selection.
 
 const DEFAULT_SETUP := "res://data/battles/default.tres"
 const DUMMY_PATH := "res://data/dummy/training_dummy.tres"
@@ -52,6 +53,7 @@ var _enemy_level: SpinBox
 var _loadout: LoadoutPanel
 var _info: AbilityInfoBox
 var _fight: Button
+var _collection: Button
 var _change_save: Button
 var _problem: Label
 
@@ -138,6 +140,10 @@ func get_fight_button() -> Button:
 
 func get_change_save_button() -> Button:
 	return _change_save
+
+
+func get_collection_button() -> Button:
+	return _collection
 
 
 func get_problem_text() -> String:
@@ -313,6 +319,12 @@ func _build_bottom() -> HBoxContainer:
 	row.add_child(_info)
 	var fight_box := VBoxContainer.new()
 	fight_box.alignment = BoxContainer.ALIGNMENT_END
+	_collection = Button.new()
+	_collection.text = "Collection"
+	# Without focus: Enter (FIGHT) must not press it.
+	_collection.focus_mode = Control.FOCUS_NONE
+	_collection.pressed.connect(_on_collection)
+	fight_box.add_child(_collection)
 	_change_save = Button.new()
 	_change_save.text = "Change save"
 	# Without focus: Enter (FIGHT) must not press it.
@@ -492,6 +504,17 @@ func _on_change_save() -> void:
 	var session := get_node_or_null(SESSION_PATH)
 	if session != null:
 		session.go_to_save_select()
+
+
+## Saves the own team, parks the whole selection in the session (it comes back like after a
+## battle, spec §8.4) and opens the collection.
+func _on_collection() -> void:
+	var session := get_node_or_null(SESSION_PATH)
+	if session == null:
+		return
+	_commit()
+	session.battle_setup = _selection.to_battle_setup()
+	session.go_to_collection()
 
 
 ## Writes the own team into the active save and saves it (spec §6.5); does nothing for the

@@ -22,6 +22,19 @@ allele view.
 **Spec:** `docs/superpowers/specs/2026-12-20-individual-beasts-design.md` §6.5, §8.1, §8.3, §8.4 (with
 its "Details" list), §9 item 7, §10.
 
+> **After implementation:** the review rounds changed some details, so for these the code on the branch
+> is authoritative, not the snippets below.
+> - `BeastDetailPanel` emits `name_confirmed(beast, text)`. Godot's `Node` already has `renamed`, and
+>   the beast is the one the name was typed for. Before `show_beast` or `clear` switch beasts, the
+>   panel releases the name field's focus.
+> - `DebugPanel` applies a typed level before "Create".
+> - `CollectionScreen`:
+>   - releases the id stored when the dialog opened (`_pending_release_id`);
+>   - ignores a confirmed name for a beast that was already released;
+>   - confirms a name still being typed before "Back".
+> - Collection tiles are taller than `RosterTile.SIZE`.
+> - `BeastSerializer` cleans loaded nicknames with `NicknameRules`.
+
 ---
 
 ## Conventions for every task
@@ -51,7 +64,7 @@ its "Details" list), §9 item 7, §10.
 ## Design decisions (made while planning)
 
 - **Who changes data:** only `CollectionScreen` changes the save, and it autosaves after each change.
-  The panels emit signals with raw values (`renamed(text)`, `focus_changed(stat)`,
+  The panels emit signals with raw values (`name_confirmed(beast, text)` (`renamed` is taken by `Node`; the beast is the one the name was typed for), `focus_changed(stat)`,
   `release_requested()`, `create_requested(species, level)`).
 - **No-op changes are not saved.** A name that cleans to the current nickname, or the current focus
   picked again, changes nothing. This matters because the name field fires on Enter *and* when it loses
@@ -742,9 +755,9 @@ func test_enter_and_focus_loss_emit_the_name() -> void:
 	watch_signals(_panel)
 	_panel.get_name_edit().text = "Brocken"
 	_panel.get_name_edit().text_submitted.emit("Brocken")
-	assert_signal_emitted_with_parameters(_panel, "renamed", ["Brocken"])
+	assert_signal_emitted_with_parameters(_panel, "name_confirmed", ["Brocken"])
 	_panel.get_name_edit().focus_exited.emit()
-	assert_signal_emit_count(_panel, "renamed", 2)
+	assert_signal_emit_count(_panel, "name_confirmed", 2)
 
 
 func test_release_is_blocked_for_team_members() -> void:
@@ -779,7 +792,7 @@ extends VBoxContainer
 ## "Release". Shows data only: changes go out as signals and CollectionScreen applies them.
 
 ## The name field was confirmed (Enter or focus lost); [param text] is uncleaned.
-signal renamed(text: String)
+signal name_confirmed(text: String)
 ## [param stat]: the Stat.Type picked as the new focus.
 signal focus_changed(stat: int)
 signal release_requested
@@ -809,7 +822,7 @@ func _init() -> void:
 	add_child(_details)
 	_name.max_length = NicknameRules.MAX_LENGTH
 	_name.text_submitted.connect(_on_name_submitted)
-	_name.focus_exited.connect(func() -> void: renamed.emit(_name.text))
+	_name.focus_exited.connect(func() -> void: name_confirmed.emit(_name.text))
 	_details.add_child(_name)
 	_details.add_child(_species)
 	_details.add_child(_level)
@@ -949,8 +962,8 @@ func _build_focus_row() -> HBoxContainer:
 
 
 func _on_name_submitted(text: String) -> void:
-	renamed.emit(text)
-	# Leaving the field also emits renamed; CollectionScreen ignores the unchanged repeat.
+	name_confirmed.emit(text)
+	# Leaving the field also emits name_confirmed; CollectionScreen ignores the unchanged repeat.
 	_name.release_focus()
 
 
@@ -1375,6 +1388,20 @@ func test_an_unchanged_name_is_not_saved() -> void:
 	assert_null(_saved(), "nothing changed, nothing written")
 
 
+func test_a_typed_name_goes_to_its_beast_when_switching() -> void:
+	var screen := await _spawn()
+	var name_edit := screen.get_detail().get_name_edit()
+	name_edit.grab_focus()
+	await wait_process_frames(1)
+	name_edit.text = "Brocken"
+	screen.get_list().get_tile(3).pressed.emit()
+	assert_eq(_save.collection.find(2).nickname, "Brocken", "typed for beast 2")
+	assert_eq(_save.collection.find(3).nickname, "")
+	assert_eq(screen.get_selected_beast().id, 3)
+	assert_eq(screen.get_list().get_tile(2).get_title(), "Brocken")
+	assert_true(screen.get_list().get_tile(3).button_pressed)
+
+
 func test_a_new_focus_takes_the_banked_points() -> void:
 	var beast := _save.collection.find(2)
 	# Move two trained points to the bank, so the invariant (spec §4.2) still holds.
@@ -1563,7 +1590,7 @@ func _build_right_column() -> VBoxContainer:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 24)
 	_detail.setup(_stat_config, _xp_config)
-	_detail.renamed.connect(_on_renamed)
+	_detail.name_confirmed.connect(_on_name_confirmed)
 	_detail.focus_changed.connect(_on_focus_changed)
 	_detail.release_requested.connect(_on_release_requested)
 	column.add_child(_detail)
@@ -1601,17 +1628,19 @@ func _persist() -> void:
 		session.save()
 
 
-func _on_renamed(text: String) -> void:
-	if _selected == null:
-		return
+## Applies a confirmed name to [param beast], the beast it was typed for. That beast may already be
+## deselected: the detail panel confirms a typed name before it switches beasts.
+func _on_name_confirmed(beast: BeastInstance, text: String) -> void:
 	var cleaned := NicknameRules.clean(text)
-	if cleaned == _selected.nickname:
-		_detail.get_name_edit().text = cleaned
+	if cleaned == beast.nickname:
+		if beast == _selected:
+			_detail.get_name_edit().text = cleaned
 		return
-	_selected.nickname = cleaned
+	beast.nickname = cleaned
 	_persist()
 	_refresh_list()
-	_select(_selected)
+	if beast == _selected:
+		_select(_selected)
 
 
 func _on_focus_changed(stat: int) -> void:
@@ -1654,7 +1683,7 @@ func _on_back() -> void:
 		session.go_to_team_select()
 ```
 
-> - `_on_renamed` also writes the cleaned text back into the field when nothing changed, so
+> - `_on_name_confirmed` also writes the cleaned text back into the field when nothing changed, so
 >   "  Brocken " typed over "Brocken" shows "Brocken".
 > - `_on_release_confirmed` reads `_selected` as it is when "OK" is pressed. The dialog is modal, so
 >   the selection cannot change while it is open.
