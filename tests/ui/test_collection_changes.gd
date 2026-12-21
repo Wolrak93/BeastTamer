@@ -134,3 +134,14 @@ func test_the_generator_adds_selects_and_saves() -> void:
 	assert_eq(created.species.id, &"dornranke")
 	assert_not_null(screen.get_list().get_tile(4))
 	assert_eq(_saved().collection.size(), 4)
+
+
+func test_leaving_while_typing_keeps_the_name() -> void:
+	var screen := await _spawn()
+	var name_edit := screen.get_detail().get_name_edit()
+	name_edit.grab_focus()
+	await wait_process_frames(1)
+	name_edit.text = "Brocken"
+	screen.get_back_button().pressed.emit()
+	assert_eq(_save.collection.find(2).nickname, "Brocken")
+	assert_eq(_saved().collection.find(2).nickname, "Brocken")

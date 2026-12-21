@@ -20,6 +20,8 @@ var _roster: Array[BeastSpeciesData] = []
 var _stat_config: StatConfig
 var _xp_config: XpConfig
 var _selected: BeastInstance
+## Id of the beast the open release dialog asks about (0 = none).
+var _pending_release_id := 0
 var _list := BeastListPanel.new()
 var _detail := BeastDetailPanel.new()
 var _debug: DebugPanel
@@ -157,6 +159,8 @@ func _persist() -> void:
 ## Applies a confirmed name to [param beast], the beast it was typed for. That beast may already be
 ## deselected: the detail panel confirms a typed name before it switches beasts.
 func _on_name_confirmed(beast: BeastInstance, text: String) -> void:
+	if _save.collection.find(beast.id) != beast:
+		return  # released meanwhile
 	var cleaned := NicknameRules.clean(text)
 	if cleaned == beast.nickname:
 		if beast == _selected:
@@ -180,12 +184,15 @@ func _on_focus_changed(stat: int) -> void:
 func _on_release_requested() -> void:
 	if _selected == null or _save.is_in_team(_selected.id):
 		return
+	_pending_release_id = _selected.id
 	_confirm.dialog_text = "Release %s? It is gone for good." % _selected.get_display_name()
 	_confirm.popup_centered()
 
 
 func _on_release_confirmed() -> void:
-	if _selected == null or not _save.release(_selected.id):
+	var id := _pending_release_id
+	_pending_release_id = 0
+	if id == 0 or not _save.release(id):
 		return
 	_persist()
 	_refresh_list()
@@ -204,6 +211,8 @@ func _on_create_requested(species: BeastSpeciesData, level: int) -> void:
 
 
 func _on_back() -> void:
+	# A name still being typed is only confirmed when the field loses focus; do it before leaving.
+	_detail.get_name_edit().release_focus()
 	var session := get_node_or_null(SESSION_PATH)
 	if session != null:
 		session.go_to_team_select()

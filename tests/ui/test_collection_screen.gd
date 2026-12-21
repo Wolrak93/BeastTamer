@@ -71,6 +71,7 @@ func test_esc_returns_to_the_team_select() -> void:
 	esc.pressed = true
 	Input.parse_input_event(esc)
 	await wait_process_frames(2)
+	Input.action_release("ui_cancel")
 	assert_eq(_targets, [GameSession.TEAM_SELECT_SCENE])
 
 
