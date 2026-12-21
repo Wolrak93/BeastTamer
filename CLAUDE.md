@@ -35,8 +35,10 @@ Godot and gdtoolkit are not on PATH; `scripts/tools.ps1` locates them (override 
 ## ARCHITECTURE RULES
 
 - Design specs: `docs/superpowers/specs/2026-12-17-battle-prototype-design.md` (Cycle 1),
-  `docs/superpowers/specs/2026-12-18-team-building-design.md` (Cycle 2) and
-  `docs/superpowers/specs/2026-12-19-combat-model-v2-design.md` (Cycle 3.1) — read before changing game rules.
+  `docs/superpowers/specs/2026-12-18-team-building-design.md` (Cycle 2),
+  `docs/superpowers/specs/2026-12-19-combat-model-v2-design.md` (Cycle 3.1) and
+  `docs/superpowers/specs/2026-12-20-individual-beasts-design.md` (Cycle 3.2) — read before changing
+  game rules.
 - `core/` is pure logic: no `Node`, no scene tree, no `Engine`/`Input` access. Only `RefCounted`/`Resource`.
   Everything in `core/` must be unit-tested.
 - `battle/` and `ui/` may depend on `core/`, never the other way round.

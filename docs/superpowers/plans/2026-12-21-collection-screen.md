@@ -22,6 +22,19 @@ allele view.
 **Spec:** `docs/superpowers/specs/2026-12-20-individual-beasts-design.md` §6.5, §8.1, §8.3, §8.4 (with
 its "Details" list), §9 item 7, §10.
 
+> **After implementation:** the review rounds changed some details, so for these the code on the branch
+> is authoritative, not the snippets below.
+> - `BeastDetailPanel` emits `name_confirmed(beast, text)`. Godot's `Node` already has `renamed`, and
+>   the beast is the one the name was typed for. Before `show_beast` or `clear` switch beasts, the
+>   panel releases the name field's focus.
+> - `DebugPanel` applies a typed level before "Create".
+> - `CollectionScreen`:
+>   - releases the id stored when the dialog opened (`_pending_release_id`);
+>   - ignores a confirmed name for a beast that was already released;
+>   - confirms a name still being typed before "Back".
+> - Collection tiles are taller than `RosterTile.SIZE`.
+> - `BeastSerializer` cleans loaded nicknames with `NicknameRules`.
+
 ---
 
 ## Conventions for every task
