@@ -1,0 +1,187 @@
+class_name BeastDetailPanel
+extends VBoxContainer
+## The right side of the collection screen (Individual beasts spec §8.4): name, species, types,
+## level and XP bar, the nine stats (value, IV, training), the focus and the banked points, and
+## "Release". Shows data only: changes go out as signals and CollectionScreen applies them.
+
+## The name field was confirmed (Enter or focus lost); [param text] is uncleaned.
+signal name_confirmed(text: String)
+## [param stat]: the Stat.Type picked as the new focus.
+signal focus_changed(stat: int)
+signal release_requested
+
+const TEAM_NOTE := "In your team"
+
+var _stat_config: StatConfig
+var _xp_config: XpConfig
+var _beast: BeastInstance
+var _details := VBoxContainer.new()
+var _name := LineEdit.new()
+var _species := Label.new()
+var _level := Label.new()
+var _xp_bar := ProgressBar.new()
+## Per Stat.Type: [value, IV, training] labels.
+var _stat_labels: Array = []
+var _focus := OptionButton.new()
+var _banked := Label.new()
+var _release := Button.new()
+var _team_note := Label.new()
+
+
+func _init() -> void:
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_details.add_theme_constant_override("separation", 8)
+	_details.visible = false
+	add_child(_details)
+	_name.max_length = NicknameRules.MAX_LENGTH
+	_name.text_submitted.connect(_on_name_submitted)
+	_name.focus_exited.connect(func() -> void: name_confirmed.emit(_name.text))
+	_details.add_child(_name)
+	_details.add_child(_species)
+	_details.add_child(_level)
+	_xp_bar.min_value = 0.0
+	_xp_bar.max_value = 1.0
+	_xp_bar.step = 0.0
+	_xp_bar.show_percentage = false
+	_xp_bar.custom_minimum_size.y = 12
+	_details.add_child(_xp_bar)
+	_details.add_child(_build_stat_table())
+	_details.add_child(_build_focus_row())
+	_details.add_child(_banked)
+	var release_row := HBoxContainer.new()
+	_release.text = "Release"
+	_release.focus_mode = Control.FOCUS_NONE
+	_release.pressed.connect(func() -> void: release_requested.emit())
+	release_row.add_child(_release)
+	_team_note.text = TEAM_NOTE
+	release_row.add_child(_team_note)
+	_details.add_child(release_row)
+
+
+## The configs for the stat table, the XP bar and the "(full)" mark. Call before show_beast.
+func setup(stat_config: StatConfig, xp_config: XpConfig) -> void:
+	_stat_config = stat_config
+	_xp_config = xp_config
+
+
+## Shows [param beast]; [param in_team] blocks "Release" (spec §8.4).
+func show_beast(beast: BeastInstance, in_team: bool) -> void:
+	_beast = beast
+	_details.visible = true
+	_name.text = beast.nickname
+	_name.placeholder_text = beast.species.display_name
+	_species.text = (
+		"%s · %s"
+		% [beast.species.display_name, RosterTile.type_names(beast.species.creature_types)]
+	)
+	_level.text = "Level %d" % beast.level
+	_xp_bar.value = XpRules.level_progress(beast.xp, beast.level, _xp_config)
+	var stats := StatBlock.compute(
+		beast.species, beast.level, _stat_config, beast.get_ivs(), beast.training
+	)
+	var ivs := beast.get_ivs()
+	for stat in Stat.all():
+		var labels: Array = _stat_labels[stat]
+		(labels[0] as Label).text = str(stats.get_value(stat))
+		(labels[1] as Label).text = str(ivs[stat])
+		(labels[2] as Label).text = str(beast.training[stat])
+		var full := beast.training[stat] >= _stat_config.training_max
+		_focus.set_item_text(stat, Stat.display_name(stat) + (" (full)" if full else ""))
+	_focus.select(beast.focus)
+	_banked.text = "Banked points: %d" % beast.banked_points
+	_release.disabled = in_team
+	_team_note.visible = in_team
+
+
+## Shows nothing (no beast selected).
+func clear() -> void:
+	_beast = null
+	_details.visible = false
+
+
+func get_beast() -> BeastInstance:
+	return _beast
+
+
+func is_details_visible() -> bool:
+	return _details.visible
+
+
+func get_name_edit() -> LineEdit:
+	return _name
+
+
+func get_species_text() -> String:
+	return _species.text
+
+
+func get_level_text() -> String:
+	return _level.text
+
+
+func get_xp_bar() -> ProgressBar:
+	return _xp_bar
+
+
+## The texts of [param stat]'s row: value, IV, training.
+func get_stat_row(stat: int) -> PackedStringArray:
+	var row := PackedStringArray()
+	for label: Label in _stat_labels[stat]:
+		row.append(label.text)
+	return row
+
+
+func get_focus_picker() -> OptionButton:
+	return _focus
+
+
+func get_banked_text() -> String:
+	return _banked.text
+
+
+func get_release_button() -> Button:
+	return _release
+
+
+func is_team_note_visible() -> bool:
+	return _team_note.visible
+
+
+func _build_stat_table() -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 24)
+	for header in ["Stat", "Value", "IV", "Training"]:
+		grid.add_child(_make_label(header))
+	for stat in Stat.all():
+		grid.add_child(_make_label(Stat.display_name(stat)))
+		var labels := [_make_label(""), _make_label(""), _make_label("")]
+		for label: Label in labels:
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			grid.add_child(label)
+		_stat_labels.append(labels)
+	return grid
+
+
+func _build_focus_row() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_child(_make_label("Focus"))
+	# Item index = Stat.Type.
+	for stat in Stat.all():
+		_focus.add_item(Stat.display_name(stat))
+	_focus.focus_mode = Control.FOCUS_NONE
+	_focus.item_selected.connect(func(index: int) -> void: focus_changed.emit(index))
+	row.add_child(_focus)
+	return row
+
+
+func _on_name_submitted(text: String) -> void:
+	name_confirmed.emit(text)
+	# Leaving the field also emits name_confirmed; CollectionScreen ignores the unchanged repeat.
+	_name.release_focus()
+
+
+func _make_label(text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	return label

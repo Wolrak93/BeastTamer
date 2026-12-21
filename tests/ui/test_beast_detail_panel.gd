@@ -1,0 +1,98 @@
+extends GutTest
+## Tests for BeastDetailPanel, the collection screen's beast details (Individual beasts spec §8.4).
+
+const Fx = preload("res://tests/helpers/fixtures.gd")
+
+var _save: SaveData
+var _beast: BeastInstance
+var _config: StatConfig
+var _xp_config: XpConfig
+var _panel: BeastDetailPanel
+
+
+func before_each() -> void:
+	_save = Fx.save_of(["glutschwinge", "felsbrecher"], [1, 0])
+	_beast = _save.collection.find(2)
+	_config = load(BeastActor.STAT_CONFIG_PATH) as StatConfig
+	_xp_config = load(XpConfig.PATH) as XpConfig
+	_panel = BeastDetailPanel.new()
+	_panel.setup(_config, _xp_config)
+	add_child_autofree(_panel)
+
+
+func test_shows_name_species_types_and_level() -> void:
+	_beast.nickname = "Brocken"
+	_panel.show_beast(_beast, false)
+	assert_eq(_panel.get_name_edit().text, "Brocken")
+	assert_eq(_panel.get_name_edit().placeholder_text, "Felsbrecher")
+	assert_eq(_panel.get_name_edit().max_length, NicknameRules.MAX_LENGTH)
+	assert_string_contains(_panel.get_species_text(), "Felsbrecher")
+	assert_string_contains(
+		_panel.get_species_text(), RosterTile.type_names(_beast.species.creature_types)
+	)
+	assert_eq(_panel.get_level_text(), "Level 5")
+
+
+func test_the_xp_bar_shows_the_progress_in_the_level() -> void:
+	_beast.xp += 10
+	_panel.show_beast(_beast, false)
+	var expected := XpRules.level_progress(_beast.xp, _beast.level, _xp_config)
+	assert_almost_eq(_panel.get_xp_bar().value, expected, 0.001)
+
+
+func test_the_stat_table_shows_value_iv_and_training() -> void:
+	_panel.show_beast(_beast, false)
+	var stats := StatBlock.compute(
+		_beast.species, _beast.level, _config, _beast.get_ivs(), _beast.training
+	)
+	for stat in Stat.all():
+		var row := _panel.get_stat_row(stat)
+		assert_eq(row[0], str(stats.get_value(stat)), "value of %s" % Stat.display_name(stat))
+		assert_eq(row[1], str(_beast.get_ivs()[stat]))
+		assert_eq(row[2], str(_beast.training[stat]))
+
+
+func test_focus_picker_and_banked_points() -> void:
+	_beast.training[Stat.Type.SPEED] = _config.training_max
+	_beast.banked_points = 2
+	_panel.show_beast(_beast, false)
+	assert_eq(_panel.get_focus_picker().selected, _beast.focus)
+	assert_eq(_panel.get_focus_picker().get_item_text(Stat.Type.SPEED), "Speed (full)")
+	assert_eq(_panel.get_focus_picker().get_item_text(Stat.Type.HP), "HP")
+	assert_eq(_panel.get_banked_text(), "Banked points: 2")
+
+
+func test_picking_a_focus_emits_it() -> void:
+	_panel.show_beast(_beast, false)
+	watch_signals(_panel)
+	_panel.get_focus_picker().item_selected.emit(Stat.Type.REFLEX)
+	assert_signal_emitted_with_parameters(_panel, "focus_changed", [Stat.Type.REFLEX])
+
+
+func test_enter_and_focus_loss_emit_the_name() -> void:
+	_panel.show_beast(_beast, false)
+	watch_signals(_panel)
+	_panel.get_name_edit().text = "Brocken"
+	_panel.get_name_edit().text_submitted.emit("Brocken")
+	assert_signal_emitted_with_parameters(_panel, "name_confirmed", ["Brocken"])
+	_panel.get_name_edit().focus_exited.emit()
+	assert_signal_emit_count(_panel, "name_confirmed", 2)
+
+
+func test_release_is_blocked_for_team_members() -> void:
+	_panel.show_beast(_save.collection.find(1), true)
+	assert_true(_panel.get_release_button().disabled)
+	assert_true(_panel.is_team_note_visible())
+	_panel.show_beast(_beast, false)
+	assert_false(_panel.get_release_button().disabled)
+	assert_false(_panel.is_team_note_visible())
+	watch_signals(_panel)
+	_panel.get_release_button().pressed.emit()
+	assert_signal_emitted(_panel, "release_requested")
+
+
+func test_clear_hides_the_details() -> void:
+	_panel.show_beast(_beast, false)
+	_panel.clear()
+	assert_null(_panel.get_beast())
+	assert_false(_panel.is_details_visible())
