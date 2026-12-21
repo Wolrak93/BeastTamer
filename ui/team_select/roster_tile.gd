@@ -47,6 +47,11 @@ func setup_text(title: String, detail: String) -> void:
 	_detail.text = detail
 
 
+## Adds [param line] below the detail line (e.g. the team mark of the collection screen).
+func add_detail_line(line: String) -> void:
+	_detail.text += "\n" + line
+
+
 ## Whether the tile can be picked; an unavailable tile is disabled and dimmed.
 func set_available(available: bool) -> void:
 	disabled = not available
