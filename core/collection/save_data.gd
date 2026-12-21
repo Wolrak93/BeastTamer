@@ -23,3 +23,16 @@ func get_highest_level() -> int:
 	for beast in collection.get_beasts():
 		highest = maxi(highest, beast.level)
 	return highest
+
+
+## Whether the beast with [param beast_id] is in the own team; never for 0 (an empty slot).
+func is_in_team(beast_id: int) -> bool:
+	return beast_id != 0 and team.has(beast_id)
+
+
+## Releases the beast with [param beast_id] (spec §8.4): false for a team member or an unknown id.
+## Ids are never handed out again.
+func release(beast_id: int) -> bool:
+	if is_in_team(beast_id):
+		return false
+	return collection.remove(beast_id)
