@@ -30,6 +30,7 @@ func test_create_emits_species_and_level() -> void:
 	for i in picker.item_count:
 		if picker.get_item_text(i) == "Felsbrecher":
 			index = i
+	assert_gt(index, -1, "Felsbrecher is in the roster")
 	picker.select(index)
 	_panel.get_level_picker().value = 30
 	watch_signals(_panel)
@@ -37,6 +38,15 @@ func test_create_emits_species_and_level() -> void:
 	var params: Array = get_signal_parameters(_panel, "create_requested")
 	assert_eq((params[0] as BeastSpeciesData).id, &"felsbrecher")
 	assert_eq(params[1], 30)
+
+
+func test_create_uses_a_typed_level() -> void:
+	_panel.get_species_picker().select(0)
+	_panel.get_level_picker().get_line_edit().text = "42"
+	watch_signals(_panel)
+	_panel.get_create_button().pressed.emit()
+	var params: Array = get_signal_parameters(_panel, "create_requested")
+	assert_eq(params[1], 42)
 
 
 func test_format_gene_marks_broken_alleles() -> void:

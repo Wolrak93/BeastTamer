@@ -29,6 +29,10 @@ func _init() -> void:
 	_level.max_value = StatFormula.MAX_LEVEL
 	_level.step = 1
 	_level.prefix = "Level"
+	# Enter applies the typed level; do not keep the focus in the field afterwards.
+	_level.get_line_edit().text_submitted.connect(
+		func(_text: String) -> void: _level.get_line_edit().release_focus()
+	)
 	generator.add_child(_level)
 	_create.text = "Create"
 	_create.focus_mode = Control.FOCUS_NONE
@@ -112,6 +116,8 @@ func _build_gene_grid() -> GridContainer:
 
 
 func _on_create() -> void:
+	# "Create" takes no focus, so a typed level would still be pending: apply it first.
+	_level.apply()
 	if _species.is_empty():
 		return
 	create_requested.emit(_species[_species_picker.selected], int(_level.value))
