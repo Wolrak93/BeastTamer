@@ -51,7 +51,7 @@ its "Details" list), §9 item 7, §10.
 ## Design decisions (made while planning)
 
 - **Who changes data:** only `CollectionScreen` changes the save, and it autosaves after each change.
-  The panels emit signals with raw values (`name_confirmed(text)` (`renamed` is taken by `Node`), `focus_changed(stat)`,
+  The panels emit signals with raw values (`name_confirmed(beast, text)` (`renamed` is taken by `Node`; the beast is the one the name was typed for), `focus_changed(stat)`,
   `release_requested()`, `create_requested(species, level)`).
 - **No-op changes are not saved.** A name that cleans to the current nickname, or the current focus
   picked again, changes nothing. This matters because the name field fires on Enter *and* when it loses
@@ -1375,6 +1375,20 @@ func test_an_unchanged_name_is_not_saved() -> void:
 	assert_null(_saved(), "nothing changed, nothing written")
 
 
+func test_a_typed_name_goes_to_its_beast_when_switching() -> void:
+	var screen := await _spawn()
+	var name_edit := screen.get_detail().get_name_edit()
+	name_edit.grab_focus()
+	await wait_process_frames(1)
+	name_edit.text = "Brocken"
+	screen.get_list().get_tile(3).pressed.emit()
+	assert_eq(_save.collection.find(2).nickname, "Brocken", "typed for beast 2")
+	assert_eq(_save.collection.find(3).nickname, "")
+	assert_eq(screen.get_selected_beast().id, 3)
+	assert_eq(screen.get_list().get_tile(2).get_title(), "Brocken")
+	assert_true(screen.get_list().get_tile(3).button_pressed)
+
+
 func test_a_new_focus_takes_the_banked_points() -> void:
 	var beast := _save.collection.find(2)
 	# Move two trained points to the bank, so the invariant (spec §4.2) still holds.
@@ -1601,17 +1615,19 @@ func _persist() -> void:
 		session.save()
 
 
-func _on_name_confirmed(text: String) -> void:
-	if _selected == null:
-		return
+## Applies a confirmed name to [param beast], the beast it was typed for. That beast may already be
+## deselected: the detail panel confirms a typed name before it switches beasts.
+func _on_name_confirmed(beast: BeastInstance, text: String) -> void:
 	var cleaned := NicknameRules.clean(text)
-	if cleaned == _selected.nickname:
-		_detail.get_name_edit().text = cleaned
+	if cleaned == beast.nickname:
+		if beast == _selected:
+			_detail.get_name_edit().text = cleaned
 		return
-	_selected.nickname = cleaned
+	beast.nickname = cleaned
 	_persist()
 	_refresh_list()
-	_select(_selected)
+	if beast == _selected:
+		_select(_selected)
 
 
 func _on_focus_changed(stat: int) -> void:
