@@ -111,3 +111,11 @@ func test_report_names_the_level_lead() -> void:
 	stats.record_battle([[&"a"], [&"b"]], 0, 10.0)
 	stats.record_level_lead(0, 0)
 	assert_string_contains(stats.report(), "Level lead: the higher-level team won 1 of 1 (100.0 %)")
+
+
+func test_report_names_the_iv_lead() -> void:
+	var stats := BalanceStats.new()
+	stats.record_battle([[&"a"], [&"b"]], 0, 10.0)
+	assert_false(stats.report().contains("IV lead"), "no line without IV-lead battles")
+	stats.iv_lead.record(0, 0)
+	assert_string_contains(stats.report(), "IV lead: the team with more IVs won 1 of 1 (100.0 %)")

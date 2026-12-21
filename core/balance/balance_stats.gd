@@ -4,11 +4,14 @@ extends RefCounted
 ## - which line-ups play
 ## - per beast: how often it wins, how much damage it deals and takes, how much it heals
 ## - battles with a level lead: how often the higher-level team wins
+## - battles with an IV lead (random genomes): see [member iv_lead]
 ## Per-ability numbers are in [member abilities]. Line-ups are Arrays of species ids;
 ## team index = team id.
 
 ## Per-ability results: games equipped, win rate when equipped, damage, healing, interrupts.
 var abilities := AbilityStats.new()
+## The IV lead of runs with random genomes.
+var iv_lead := IvLead.new()
 
 var _battles := 0
 var _timeouts := 0
@@ -149,6 +152,9 @@ func report() -> String:
 				% [_lead_wins, _lead_battles, get_level_lead_win_rate() * 100.0]
 			)
 		)
+	var iv_line := iv_lead.report_line()
+	if not iv_line.is_empty():
+		lines.append(iv_line)
 	lines.append(
 		(
 			"%-16s %6s %6s %10s %10s %10s"
