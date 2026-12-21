@@ -8,6 +8,9 @@ signal beast_selected(beast: BeastInstance)
 
 const COLUMNS := 3
 const TEAM_MARK := "In your team"
+## Added to the roster tile height: a collection tile can carry a wrapped detail line (species and
+## level) plus the team mark, and a Button does not grow for its children.
+const TILE_EXTRA_HEIGHT := 28
 
 var _beasts: Array[BeastInstance] = []
 var _team: Array = []
@@ -88,6 +91,7 @@ func _rebuild() -> void:
 	for beast in _shown:
 		var tile := RosterTile.new()
 		tile.setup_beast(beast)
+		tile.custom_minimum_size.y = RosterTile.SIZE.y + TILE_EXTRA_HEIGHT
 		tile.toggle_mode = true
 		if _team.has(beast.id):
 			tile.add_detail_line(TEAM_MARK)

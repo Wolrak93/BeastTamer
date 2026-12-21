@@ -49,7 +49,9 @@ static func from_data(
 	beast.id = beast_id
 	beast.species = species
 	var nickname: Variant = data.get("nickname", "")
-	beast.nickname = nickname if nickname is String else ""
+	beast.nickname = NicknameRules.clean(nickname) if nickname is String else ""
+	if nickname is String and beast.nickname != nickname:
+		warnings.append("beast %d: nickname normalised" % beast_id)
 	var label := "beast %d" % beast_id
 	beast.level = _read_int(
 		data, "level", StatFormula.MIN_LEVEL, StatFormula.MAX_LEVEL, label, warnings

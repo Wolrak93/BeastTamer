@@ -35,6 +35,7 @@ func test_the_sort_picker_switches_to_species() -> void:
 func test_team_members_are_marked() -> void:
 	assert_string_contains(_panel.get_tile(1).get_detail(), "In your team")
 	assert_false(_panel.get_tile(2).get_detail().contains("In your team"))
+	assert_gt(_panel.get_tile(1).custom_minimum_size.y, RosterTile.SIZE.y)
 
 
 func test_a_click_emits_the_beast() -> void:
