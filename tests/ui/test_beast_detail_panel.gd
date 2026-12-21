@@ -74,7 +74,7 @@ func test_enter_and_focus_loss_emit_the_name() -> void:
 	watch_signals(_panel)
 	_panel.get_name_edit().text = "Brocken"
 	_panel.get_name_edit().text_submitted.emit("Brocken")
-	assert_signal_emitted_with_parameters(_panel, "name_confirmed", ["Brocken"])
+	assert_signal_emitted_with_parameters(_panel, "name_confirmed", [_beast, "Brocken"])
 	_panel.get_name_edit().focus_exited.emit()
 	assert_signal_emit_count(_panel, "name_confirmed", 2)
 
@@ -96,3 +96,20 @@ func test_clear_hides_the_details() -> void:
 	_panel.clear()
 	assert_null(_panel.get_beast())
 	assert_false(_panel.is_details_visible())
+
+
+func test_switching_beasts_confirms_the_typed_name_first() -> void:
+	_panel.show_beast(_beast, false)
+	_panel.get_name_edit().grab_focus()
+	await wait_process_frames(1)
+	_panel.get_name_edit().text = "Brocken"
+	watch_signals(_panel)
+	_panel.show_beast(_save.collection.find(1), true)
+	assert_signal_emitted_with_parameters(_panel, "name_confirmed", [_beast, "Brocken"])
+	assert_eq(_panel.get_name_edit().text, "")
+
+
+func test_show_beast_does_not_emit_focus_changed() -> void:
+	watch_signals(_panel)
+	_panel.show_beast(_beast, false)
+	assert_signal_not_emitted(_panel, "focus_changed")

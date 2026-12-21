@@ -4,8 +4,8 @@ extends VBoxContainer
 ## level and XP bar, the nine stats (value, IV, training), the focus and the banked points, and
 ## "Release". Shows data only: changes go out as signals and CollectionScreen applies them.
 
-## The name field was confirmed (Enter or focus lost); [param text] is uncleaned.
-signal name_confirmed(text: String)
+## The name field of [param beast] was confirmed (Enter or focus lost); [param text] is uncleaned.
+signal name_confirmed(beast: BeastInstance, text: String)
 ## [param stat]: the Stat.Type picked as the new focus.
 signal focus_changed(stat: int)
 signal release_requested
@@ -35,7 +35,7 @@ func _init() -> void:
 	add_child(_details)
 	_name.max_length = NicknameRules.MAX_LENGTH
 	_name.text_submitted.connect(_on_name_submitted)
-	_name.focus_exited.connect(func() -> void: name_confirmed.emit(_name.text))
+	_name.focus_exited.connect(func() -> void: _confirm_name(_name.text))
 	_details.add_child(_name)
 	_details.add_child(_species)
 	_details.add_child(_level)
@@ -66,6 +66,8 @@ func setup(stat_config: StatConfig, xp_config: XpConfig) -> void:
 
 ## Shows [param beast]; [param in_team] blocks "Release" (spec §8.4).
 func show_beast(beast: BeastInstance, in_team: bool) -> void:
+	assert(_stat_config != null and _xp_config != null, "Call setup first")
+	_release_name_focus()
 	_beast = beast
 	_details.visible = true
 	_name.text = beast.nickname
@@ -76,10 +78,8 @@ func show_beast(beast: BeastInstance, in_team: bool) -> void:
 	)
 	_level.text = "Level %d" % beast.level
 	_xp_bar.value = XpRules.level_progress(beast.xp, beast.level, _xp_config)
-	var stats := StatBlock.compute(
-		beast.species, beast.level, _stat_config, beast.get_ivs(), beast.training
-	)
 	var ivs := beast.get_ivs()
+	var stats := StatBlock.compute(beast.species, beast.level, _stat_config, ivs, beast.training)
 	for stat in Stat.all():
 		var labels: Array = _stat_labels[stat]
 		(labels[0] as Label).text = str(stats.get_value(stat))
@@ -95,6 +95,7 @@ func show_beast(beast: BeastInstance, in_team: bool) -> void:
 
 ## Shows nothing (no beast selected).
 func clear() -> void:
+	_release_name_focus()
 	_beast = null
 	_details.visible = false
 
@@ -176,9 +177,21 @@ func _build_focus_row() -> HBoxContainer:
 
 
 func _on_name_submitted(text: String) -> void:
-	name_confirmed.emit(text)
+	_confirm_name(text)
 	# Leaving the field also emits name_confirmed; CollectionScreen ignores the unchanged repeat.
 	_name.release_focus()
+
+
+func _confirm_name(text: String) -> void:
+	if _beast != null:
+		name_confirmed.emit(_beast, text)
+
+
+## Losing focus fires focus_exited while the field and [member _beast] still belong to the old
+## beast, so a typed name is confirmed for the right beast before the view changes.
+func _release_name_focus() -> void:
+	if _name.has_focus():
+		_name.release_focus()
 
 
 func _make_label(text: String) -> Label:
