@@ -357,6 +357,32 @@ Save select (new main scene)
   - generator: pick species and level, then "Create"
   - allele view: per stat the four genes with active and recessive value
 
+Details (decided in the brainstorming for item 7):
+
+- **Navigation:** team select gets a "Collection" button (no keyboard focus, so Enter still means
+  FIGHT). It commits the own team to the save, stores its current selection as
+  `GameSession.battle_setup` and calls `GameSession.go_to_collection()`. The collection's
+  "Back (Esc)" returns with `go_to_team_select()`, which restores the selection like after a battle:
+  the enemy picks, the enemy level and the trainer survive the visit.
+- **Sorting:** a toggle "Level" / "Species". Level: descending, then species display name, then id.
+  Species: display name ascending, then level descending, then id. Tiles show name, species and level,
+  and mark beasts in the own team.
+- **Rename:** the text is trimmed and cut to 16 characters (`NicknameRules`); an empty name shows the
+  species' display name; duplicate names are allowed. It is applied on Enter or when the field loses
+  focus, then autosaved.
+- **Focus:** a drop-down of the nine stats, full stats (at `training_max`) marked. A change calls
+  `set_focus` (banked points flow in), autosaves and redraws the stat table.
+- **Release:** `SaveData.release(beast_id)` refuses beasts in `SaveData.team` and unknown ids, else
+  removes the beast. The button is disabled with the note "In your team" for team members; otherwise a
+  confirmation dialog comes first, then the release and an autosave.
+- **XP bar:** progress from the current level's total XP to the next level's; full at level 256.
+- **Empty collection:** the list shows "No beasts" and the detail panel stays empty.
+- **Generator:** all species except the training dummy, level 1–256. "Create" adds the beast, selects it
+  and autosaves.
+- **Allele view:** per stat four genes, active and recessive value with two decimals; broken alleles
+  are marked.
+- **Started without a session** (from the editor): an unsaved starter collection, as in team select.
+
 ## 9. Delivery (feature branches)
 
 1. `feature/genome`: `Allele`, `Gene`, `Genome`, `GeneGroups` (random genomes, IVs); `Combatant` and
@@ -392,5 +418,9 @@ GUT unit tests for every new `core/` unit, in particular:
 - **Line-ups:** enemy instances stay the same on replay, dummies and `data/battles` use the
   placeholders, own members reference the collection beast.
 - **`TeamSelection`:** picking by beast id, duplicate species allowed, enemy level from the own average.
+- **Collection screen:** `CollectionSort`, `NicknameRules` and `SaveData.release` / `is_in_team` as
+  unit tests; screen tests for rename, focus with banked points, release (refused in the team),
+  generator, autosave, and a team select → collection → team select round trip that keeps the enemy
+  selection.
 - Balance runs with `./scripts/balance.ps1` (with and without `-RandomGenomes`, at level 5 and with a
   level gap). Target: no species clearly dominant or hopeless at level 5.
