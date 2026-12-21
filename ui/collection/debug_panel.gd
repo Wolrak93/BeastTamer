@@ -1,0 +1,117 @@
+class_name DebugPanel
+extends VBoxContainer
+## The debug tools of the collection screen (Individual beasts spec §8.4), built only in debug
+## builds: a generator (species and level, then "Create") and the allele view of the selected
+## beast (per stat its genes, active / recessive, † = broken). Players never see alleles.
+
+signal create_requested(species: BeastSpeciesData, level: int)
+
+const BROKEN_MARK := "†"
+
+var _species: Array[BeastSpeciesData] = []
+var _species_picker := OptionButton.new()
+var _level := SpinBox.new()
+var _create := Button.new()
+## Per Stat.Type: one Label per gene.
+var _gene_labels: Array = []
+
+
+func _init() -> void:
+	add_theme_constant_override("separation", 8)
+	var title := Label.new()
+	title.text = "Debug"
+	title.add_theme_font_size_override("font_size", 20)
+	add_child(title)
+	var generator := HBoxContainer.new()
+	_species_picker.focus_mode = Control.FOCUS_NONE
+	generator.add_child(_species_picker)
+	_level.min_value = StatFormula.MIN_LEVEL
+	_level.max_value = StatFormula.MAX_LEVEL
+	_level.step = 1
+	_level.prefix = "Level"
+	generator.add_child(_level)
+	_create.text = "Create"
+	_create.focus_mode = Control.FOCUS_NONE
+	_create.pressed.connect(_on_create)
+	generator.add_child(_create)
+	add_child(generator)
+	var legend := Label.new()
+	legend.text = "Alleles: active / recessive, %s broken" % BROKEN_MARK
+	add_child(legend)
+	add_child(_build_gene_grid())
+
+
+## "3.25 / 1.07": active / recessive value with two decimals; a broken allele gets a †.
+static func format_gene(gene: Gene) -> String:
+	return "%s / %s" % [_format_allele(gene.active), _format_allele(gene.recessive)]
+
+
+static func _format_allele(allele: Allele) -> String:
+	return "%.2f%s" % [allele.value, BROKEN_MARK if allele.broken else ""]
+
+
+## [param roster]: the species the generator offers; training dummies are left out.
+func setup(roster: Array[BeastSpeciesData]) -> void:
+	_species.clear()
+	_species_picker.clear()
+	for species in roster:
+		if species.training_dummy:
+			continue
+		_species.append(species)
+		_species_picker.add_item(species.display_name)
+
+
+## Shows the stat genes of [param beast].
+func show_genome(beast: BeastInstance) -> void:
+	for stat in Stat.all():
+		var genes := beast.genome.get_group(GeneGroups.stat_group(stat))
+		var labels: Array = _gene_labels[stat]
+		for index in labels.size():
+			var text := format_gene(genes[index]) if index < genes.size() else ""
+			(labels[index] as Label).text = text
+
+
+func clear_genome() -> void:
+	for labels: Array in _gene_labels:
+		for label: Label in labels:
+			label.text = ""
+
+
+func get_species_picker() -> OptionButton:
+	return _species_picker
+
+
+func get_level_picker() -> SpinBox:
+	return _level
+
+
+func get_create_button() -> Button:
+	return _create
+
+
+## The text of gene [param index] of [param stat]'s group.
+func get_gene_text(stat: int, index: int) -> String:
+	return (_gene_labels[stat][index] as Label).text
+
+
+func _build_gene_grid() -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = GeneGroups.STAT_GENES + 1
+	grid.add_theme_constant_override("h_separation", 16)
+	for stat in Stat.all():
+		var name_label := Label.new()
+		name_label.text = Stat.display_name(stat)
+		grid.add_child(name_label)
+		var labels := []
+		for index in GeneGroups.STAT_GENES:
+			var label := Label.new()
+			grid.add_child(label)
+			labels.append(label)
+		_gene_labels.append(labels)
+	return grid
+
+
+func _on_create() -> void:
+	if _species.is_empty():
+		return
+	create_requested.emit(_species[_species_picker.selected], int(_level.value))
