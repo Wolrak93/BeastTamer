@@ -399,7 +399,30 @@ Details (decided in the brainstorming for item 7):
 7. `feature/collection-screen`: collection screen (details, focus, rename, release), generator and
    allele view in debug builds
 8. `feature/progression-balancing`: balance runs with random genomes, at level 5 and with a level gap;
-   tuning of `XpConfig` and `StatConfig`; results in `docs/balance.md`
+   results in `docs/balance.md`. Decided in the brainstorming for item 8: **measure and log only**.
+   `XpConfig` and `StatConfig` are not tuned here; the log names the levers and open points for the
+   playtest.
+   - `balance.ps1 -RandomGenomes` (`--random-genomes` in `tools/balance_sim.gd`) sets
+     `individual_beasts`. The sim resolves the setup before the battle, so every beast gets a random
+     genome and the automatic training of its level, and the sim knows the genomes.
+   - New measure "IV lead": the share of battles won by the team with the higher IV sum (all nine IVs
+     of all members; ties are not counted). It is counted like the level lead in `BalanceStats` and
+     reported in one line.
+   - Run matrix (default loadouts, trainer `normal`):
+
+     | # | Run | Runs |
+     |---|---|---|
+     | 1 | Level 5, placeholders | 3 |
+     | 2 | Level 5, random genomes | 3 |
+     | 3 | Level 8 vs 5 (one win ahead), random genomes | 2 |
+     | 4 | Level 15 vs 5 (about three wins ahead), random genomes | 2 |
+     | 5 | Level 128, random genomes | 3 |
+     | 6 | Level 140 vs 128, random genomes | 2 |
+
+   - The log compares these runs with the final check of the stat balancing (level 128,
+     placeholders). It covers win rate per beast, battle length (level 5 against level 128, aim
+     within ±20 %), timeouts, level lead and IV lead. It also assesses the coarse stats at level 5
+     and whether 3–4 level-ups per win snowball early on.
 
 ## 10. Testing
 
@@ -423,4 +446,5 @@ GUT unit tests for every new `core/` unit, in particular:
   generator, autosave, and a team select → collection → team select round trip that keeps the enemy
   selection.
 - Balance runs with `./scripts/balance.ps1` (with and without `-RandomGenomes`, at level 5 and with a
-  level gap). Target: no species clearly dominant or hopeless at level 5.
+  level gap). Target: no species clearly dominant or hopeless at level 5. Item 8 measures and logs
+  this only (§9); unit tests cover the IV lead in `BalanceStats` and the IV sum of a line-up.
