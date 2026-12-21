@@ -90,3 +90,18 @@ func test_the_collection_and_back_keeps_the_enemy_selection() -> void:
 	assert_eq(int(again.get_enemy_level_picker().value), 40)
 	assert_eq(again.get_selection().trainer.resource_path, "res://data/trainers/hard.tres")
 	assert_eq(again.get_slot_card(TeamSelection.OWN, 1).get_title(), "Dornranke")
+
+
+func test_a_name_from_the_collection_shows_in_the_team_select() -> void:
+	var screen: TeamSelectScreen = SCREEN.instantiate()
+	add_child_autofree(screen)
+	await wait_process_frames(1)
+	screen.get_collection_button().pressed.emit()
+	screen.queue_free()
+	GameSession.save_data.collection.find(2).nickname = "Brocken"
+
+	var again: TeamSelectScreen = SCREEN.instantiate()
+	add_child_autofree(again)
+	await wait_process_frames(1)
+	assert_eq(again.get_slot_card(TeamSelection.OWN, 1).get_title(), "Brocken")
+	assert_eq(again.get_beast_tile(2).get_title(), "Brocken")

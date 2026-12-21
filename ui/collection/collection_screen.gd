@@ -130,7 +130,7 @@ func _build_right_column() -> VBoxContainer:
 	return column
 
 
-## Shows [param beast] (null = none) in the details and the allele view, pressed in in the list.
+## Shows [param beast] (null = none) in the details and the allele view, pressed in, in the list.
 func _select(beast: BeastInstance) -> void:
 	_selected = beast
 	_list.select(beast.id if beast != null else 0)

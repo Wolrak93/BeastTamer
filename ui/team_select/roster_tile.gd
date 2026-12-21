@@ -2,7 +2,7 @@ class_name RosterTile
 extends Button
 ## A tile of the team select roster: a species (live portrait, name, creature types), a
 ## collection beast (portrait, name, species, level) or a text entry (Random, Training Dummy).
-## Unavailable tiles are disabled and dimmed.
+## Unavailable tiles are disabled and dimmed. The collection screen's list uses it too.
 
 const SIZE := Vector2(140, 120)
 const PORTRAIT_SIZE := 72
