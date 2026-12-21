@@ -68,3 +68,25 @@ func test_esc_from_battle_returns_to_the_last_selection() -> void:
 	add_child_autofree(again)
 	await wait_process_frames(1)
 	assert_eq(again.get_slot_card(TeamSelection.OWN, 1).get_title(), "Felsbrecher")
+
+
+func test_the_collection_and_back_keeps_the_enemy_selection() -> void:
+	var screen: TeamSelectScreen = SCREEN.instantiate()
+	add_child_autofree(screen)
+	await wait_process_frames(1)
+	screen.get_slot_card(TeamSelection.ENEMY, 0).pressed.emit()
+	screen.get_roster_tile(&"felsbrecher").pressed.emit()
+	screen.get_enemy_level_picker().value = 40
+	screen.get_trainer_picker().item_selected.emit(2)
+	screen.get_collection_button().pressed.emit()
+	assert_eq(_targets, [GameSession.COLLECTION_SCENE])
+	assert_not_null(GameSession.battle_setup, "the selection waits in the session")
+	screen.queue_free()
+
+	var again: TeamSelectScreen = SCREEN.instantiate()
+	add_child_autofree(again)
+	await wait_process_frames(1)
+	assert_eq(again.get_slot_card(TeamSelection.ENEMY, 0).get_title(), "Felsbrecher")
+	assert_eq(int(again.get_enemy_level_picker().value), 40)
+	assert_eq(again.get_selection().trainer.resource_path, "res://data/trainers/hard.tres")
+	assert_eq(again.get_slot_card(TeamSelection.OWN, 1).get_title(), "Dornranke")

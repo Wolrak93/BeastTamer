@@ -8,6 +8,8 @@ const BATTLE_SCENE := "res://battle/battle_scene.tscn"
 const TEAM_SELECT_SCENE := "res://ui/team_select/team_select_screen.tscn"
 ## The save select screen, the main scene.
 const SAVE_SELECT_SCENE := "res://ui/save_select/save_select_screen.tscn"
+## The collection screen (Individual beasts spec §8.4).
+const COLLECTION_SCENE := "res://ui/collection/collection_screen.tscn"
 ## Its player team sets the team size of a new game.
 const DEFAULT_SETUP := "res://data/battles/default.tres"
 
@@ -49,6 +51,13 @@ func go_to_save_select() -> void:
 	battle_setup = null
 	replay_setup = null
 	_change_scene(SAVE_SELECT_SCENE)
+
+
+## Leaves the current scene for the collection screen. The caller stores the team select's
+## selection in [member battle_setup] first, so it comes back on return.
+func go_to_collection() -> void:
+	replay_setup = null
+	_change_scene(COLLECTION_SCENE)
 
 
 ## Starts a new battle of [param setup] (random members are drawn anew).
