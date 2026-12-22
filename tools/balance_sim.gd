@@ -18,9 +18,14 @@ extends SceneTree
 ## - --level-gap=<n> (default 0): team 0 is n levels above --level. Every pairing is played from
 ##   both sides, so every line-up is ahead once and behind once. The report gives the win rate of
 ##   the team that is ahead.
-## - --random-genomes=true|false (default false): every beast gets a random genome and the
-##   automatic training of its level (BattleSetup.individual_beasts), and the report gives the
-##   win rate of the team with the higher IV sum (IvLead)
+## - --genomes=<team 0>[,<team 1>] (default placeholder): where the beasts get their genomes from,
+##   see GenomeSource: placeholder, random, wild, bred or perfect. Every beast except placeholders
+##   also gets the automatic training of its level. The report then gives the win rates of the team
+##   with the higher IV sum (IvLead) and of the healthier team (DefectLead). Placeholders cannot be
+##   mixed with other sources.
+## - --generations=<n> (default 8), --litter=<n> (default 2), --fresh-every=<n> (default 0),
+##   --wanted=<n> (default 0): the lines of bred beasts, see BreedingLine and GenomeSource
+## - --random-genomes=true: short for --genomes=random; not together with other sources
 
 const SCENE_PATH := "res://battle/battle_scene.tscn"
 const LOADOUT_MODES: Array[String] = ["default", "random"]
@@ -29,6 +34,8 @@ const MAX_LEVEL := 256
 var _stats := BalanceStats.new()
 var _rng := RandomNumberGenerator.new()
 var _controller: BeastAIController
+## One GenomeSource per team; empty = placeholders.
+var _sources: Array[GenomeSource] = []
 
 
 func _init() -> void:
@@ -47,6 +54,10 @@ func _init() -> void:
 		)
 		quit(1)
 		return
+	if not _read_sources(options):
+		push_error("Bad genome options, see tools/balance_sim.gd: %s" % options)
+		quit(1)
+		return
 	var levels: Array[int] = [level + gap, level]
 	_rng.randomize()
 	var roster := _load_roster()
@@ -56,7 +67,10 @@ func _init() -> void:
 	var matchups := BalanceStats.matchups(ids, options.team_size)
 	print(
 		(
-			"Balance run: %d beasts, %d match-ups x %d run(s), trainer %s, %s loadouts, levels %s, %s"
+			(
+				"Balance run: %d beasts, %d match-ups x %d run(s), trainer %s, %s loadouts, "
+				+ "levels %s, genomes %s"
+			)
 			% [
 				ids.size(),
 				matchups.size(),
@@ -64,7 +78,7 @@ func _init() -> void:
 				options.trainer,
 				options.loadouts,
 				levels,
-				"random genomes" if options.random_genomes else "placeholders",
+				_describe_sources(options),
 			]
 		)
 	)
@@ -73,8 +87,8 @@ func _init() -> void:
 	for run in options.runs:
 		for matchup: Array in matchups:
 			var setup := _setup_for(matchup, roster, trainer, random, levels)
-			if options.random_genomes:
-				setup = _with_random_genomes(setup, config, xp_config)
+			if not _sources.is_empty():
+				_give_beasts(setup, config, xp_config)
 			await _play(matchup, setup, options.timeout, leader)
 	print(_stats.report())
 	quit(1 if _stats.get_battle_count() == 0 else 0)
@@ -99,16 +113,64 @@ func _setup_for(
 	return setup
 
 
-## [param setup] with individual beasts: every member becomes a throw-away instance with a random
-## genome and the automatic training of its level (BattleSetup.resolved). The battle scene keeps
-## these instances when it resolves the setup again, so the IV lead is measured on the genomes
-## that fight.
-func _with_random_genomes(
-	setup: BattleSetup, config: StatConfig, xp_config: XpConfig
-) -> BattleSetup:
+## Fills [member _sources] from [param options]; false when they are not valid.
+func _read_sources(options: Dictionary) -> bool:
+	if options.random_genomes:
+		if not options.genomes in [GenomeSource.PLACEHOLDER, GenomeSource.RANDOM]:
+			return false
+		options.genomes = GenomeSource.RANDOM
+	var kinds: PackedStringArray = options.genomes.split(",")
+	if kinds.size() == 1:
+		kinds.append(kinds[0])
+	if kinds.size() != 2 or not Array(kinds).all(GenomeSource.is_known):
+		return false
+	if kinds.has(GenomeSource.PLACEHOLDER):
+		return kinds[0] == kinds[1]
+	var smallest: int = 1 if options.fresh_every == 1 else 2
+	var line_ok: bool = options.litter >= smallest and options.fresh_every >= 0
+	var wanted_ok: bool = options.wanted >= 0 and options.wanted <= TrainingRules.AUTO_STATS
+	if not line_ok or not wanted_ok or options.generations < 1:
+		return false
+	for kind in kinds:
+		var line := BreedingLine.new(options.litter, options.fresh_every)
+		var source := GenomeSource.new(kind, line, options.generations)
+		source.wanted_stats = options.wanted
+		_sources.append(source)
+	return true
+
+
+func _describe_sources(options: Dictionary) -> String:
+	if not options.genomes.contains(GenomeSource.BRED):
+		return options.genomes
+	return (
+		"%s (%d generations, litter %d, fresh mate every %d, wanted stats %d)"
+		% [
+			options.genomes,
+			options.generations,
+			options.litter,
+			options.fresh_every,
+			options.wanted,
+		]
+	)
+
+
+## Gives [param setup] individual beasts: every member becomes a throw-away beast with a genome from
+## the source of its team and the automatic training of its level. The battle scene keeps these
+## beasts, so the leads are measured on the genomes that fight.
+func _give_beasts(setup: BattleSetup, config: StatConfig, xp_config: XpConfig) -> void:
+	var genetics: GeneticsConfig = load(GeneticsConfig.PATH)
 	setup.individual_beasts = true
-	var genetics := load(GeneticsConfig.PATH) as GeneticsConfig
-	return setup.resolved([], _rng, config, xp_config, genetics)
+	for index in setup.teams.size():
+		var members := setup.teams[index].members
+		for slot in members.size():
+			var member := members[slot]
+			var level := member.get_level()
+			var beast := _sources[index].create(
+				member.species, level, _rng, config, xp_config, genetics
+			)
+			if not member.loadout.is_empty():
+				beast.loadout.assign(member.loadout)
+			members[slot] = TeamMember.of_beast(beast)
 
 
 ## [param leader]: the team with the higher level, or -1 when both teams have the same level.
@@ -126,9 +188,9 @@ func _play(lineups: Array, setup: BattleSetup, timeout: float, leader: int) -> v
 	var winner := manager.get_winner()
 	_stats.record_battle(lineups, winner, manager.get_fight_time())
 	_stats.abilities.record_loadouts(AbilityStats.team_loadouts(setup), winner)
-	var iv_leader := IvLead.leader(setup)
-	if iv_leader >= 0:
-		_stats.iv_lead.record(iv_leader, winner)
+	_stats.iv_lead.record(IvLead.leader(setup), winner)
+	_stats.defect_lead.record(DefectLead.leader(setup), winner)
+	_stats.first_team.record(0, winner)
 	if leader >= 0:
 		_stats.record_level_lead(leader, winner)
 	if winner == BattleRules.ONGOING:
@@ -187,6 +249,11 @@ func _parse_args() -> Dictionary:
 		"level": 0,
 		"level_gap": 0,
 		"random_genomes": false,
+		"genomes": GenomeSource.PLACEHOLDER,
+		"generations": 8,
+		"litter": 2,
+		"fresh_every": 0,
+		"wanted": 0,
 	}
 	for arg in OS.get_cmdline_user_args():
 		var parts := arg.trim_prefix("--").split("=")
@@ -209,4 +276,14 @@ func _parse_args() -> Dictionary:
 				options.level_gap = int(parts[1])
 			"random-genomes":
 				options.random_genomes = parts[1].to_lower() == "true"
+			"genomes":
+				options.genomes = parts[1].to_lower()
+			"generations":
+				options.generations = int(parts[1])
+			"litter":
+				options.litter = int(parts[1])
+			"fresh-every":
+				options.fresh_every = int(parts[1])
+			"wanted":
+				options.wanted = int(parts[1])
 	return options
