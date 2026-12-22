@@ -113,3 +113,12 @@ func test_show_beast_does_not_emit_focus_changed() -> void:
 	watch_signals(_panel)
 	_panel.show_beast(_beast, false)
 	assert_signal_not_emitted(_panel, "focus_changed")
+
+
+func test_shows_the_sex() -> void:
+	_panel.show_beast(_beast, false)
+	assert_string_ends_with(_panel.get_species_text(), "Genderless")
+	var dragon := _save.collection.find(1)
+	dragon.sex = Sex.Type.FEMALE
+	_panel.show_beast(dragon, false)
+	assert_string_ends_with(_panel.get_species_text(), "Female")

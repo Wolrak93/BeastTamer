@@ -69,3 +69,14 @@ func test_clear_empties_the_allele_view() -> void:
 	_panel.show_genome(beast)
 	_panel.clear_genome()
 	assert_eq(_panel.get_gene_text(Stat.Type.HP, 0), "")
+
+
+func test_the_allele_view_shows_size_and_colour() -> void:
+	var beast: BeastInstance = Fx.save_of(["dornranke"], []).collection.find(1)
+	_panel.show_genome(beast)
+	for id in GeneGroups.appearance_groups():
+		var genes := beast.genome.get_group(id)
+		for index in GeneGroups.APPEARANCE_GENES:
+			assert_eq(_panel.get_group_gene_text(id, index), DebugPanel.format_gene(genes[index]))
+	_panel.clear_genome()
+	assert_eq(_panel.get_group_gene_text(GeneGroups.SIZE, 0), "")
