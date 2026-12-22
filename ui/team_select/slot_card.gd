@@ -18,11 +18,10 @@ const INSET := SELECTED_BORDER_WIDTH + 2
 var _team_color: Color
 var _look_right := false
 var _types: Array[CreatureTypeData] = []
-var _portrait_holder: Control
+var _portrait_frame: PortraitFrame
 var _title: Label
 var _detail: Label
 var _type_picker: OptionButton
-var _shown_species: BeastSpeciesData
 var _selected := false
 
 
@@ -39,10 +38,9 @@ func setup(team_color: Color, look_right: bool, dummy_types: Array[CreatureTypeD
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, INSET)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 8)
-	_portrait_holder = Control.new()
-	_portrait_holder.custom_minimum_size = Vector2.ONE * PORTRAIT_SIZE
-	_portrait_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(_portrait_holder)
+	_portrait_frame = PortraitFrame.new()
+	_portrait_frame.custom_minimum_size = Vector2.ONE * PORTRAIT_SIZE
+	row.add_child(_portrait_frame)
 	var info := VBoxContainer.new()
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -71,21 +69,11 @@ func show_member(member: TeamMember) -> void:
 		_show(null, member.species.display_name, "")
 		_type_picker.visible = true
 		_type_picker.select(_types.find(member.dummy_type))
-	elif member.beast != null:
-		_show(
-			member.species,
-			member.get_display_name(),
-			(
-				"Level %d · %s"
-				% [member.get_level(), RosterTile.type_names(member.species.creature_types)]
-			)
-		)
 	else:
-		_show(
-			member.species,
-			member.species.display_name,
-			RosterTile.type_names(member.species.creature_types)
-		)
+		var detail := RosterTile.type_names(member.species.creature_types)
+		if member.beast != null:
+			detail = "Level %d · %s" % [member.get_level(), detail]
+		_show(member, member.get_display_name(), detail)
 
 
 func set_selected(selected: bool) -> void:
@@ -105,25 +93,16 @@ func get_type_picker() -> OptionButton:
 	return _type_picker
 
 
-## Shows [param title] / [param detail] and the portrait of [param species] (none for
-## null). The portrait is rebuilt only when the species changes.
-func _show(species: BeastSpeciesData, title: String, detail: String) -> void:
+## Shows [param title] / [param detail] and the portrait of [param member] (none for null).
+func _show(member: TeamMember, title: String, detail: String) -> void:
 	_title.text = title
 	_detail.text = detail
-	if species == _shown_species:
-		return
-	_shown_species = species
-	# Hidden until the queued free: it may stay in the tree for the rest of the frame.
-	for child: Control in _portrait_holder.get_children():
-		child.visible = false
-		child.queue_free()
-	if species == null:
-		return
-	var portrait := BeastPortrait.new()
-	portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	portrait.setup(species, _look_right)
-	_portrait_holder.add_child(portrait)
+	if member == null:
+		_portrait_frame.clear()
+	elif member.beast != null:
+		_portrait_frame.show_beast(member.beast, _look_right)
+	else:
+		_portrait_frame.show_species(member.species, _look_right)
 
 
 func _on_type_picked(index: int) -> void:

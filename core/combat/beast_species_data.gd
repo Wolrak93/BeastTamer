@@ -43,6 +43,12 @@ const MAX_POOL := 7
 @export var model_scene: PackedScene
 ## Uniform scale applied to the model (CC0 monster models are ~3-4 units tall).
 @export var model_scale: float = 1.0
+## The special colour (Breeding spec §6) as a change of the model's texture: hue shift in turns
+## (0–1), factor on the saturation and factor on the brightness. Almost grey models need more
+## saturation, because a hue shift alone is invisible on them.
+@export_range(0.0, 1.0, 0.01) var special_hue_shift: float = 0.0
+@export_range(0.0, 10.0, 0.1) var special_saturation: float = 1.0
+@export_range(0.1, 5.0, 0.1) var special_brightness: float = 1.0
 
 
 ## Base value of [param stat] (a Stat.Type).

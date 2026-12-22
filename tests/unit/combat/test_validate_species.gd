@@ -109,3 +109,12 @@ func test_species_base_values_between_1_and_255() -> void:
 	s = Fx.species()
 	s.base_hp = 256
 	_assert_error(DataValidator.validate_species(s), "HP")
+
+
+func test_special_colour_values_must_be_in_range() -> void:
+	for case: Array in [
+		["special_hue_shift", 1.5], ["special_saturation", -0.1], ["special_brightness", 0.0]
+	]:
+		var s := Fx.species()
+		s.set(case[0], case[1])
+		_assert_error(DataValidator.validate_species(s), case[0])

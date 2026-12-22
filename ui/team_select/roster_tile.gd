@@ -19,23 +19,16 @@ var _title: Label
 var _detail: Label
 
 
-func setup_species(beast: BeastSpeciesData) -> void:
-	species = beast
-	var box := _build()
-	var portrait := BeastPortrait.new()
-	portrait.custom_minimum_size = Vector2.ONE * PORTRAIT_SIZE
-	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	portrait.setup(beast, true)
-	box.add_child(portrait)
-	box.move_child(portrait, 0)
-	_title.text = beast.display_name
-	_detail.text = type_names(beast.creature_types)
+func setup_species(tile_species: BeastSpeciesData) -> void:
+	_build_portrait_tile(tile_species, null)
+	_title.text = tile_species.display_name
+	_detail.text = type_names(tile_species.creature_types)
 
 
 ## A tile of the collection beast [param instance]: portrait, name, species and level.
 func setup_beast(instance: BeastInstance) -> void:
-	setup_species(instance.species)
 	beast = instance
+	_build_portrait_tile(instance.species, instance.genome)
 	_title.text = instance.get_display_name()
 	_detail.text = "%s · Level %d" % [instance.species.display_name, instance.level]
 
@@ -72,6 +65,18 @@ static func type_names(types: Array) -> String:
 	for creature_type: CreatureTypeData in types:
 		names.append(creature_type.display_name)
 	return " / ".join(names)
+
+
+## [param genome] gives the portrait its size and colour (null = like the species).
+func _build_portrait_tile(tile_species: BeastSpeciesData, genome: Genome) -> void:
+	species = tile_species
+	var box := _build()
+	var portrait := BeastPortrait.new()
+	portrait.custom_minimum_size = Vector2.ONE * PORTRAIT_SIZE
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait.setup(tile_species, true, BeastModel.appearance_of(genome))
+	box.add_child(portrait)
+	box.move_child(portrait, 0)
 
 
 func _build() -> VBoxContainer:

@@ -148,6 +148,10 @@ static func validate_genetics_config(config: GeneticsConfig) -> Array[String]:
 		var chance := float(config.get(field))
 		if chance < 0.0 or chance > 1.0:
 			errors.append("GeneticsConfig: %s must be between 0 and 1" % field)
+	if config.size_scale_min <= 0.0 or config.size_scale_max < config.size_scale_min:
+		errors.append("GeneticsConfig: size_scale_min must be > 0 and at most size_scale_max")
+	if config.special_colour_min < 1 or config.special_colour_min > StatFormula.MAX_IV:
+		errors.append("GeneticsConfig: special_colour_min must be 1-%d" % StatFormula.MAX_IV)
 	return errors
 
 
@@ -269,6 +273,12 @@ static func validate_species(species: BeastSpeciesData) -> Array[String]:
 			)
 	if species.model_scale <= 0.0:
 		errors.append("%s: model_scale must be > 0" % label)
+	if species.special_hue_shift < 0.0 or species.special_hue_shift > 1.0:
+		errors.append("%s: special_hue_shift must be between 0 and 1" % label)
+	if species.special_saturation < 0.0:
+		errors.append("%s: special_saturation must not be negative" % label)
+	if species.special_brightness <= 0.0:
+		errors.append("%s: special_brightness must be > 0" % label)
 
 	var ability_ids: Array[StringName] = []
 	if species.basic_attack == null:

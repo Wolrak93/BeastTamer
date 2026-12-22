@@ -45,6 +45,8 @@ const STAT_CONFIG_PATH := "res://data/stat_config.tres"
 static var _arrow_texture: Texture2D
 
 var state: BeastState
+## The size and colour of the model (Breeding spec §6).
+var appearance := Appearance.new()
 
 var _has_target := false
 var _target := Vector3.ZERO
@@ -71,11 +73,15 @@ var _heal_flash_left := 0.0  # HEAL has no status; its fx shows while this timer
 
 
 ## [param stats] null = computed from the species' base values at StatConfig.default_level.
-func setup(species: BeastSpeciesData, team: int, stats: StatBlock = null) -> void:
+## [param look] null = like the species.
+func setup(
+	species: BeastSpeciesData, team: int, stats: StatBlock = null, look: Appearance = null
+) -> void:
 	if stats == null:
 		var config := load(STAT_CONFIG_PATH) as StatConfig
 		stats = StatBlock.compute(species, config.default_level, config)
 	state = BeastState.new(species, team, stats)
+	appearance = look if look != null else Appearance.new()
 
 
 func _ready() -> void:
@@ -391,8 +397,7 @@ static func _target_arrow_texture() -> Texture2D:
 
 func _build_model() -> void:
 	if state.species.model_scene != null:
-		var model := state.species.model_scene.instantiate() as Node3D
-		model.scale = Vector3.ONE * state.species.model_scale
+		var model := BeastModel.create(state.species, appearance)
 		model.rotation.y = MODEL_YAW_OFFSET
 		_model_root.add_child(model)
 		_animation_player = _find_animation_player(model)

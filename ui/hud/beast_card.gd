@@ -37,7 +37,7 @@ func setup(beast_actor: BeastActor, mirror: bool) -> void:
 
 	portrait = BeastPortrait.new()
 	portrait.custom_minimum_size = Vector2.ONE * PORTRAIT_SIZE
-	portrait.setup(actor.state.species, not mirrored)
+	portrait.setup(actor.state.species, not mirrored, actor.appearance)
 
 	var info := VBoxContainer.new()
 	info.custom_minimum_size.x = INFO_WIDTH

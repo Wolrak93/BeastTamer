@@ -40,6 +40,9 @@ battle through `Combatant`; `BattleManager` turns it into the actor's `Appearanc
 - **`PortraitFrame`** holds a portrait and rebuilds it only when the beast changes. `SlotCard` did this
   itself, by species; two beasts of one species can now look different, and the collection needs the same.
 
+- **Changed after the user test:** `special_colour_min` is 29 (about 1 in 1,200 beasts), not 26 (1 in 76) as in
+  the code below.
+
 Special colours (start values, chosen from test renders):
 
 | Species | `special_hue_shift` | `special_saturation` | `special_brightness` | Look |
@@ -183,7 +186,7 @@ func test_special_colour_values_must_be_in_range() -> void:
 		_assert_error(DataValidator.validate_species(s), case[0])
 ```
 
-`tests/unit/data/test_game_data.gd`, append:
+`tests/unit/genetics/test_appearance.gd`, append (`test_game_data.gd` is full):
 
 ```gdscript
 func test_every_roster_species_has_a_special_colour() -> void:
@@ -396,7 +399,7 @@ func test_only_the_model_and_the_hp_bar_follow_the_size() -> void:
 	for actor: BeastActor in [small, large]:
 		assert_eq(actor.scale, Vector3.ONE)
 		var capsule := (actor.get_node("CollisionShape3D") as CollisionShape3D).shape
-		assert_eq((capsule as CapsuleShape3D).height, 1.6)
+		assert_almost_eq((capsule as CapsuleShape3D).height, 1.6, 0.0001)
 		assert_eq((capsule as CapsuleShape3D).radius, 0.5)
 		assert_eq((actor.get_node("TeamRing") as Node3D).scale, Vector3.ONE)
 

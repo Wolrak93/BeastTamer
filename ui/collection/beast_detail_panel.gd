@@ -1,9 +1,9 @@
 class_name BeastDetailPanel
 extends VBoxContainer
-## The right side of the collection screen (Individual beasts spec §8.4): name, species, types,
-## level and XP bar, the nine stats (value, IV, training), the ailments, the focus and the banked
-## points, and "Release". Shows data only: changes go out as signals and CollectionScreen applies
-## them.
+## The right side of the collection screen (Individual beasts spec §8.4): portrait, name, species,
+## types, size and colour, level and XP bar, the nine stats (value, IV, training), the ailments, the
+## focus and the banked points, and "Release". Shows data only: changes go out as signals and
+## CollectionScreen applies them.
 
 ## The name field of [param beast] was confirmed (Enter or focus lost); [param text] is uncleaned.
 signal name_confirmed(beast: BeastInstance, text: String)
@@ -12,6 +12,7 @@ signal focus_changed(stat: int)
 signal release_requested
 
 const TEAM_NOTE := "In your team"
+const PORTRAIT_SIZE := 128
 ## Colour of the ailments and of the values they weaken.
 const AILMENT_COLOR := Color(1.0, 0.45, 0.4)
 
@@ -19,8 +20,10 @@ var _stat_config: StatConfig
 var _xp_config: XpConfig
 var _beast: BeastInstance
 var _details := VBoxContainer.new()
+var _portrait := PortraitFrame.new()
 var _name := LineEdit.new()
 var _species := Label.new()
+var _appearance := Label.new()
 var _level := Label.new()
 var _xp_bar := ProgressBar.new()
 ## Per Stat.Type: [value, IV, training] labels.
@@ -40,9 +43,7 @@ func _init() -> void:
 	_name.max_length = NicknameRules.MAX_LENGTH
 	_name.text_submitted.connect(_on_name_submitted)
 	_name.focus_exited.connect(func() -> void: _confirm_name(_name.text))
-	_details.add_child(_name)
-	_details.add_child(_species)
-	_details.add_child(_level)
+	_details.add_child(_build_header())
 	_xp_bar.min_value = 0.0
 	_xp_bar.max_value = 1.0
 	_xp_bar.step = 0.0
@@ -76,6 +77,7 @@ func show_beast(beast: BeastInstance, in_team: bool) -> void:
 	_release_name_focus()
 	_beast = beast
 	_details.visible = true
+	_portrait.show_beast(beast, true)
 	_name.text = beast.nickname
 	_name.placeholder_text = beast.species.display_name
 	_species.text = (
@@ -86,6 +88,7 @@ func show_beast(beast: BeastInstance, in_team: bool) -> void:
 			Sex.display_name(beast.sex),
 		]
 	)
+	_appearance.text = BeastModel.appearance_of(beast.genome).describe()
 	_level.text = "Level %d" % beast.level
 	_xp_bar.value = XpRules.level_progress(beast.xp, beast.level, _xp_config)
 	var ivs := beast.get_ivs()
@@ -130,6 +133,11 @@ func get_name_edit() -> LineEdit:
 
 func get_species_text() -> String:
 	return _species.text
+
+
+## The size and colour line, e.g. "Size 104 % · Special colour".
+func get_appearance_text() -> String:
+	return _appearance.text
 
 
 func get_level_text() -> String:
@@ -179,6 +187,22 @@ func _mark(label: Label, weakened: bool) -> void:
 		label.add_theme_color_override("font_color", AILMENT_COLOR)
 	else:
 		label.remove_theme_color_override("font_color")
+
+
+## Portrait on the left; name, species, size and colour, and level on the right.
+func _build_header() -> HBoxContainer:
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 16)
+	_portrait.custom_minimum_size = Vector2.ONE * PORTRAIT_SIZE
+	header.add_child(_portrait)
+	var lines := VBoxContainer.new()
+	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lines.add_child(_name)
+	lines.add_child(_species)
+	lines.add_child(_appearance)
+	lines.add_child(_level)
+	header.add_child(lines)
+	return header
 
 
 func _build_stat_table() -> GridContainer:

@@ -44,3 +44,6 @@ ability_pool = Array[ExtResource("1_gwbq6")]([ExtResource("6_r0vw7"), ExtResourc
 specials = Array[ExtResource("1_gwbq6")]([ExtResource("13_prism_beam"), ExtResource("7_tkbc0"), ExtResource("8_8w5p6"), ExtResource("9_repulsor_pulse")])
 model_scene = ExtResource("4_je7q5")
 model_scale = 0.55
+special_hue_shift = 0.1
+special_saturation = 4.0
+special_brightness = 2.0

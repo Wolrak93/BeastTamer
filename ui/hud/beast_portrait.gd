@@ -14,8 +14,9 @@ var _initial := ""
 var _has_model := false
 
 
-## [param look_right]: true for portraits on the left screen edge.
-func setup(species: BeastSpeciesData, look_right: bool) -> void:
+## [param look_right]: true for portraits on the left screen edge. [param appearance]: the size and
+## colour of an individual beast (null = like the species).
+func setup(species: BeastSpeciesData, look_right: bool, appearance: Appearance = null) -> void:
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_initial = species.display_name.left(1).to_upper()
@@ -30,10 +31,13 @@ func setup(species: BeastSpeciesData, look_right: bool) -> void:
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(viewport)
 
-	var model := species.model_scene.instantiate() as Node3D
+	var model := BeastModel.create(species, appearance)
 	viewport.add_child(model)
 	_play_idle(model)
-	viewport.add_child(_make_camera(MeshBounds.of(model), look_right))
+	# Framed at the species' standard size, so a large beast fills more of the picture.
+	var bounds := MeshBounds.of(model)
+	var standard := AABB(bounds.position * species.model_scale, bounds.size * species.model_scale)
+	viewport.add_child(_make_camera(standard, look_right))
 	viewport.add_child(_make_light())
 	texture = viewport.get_texture()
 
