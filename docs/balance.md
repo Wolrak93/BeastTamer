@@ -878,9 +878,46 @@ Start: 20 battles per pairing, final: 30, level 100: 20. Bold = below 60 %.
 
 2v2: 150 battles, 120 games per beast, average duration 14.4 s. No timeouts in any run.
 
+### Zweihornwespe
+
+After round 4 it won only 18 % in teams of two. Variants, 48–72 games each in 2v2 at level 20:
+
+| HP | Tou | Pre | Res | Spd | Basic | Acid Drop equipped | Sum | 2v2 win % |
+|---|---|---|---|---|---|---|---|---|
+| 44 | 27 | 30 | 35 | 50 | 4.5 | yes | 332 | 35 |
+| 52 | 30 | 30 | 45 | 60 | 5.0 | yes | 363 | 58, but beats Irrwisch in 1v1 (67 %) |
+| 48 | 34 | 25 | 40 | 70 | 5.0 | no (48 Str) | 366 | 27 |
+| **48** | **28** | **30** | **38** | **55** | **4.5** | **yes** | **345** | **42** |
+| 50 | 30 | 30 | 40 | 50 | 5.0 | yes | 346 | 40, only 50 % for Irrwisch at level 20 |
+
+Chosen: the bold row. The ranged Acid Drop (instead of Numbing Sting) matters more than speed. Fresh
+confirmation run, 24 battles per pairing in 1v1 and 96 games per beast in 2v2:
+
+| Pairing | L5 | L20 |
+|---|---|---|
+| Wirrauge > Zweihornwespe | 100 | 100 |
+| Wirrauge > Knisterklotz | 67 | 71 |
+| Zweihornwespe > Knisterklotz | 100 | 100 |
+| Zweihornwespe > Zeterling | 96 | 96 |
+| Knisterklotz > Zeterling | 67 | **33** |
+| Knisterklotz > Irrwisch | 75 | 75 |
+| Zeterling > Irrwisch | 79 | 83 |
+| Zeterling > Wirrauge | 67 | 87 |
+| Irrwisch > Wirrauge | 100 | 100 |
+| Irrwisch > Zweihornwespe | 67 | 87 |
+
+| Beast | 1v1 L5 | 1v1 L20 | 2v2 L20 |
+|---|---|---|---|
+| Wirrauge | 50 | 46 | 67 |
+| Zweihornwespe | 57 | 52 | 48 |
+| Knisterklotz | 44 | 34 | 46 |
+| Zeterling | 45 | 60 | 30 |
+| Irrwisch | 52 | 57 | 57 |
+
+Level 100 was not measured again.
+
 ### Open points
 
-- Zweihornwespe wins only 18 % in teams of two. It is the only starter without a ranged basic attack.
-  Levers: Acid Drop in its default loadout, more HP or Resolve.
-- Three pairings are below 60 % (bold, levels 5 and 20).
+- Knisterklotz > Zeterling at level 20 (33 %, 40 % in the run before) is the only pairing below 60 %.
+- In teams of two Zeterling is weak (30 %) and Wirrauge strong (67 %).
 - 1v1 battles last about 12–13 s, half of the 25 s target for the roster. There is little time for orders.

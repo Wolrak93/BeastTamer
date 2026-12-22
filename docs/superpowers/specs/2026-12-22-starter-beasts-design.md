@@ -52,12 +52,13 @@ Knisterklotz is `genderless`, like the existing Construct species. The others ar
 ## 4. Base values
 
 The target is about 300 points per beast (the six test beasts have 900). Balance matters more than an
-equal sum: Knisterklotz gets fewer points because shield and knockback made it too strong.
+equal sum: Knisterklotz gets fewer points because shield and knockback made it too strong, Zweihornwespe
+gets more because it is the only starter with a melee basic attack.
 
 | Beast | HP | Str | Tou | Pre | Agi | Wil | Res | Spd | Ref | Sum |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Wirrauge | 28 | 15 | 31 | 37 | 30 | 55 | 43 | 35 | 31 | 305 |
-| Zweihornwespe | 30 | 45 | 27 | 25 | 38 | 15 | 25 | 50 | 48 | 303 |
+| Zweihornwespe | 48 | 45 | 28 | 30 | 38 | 15 | 38 | 55 | 48 | 345 |
 | Knisterklotz | 46 | 36 | 28 | 40 | 14 | 20 | 18 | 22 | 30 | 254 |
 | Zeterling | 34 | 38 | 28 | 44 | 28 | 12 | 42 | 40 | 36 | 302 |
 | Irrwisch | 35 | 15 | 28 | 40 | 34 | 44 | 44 | 30 | 32 | 302 |
@@ -83,7 +84,7 @@ Seven abilities each; the first four are the default loadout. \* = new.
 | Beast | Default loadout | Rest of the pool |
 |---|---|---|
 | Wirrauge | Acid Drop\*, Abyssal Gaze, Dread Whisper, Fixating Stare\* | Water Jet, Chilling Mist, Rest\* |
-| Zweihornwespe | Acid Bite, Dash, Twin Horn Jab\*, Numbing Sting | Acid Drop\*, Buzzing Frenzy\*, Rest\* |
+| Zweihornwespe | Acid Bite, Dash, Twin Horn Jab\*, Acid Drop\* | Numbing Sting, Buzzing Frenzy\*, Rest\* |
 | Knisterklotz | Arc Bolt, Shoulder Charge, Shell Guard, Shock Field | Taunt, Repulsor Pulse, Self-Repair |
 | Zeterling | Talon Scratch\*, Sonic Screech, Wing Gust, Shrill Peep\* | Dash, Taunt, Rest\* |
 | Irrwisch | Prism Beam, Dread Whisper, Withering Curse, Soothing Glow\* | Chill Touch, Necrotic Dust, Flicker\* |
@@ -142,25 +143,25 @@ The first values came from a rough duel simulation without movement. Battles in 
 starter with only melee attacks rarely reaches one that keeps its distance, so Zeterling and Knisterklotz
 got ranged basic attacks and Talon Scratch became a dash. Details and all numbers: `docs/balance.md`.
 
-Share of the 1v1 battles won by the beast with the advantage (AI against AI, random genomes, 30 battles per
-pairing; 20 at level 100):
+Share of the 1v1 battles won by the beast with the advantage (AI against AI, random genomes, 24 battles per
+pairing):
 
-| Pairing | Level 5 | Level 20 | Level 100 |
-|---|---|---|---|
-| Wirrauge > Zweihornwespe | 100 % | 100 % | 95 % |
-| Wirrauge > Knisterklotz | 53 % | 73 % | 70 % |
-| Zweihornwespe > Knisterklotz | 70 % | 60 % | 25 % |
-| Zweihornwespe > Zeterling | 93 % | 90 % | 85 % |
-| Knisterklotz > Zeterling | 73 % | 40 % | 60 % |
-| Knisterklotz > Irrwisch | 77 % | 80 % | 85 % |
-| Zeterling > Irrwisch | 83 % | 77 % | 75 % |
-| Zeterling > Wirrauge | 53 % | 77 % | 100 % |
-| Irrwisch > Wirrauge | 100 % | 97 % | 100 % |
-| Irrwisch > Zweihornwespe | 100 % | 100 % | 100 % |
+| Pairing | Level 5 | Level 20 |
+|---|---|---|
+| Wirrauge > Zweihornwespe | 100 % | 100 % |
+| Wirrauge > Knisterklotz | 67 % | 71 % |
+| Zweihornwespe > Knisterklotz | 100 % | 100 % |
+| Zweihornwespe > Zeterling | 96 % | 96 % |
+| Knisterklotz > Zeterling | 67 % | 33 % |
+| Knisterklotz > Irrwisch | 75 % | 75 % |
+| Zeterling > Irrwisch | 79 % | 83 % |
+| Zeterling > Wirrauge | 67 % | 87 % |
+| Irrwisch > Wirrauge | 100 % | 100 % |
+| Irrwisch > Zweihornwespe | 67 % | 87 % |
 
-Target at levels 5 and 20: every advantage wins at least 60 %, every starter 35–65 % overall. Met by 17 of
-20 pairings and by all totals (38–60 %). Open: Wirrauge > Knisterklotz and Zeterling > Wirrauge at level 5,
-Knisterklotz > Zeterling at level 20, and Zweihornwespe in teams of two (18 % at level 20).
+Target at levels 5 and 20: every advantage wins at least 60 %, every starter 35–65 % overall. Met by 19 of
+20 pairings; the totals are 34–60 %. Open: Knisterklotz > Zeterling at level 20, and in teams of two at
+level 20 Zeterling (30 %) and Wirrauge (67 %).
 
 Known consequences of the low base values:
 

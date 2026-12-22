@@ -81,7 +81,7 @@ func test_starters_have_low_base_values() -> void:
 		var total := 0
 		for stat in Stat.all():
 			total += species.get_base(stat)
-		assert_between(total, 250, 320, "%s base values" % species.id)
+		assert_between(total, 250, 360, "%s base values" % species.id)
 
 
 func test_each_starter_beats_the_next_two() -> void:
