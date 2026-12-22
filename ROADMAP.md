@@ -81,7 +81,7 @@ Split into four sub-projects, each with its own spec and plan.
 
 #### 3.4 Obtaining beasts (spec: `docs/superpowers/specs/2026-12-22-obtaining-beasts-design.md`)
 
-* [ ] Seals and coins — four kinds of seal stones, coins for beaten trainers, save format
+* [x] Seals and coins — four kinds of seal stones, coins for beaten trainers, save format
 * [ ] Mage — screen to buy seal stones
 * [ ] Wild encounters — areas with level ranges and species, wild battles
 * [ ] Binding — bind defeated wild beasts after the battle
