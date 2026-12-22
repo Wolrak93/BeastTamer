@@ -92,3 +92,10 @@ func test_a_bad_count_becomes_0_with_a_warning() -> void:
 	assert_eq(loaded.count_of(&"fine"), 0)
 	assert_eq(loaded.count_of(&"cracked"), 3)
 	assert_eq(_warnings.size(), 2)
+
+
+func test_a_fraction_is_cut_with_a_warning() -> void:
+	var loaded := _load({"coins": 2.7, "seals": {"plain": 1.5}})
+	assert_eq(loaded.get_coins(), 2)
+	assert_eq(loaded.count_of(&"plain"), 1)
+	assert_eq(_warnings.size(), 2)

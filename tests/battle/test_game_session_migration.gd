@@ -1,5 +1,6 @@
 extends GutTest
-## Tests that GameSession writes a schema version 1 save once after opening it (Breeding spec §8.2).
+## Tests that GameSession writes an older save once after opening it (Breeding spec §8.2, Obtaining
+## beasts spec §7.2).
 
 const Fx = preload("res://tests/helpers/fixtures.gd")
 const OldSaves = preload("res://tests/helpers/old_saves.gd")
@@ -50,3 +51,15 @@ func test_continue_writes_the_new_version_with_the_drawn_values() -> void:
 		assert_eq(copy.sex, beast.sex)
 		for id in GeneGroups.appearance_groups():
 			assert_eq(copy.genome.get_value(id), beast.genome.get_value(id))
+
+
+func test_continue_writes_the_starting_goods_into_a_version_2_save() -> void:
+	var save := Fx.save_of(["glutschwinge", "dornranke"], [1, 2])
+	var old := OldSaves.as_version_2(SaveSerializer.to_data(save))
+	GameSession.slots.store.write(1, old)
+	assert_true(GameSession.continue_game(1))
+	assert_eq(_stored_version(), SaveData.SCHEMA_VERSION)
+	var reloaded := GameSession.slots.load_save(1)
+	assert_false(reloaded.migrated)
+	assert_eq(reloaded.inventory.count_of(&"cracked"), 3)
+	assert_eq(reloaded.inventory.get_coins(), 0)

@@ -26,8 +26,7 @@ static func from_data(data: Dictionary, warnings: Array[String]) -> Inventory:
 
 
 static func _count(raw: Variant, what: String, warnings: Array[String]) -> int:
-	var count := BeastSerializer.to_int(raw, -1)
-	if count < 0:
-		warnings.append("%s are not a number from 0 on" % what)
-		return 0
+	var count := maxi(BeastSerializer.to_int(raw, 0), 0)
+	if not (raw is int or raw is float) or float(raw) != count:
+		warnings.append("%s should be a whole number from 0 on, not %s" % [what, raw])
 	return count
