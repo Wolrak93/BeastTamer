@@ -1,8 +1,9 @@
 class_name BeastDetailPanel
 extends VBoxContainer
 ## The right side of the collection screen (Individual beasts spec §8.4): name, species, types,
-## level and XP bar, the nine stats (value, IV, training), the focus and the banked points, and
-## "Release". Shows data only: changes go out as signals and CollectionScreen applies them.
+## level and XP bar, the nine stats (value, IV, training), the ailments, the focus and the banked
+## points, and "Release". Shows data only: changes go out as signals and CollectionScreen applies
+## them.
 
 ## The name field of [param beast] was confirmed (Enter or focus lost); [param text] is uncleaned.
 signal name_confirmed(beast: BeastInstance, text: String)
@@ -11,6 +12,8 @@ signal focus_changed(stat: int)
 signal release_requested
 
 const TEAM_NOTE := "In your team"
+## Colour of the ailments and of the values they weaken.
+const AILMENT_COLOR := Color(1.0, 0.45, 0.4)
 
 var _stat_config: StatConfig
 var _xp_config: XpConfig
@@ -22,6 +25,7 @@ var _level := Label.new()
 var _xp_bar := ProgressBar.new()
 ## Per Stat.Type: [value, IV, training] labels.
 var _stat_labels: Array = []
+var _ailments := Label.new()
 var _focus := OptionButton.new()
 var _banked := Label.new()
 var _release := Button.new()
@@ -46,6 +50,8 @@ func _init() -> void:
 	_xp_bar.custom_minimum_size.y = 12
 	_details.add_child(_xp_bar)
 	_details.add_child(_build_stat_table())
+	_ailments.add_theme_color_override("font_color", AILMENT_COLOR)
+	_details.add_child(_ailments)
 	_details.add_child(_build_focus_row())
 	_details.add_child(_banked)
 	var release_row := HBoxContainer.new()
@@ -83,14 +89,20 @@ func show_beast(beast: BeastInstance, in_team: bool) -> void:
 	_level.text = "Level %d" % beast.level
 	_xp_bar.value = XpRules.level_progress(beast.xp, beast.level, _xp_config)
 	var ivs := beast.get_ivs()
-	var stats := StatBlock.compute(beast.species, beast.level, _stat_config, ivs, beast.training)
+	var defects := beast.get_defects()
+	var stats := StatBlock.compute(
+		beast.species, beast.level, _stat_config, ivs, beast.training, defects
+	)
 	for stat in Stat.all():
 		var labels: Array = _stat_labels[stat]
 		(labels[0] as Label).text = str(stats.get_value(stat))
+		_mark(labels[0] as Label, defects[stat] > 0)
 		(labels[1] as Label).text = str(ivs[stat])
 		(labels[2] as Label).text = str(beast.training[stat])
 		var full := beast.training[stat] >= _stat_config.training_max
 		_focus.set_item_text(stat, Stat.display_name(stat) + (" (full)" if full else ""))
+	_ailments.text = "\n".join(Ailments.describe(defects, _stat_config))
+	_ailments.visible = not _ailments.text.is_empty()
 	_focus.select(beast.focus)
 	_banked.text = "Banked points: %d" % beast.banked_points
 	_release.disabled = in_team
@@ -136,6 +148,16 @@ func get_stat_row(stat: int) -> PackedStringArray:
 	return row
 
 
+## One line per ailment; "" for a healthy beast.
+func get_ailment_text() -> String:
+	return _ailments.text
+
+
+## Whether the value of [param stat] is marked as weakened by an ailment.
+func is_stat_marked(stat: int) -> bool:
+	return (_stat_labels[stat][0] as Label).has_theme_color_override("font_color")
+
+
 func get_focus_picker() -> OptionButton:
 	return _focus
 
@@ -150,6 +172,13 @@ func get_release_button() -> Button:
 
 func is_team_note_visible() -> bool:
 	return _team_note.visible
+
+
+func _mark(label: Label, weakened: bool) -> void:
+	if weakened:
+		label.add_theme_color_override("font_color", AILMENT_COLOR)
+	else:
+		label.remove_theme_color_override("font_color")
 
 
 func _build_stat_table() -> GridContainer:
