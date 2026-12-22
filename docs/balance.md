@@ -21,6 +21,12 @@ the loadouts.
 `-Level n` sets the level of every beast (default `StatConfig.default_level`, 128). `-LevelGap n` puts
 team 0 n levels above `-Level`. Every pairing is played from both sides, so every line-up is ahead once
 and behind once, and the report line `Level lead` gives the win rate of the team that is ahead.
+
+`-RandomGenomes` gives every beast a random genome and the automatic training of its level (Individual
+beasts spec §7.1). Without it every beast uses the placeholders (IV 15, no training). With it, the
+report line `IV lead` gives the win rate of the team with the higher IV sum (all nine IVs of both
+beasts; battles with equal sums are not counted).
+
 `./scripts/type_tally.ps1` prints the spread of the type matrix (Combat model v2 spec §6.4) and how
 many roster abilities deal each damage type.
 

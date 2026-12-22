@@ -18,6 +18,9 @@ extends SceneTree
 ## - --level-gap=<n> (default 0): team 0 is n levels above --level. Every pairing is played from
 ##   both sides, so every line-up is ahead once and behind once. The report gives the win rate of
 ##   the team that is ahead.
+## - --random-genomes=true|false (default false): every beast gets a random genome and the
+##   automatic training of its level (BattleSetup.individual_beasts), and the report gives the
+##   win rate of the team with the higher IV sum (IvLead)
 
 const SCENE_PATH := "res://battle/battle_scene.tscn"
 const LOADOUT_MODES: Array[String] = ["default", "random"]
@@ -35,6 +38,7 @@ func _init() -> void:
 		quit(1)
 		return
 	var config: StatConfig = load(BeastActor.STAT_CONFIG_PATH)
+	var xp_config: XpConfig = load(XpConfig.PATH)
 	var level: int = options.level if options.level > 0 else config.default_level
 	var gap: int = options.level_gap
 	if level < 1 or gap < 0 or level + gap > MAX_LEVEL:
@@ -52,7 +56,7 @@ func _init() -> void:
 	var matchups := BalanceStats.matchups(ids, options.team_size)
 	print(
 		(
-			"Balance run: %d beasts, %d match-ups x %d run(s), trainer %s, %s loadouts, levels %s"
+			"Balance run: %d beasts, %d match-ups x %d run(s), trainer %s, %s loadouts, levels %s, %s"
 			% [
 				ids.size(),
 				matchups.size(),
@@ -60,6 +64,7 @@ func _init() -> void:
 				options.trainer,
 				options.loadouts,
 				levels,
+				"random genomes" if options.random_genomes else "placeholders",
 			]
 		)
 	)
@@ -68,6 +73,8 @@ func _init() -> void:
 	for run in options.runs:
 		for matchup: Array in matchups:
 			var setup := _setup_for(matchup, roster, trainer, random, levels)
+			if options.random_genomes:
+				setup = _with_random_genomes(setup, config, xp_config)
 			await _play(matchup, setup, options.timeout, leader)
 	print(_stats.report())
 	quit(1 if _stats.get_battle_count() == 0 else 0)
@@ -92,6 +99,17 @@ func _setup_for(
 	return setup
 
 
+## [param setup] with individual beasts: every member becomes a throw-away instance with a random
+## genome and the automatic training of its level (BattleSetup.resolved). The battle scene keeps
+## these instances when it resolves the setup again, so the IV lead is measured on the genomes
+## that fight.
+func _with_random_genomes(
+	setup: BattleSetup, config: StatConfig, xp_config: XpConfig
+) -> BattleSetup:
+	setup.individual_beasts = true
+	return setup.resolved([], _rng, config, xp_config)
+
+
 ## [param leader]: the team with the higher level, or -1 when both teams have the same level.
 func _play(lineups: Array, setup: BattleSetup, timeout: float, leader: int) -> void:
 	var scene: Node = (load(SCENE_PATH) as PackedScene).instantiate()
@@ -107,6 +125,9 @@ func _play(lineups: Array, setup: BattleSetup, timeout: float, leader: int) -> v
 	var winner := manager.get_winner()
 	_stats.record_battle(lineups, winner, manager.get_fight_time())
 	_stats.abilities.record_loadouts(AbilityStats.team_loadouts(setup), winner)
+	var iv_leader := IvLead.leader(setup)
+	if iv_leader >= 0:
+		_stats.iv_lead.record(iv_leader, winner)
 	if leader >= 0:
 		_stats.record_level_lead(leader, winner)
 	if winner == BattleRules.ONGOING:
@@ -164,6 +185,7 @@ func _parse_args() -> Dictionary:
 		"loadouts": "default",
 		"level": 0,
 		"level_gap": 0,
+		"random_genomes": false,
 	}
 	for arg in OS.get_cmdline_user_args():
 		var parts := arg.trim_prefix("--").split("=")
@@ -184,4 +206,6 @@ func _parse_args() -> Dictionary:
 				options.level = int(parts[1])
 			"level-gap":
 				options.level_gap = int(parts[1])
+			"random-genomes":
+				options.random_genomes = parts[1].to_lower() == "true"
 	return options
