@@ -26,7 +26,8 @@ LINTER/FORMATTER:  gdtoolkit (gdlint + gdformat)
 | Run one test script | `./scripts/test.ps1 -gselect=test_type_chart` |
 | Lint + format check | `./scripts/lint.ps1` |
 | Auto-format | `./scripts/lint.ps1 -Fix` |
-| AI-vs-AI balance run (whole roster) | `./scripts/balance.ps1 [-Runs 3] [-Loadouts default\|random] [-Level 128] [-LevelGap 12] [-RandomGenomes]` |
+| AI-vs-AI balance run (whole roster) | `./scripts/balance.ps1 [-Runs 3] [-Loadouts default\|random] [-Level 128] [-LevelGap 12] [-Genomes random\|wild\|bred\|perfect]` |
+| Breeding line simulation (no battles) | `./scripts/breeding.ps1 [-Lines 300] [-Generations 12]` |
 | Type matrix tally (spread per type) | `./scripts/type_tally.ps1` |
 | Open Godot editor | `./scripts/editor.ps1` |
 

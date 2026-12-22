@@ -27,6 +27,15 @@ beasts spec §7.1). Without it every beast uses the placeholders (IV 15, no trai
 report line `IV lead` gives the win rate of the team with the higher IV sum (all nine IVs of both
 beasts; battles with equal sums are not counted).
 
+`-Genomes` is the general form (Breeding spec §10 item 6): `random` equals `-RandomGenomes` (never an
+ailment), `wild` can have ailments, `perfect` has IV 31 everywhere, and `bred` comes from a breeding line set by
+`-Generations`, `-Litter`, `-FreshEvery` and `-Wanted`. Two sources give each team its own, e.g.
+`-Genomes bred,random`; every line-up then plays once on each side. `First team` is the win rate of team 0 and
+`Health lead` that of the team with fewer defective genes.
+
+`./scripts/breeding.ps1` simulates breeding lines without battles: IVs, defects and stat strength per
+generation for nine ways of breeding.
+
 `./scripts/type_tally.ps1` prints the spread of the type matrix (Combat model v2 spec §6.4) and how
 many roster abilities deal each damage type.
 
@@ -702,3 +711,119 @@ Level 5 is 9 % shorter than level 128 (both with genomes): inside the ±20 % tar
 - Recheck Funkenwerk and Aschmotte with random loadouts and genomes before changing their values.
 - How much bred beasts gain from high IVs needs its own run in sub-project 3.3 (fixed high IVs against
   random ones).
+
+## 2026-12-22 — Breeding (feature/breeding-balancing)
+
+Plan: `docs/superpowers/plans/2026-12-22-breeding-balancing.md`. This pass measures and logs only, nothing is
+tuned.
+
+### Breeding lines
+
+`./scripts/breeding.ps1 -Lines 1000`, seed 1, level 128. Founders and fresh mates are wild beasts. "Best of 8": eight
+children per generation, of which the keeper takes the best by the sum of all nine IVs or of two wanted
+stats. Among siblings these are the best daughter and the best son (4 + 4). Children replace their parents.
+
+Defective stat genes per beast (of 36):
+
+| Way of breeding | Gen. 3 | Gen. 5 | Gen. 8 | Gen. 12 |
+|---|---|---|---|---|
+| Siblings, no selection | 0.9 | 1.6 | 2.6 | 3.9 |
+| Fresh mates, no selection | 0.2 | 0.2 | 0.2 | 0.2 |
+| Fresh mate every 3rd generation, no selection | 0.8 | 0.8 | 1.0 | 1.2 |
+| Siblings, best of 8 by all IVs | 0.6 | 0.9 | 1.2 | 1.4 |
+| Siblings, best of 8 by two IVs | 0.8 | 1.4 | 2.1 | 3.2 |
+| Fresh mate every 3rd generation, best of 8 by two IVs | 0.8 | 0.7 | 0.8 | 1.1 |
+
+The first two rows match the table of the Breeding spec §4.4 (0.9 / 1.6 / 2.7 / 4.0 and 0.2). With a fresh mate
+every third generation, the number falls to about 0.2 right after it (generations 4 and 10) and rises again with
+the next siblings.
+
+IVs and stat strength after 12 generations. Strength is the average over the nine stats of an average beast,
+ailments included; 100 % = IV 15 everywhere and no ailment.
+
+| Way of breeding | IV, all stats | IV, wanted stats | Strength |
+|---|---|---|---|
+| Wild beast (generation 0) | 15.5 | 15.5 | 100.3 % |
+| Siblings, no selection | 13.8 | – | 95.4 % |
+| Fresh mates, no selection | 15.4 | – | 100.2 % |
+| Siblings, best of 8 by all IVs | 18.3 | – | 100.1 % |
+| Fresh mates, best of 8 by all IVs | 18.0 | – | 101.3 % |
+| Siblings, best of 8 by two IVs | 15.4 | 21.5 | 96.9 % |
+| Fresh mates, best of 8 by two IVs | 16.7 | 20.9 | 100.8 % |
+| Fresh mate every 3rd generation, best of 8 by two IVs | 16.7 | 22.7 | 99.8 % |
+| Perfect beast (IV 31, by the formula) | 31 | 31 | 106.7 % |
+
+### Battles
+
+Default loadouts, trainer `normal`, 3 runs (270 battles) per row, no timeouts. The first team fights against
+random beasts, which are what enemies are today (no ailments). Accuracy about ±6 points.
+
+| First team | Level | Defective genes | Wins |
+|---|---|---|---|
+| Random beasts (the baseline) | 128 | 0 | 50.4 % |
+| Siblings, 8 generations, no selection | 128 | 2.6 | 39.3 % |
+| Siblings, 8 generations, best of 8 by two IVs | 128 | 2.1 | 42.2 % |
+| Fresh mate every 3rd, 12 generations, no selection | 128 | 1.2 | 48.1 % |
+| Fresh mate every 3rd, 12 generations, best of 8 by two IVs | 128 | 1.1 | 46.7 % |
+| Fresh mate every 3rd, 10 generations, best of 8 by two IVs | 128 | 0.2 | 49.6 % |
+| Perfect beasts | 128 | 0 | 70.0 % |
+| Siblings, 8 generations, no selection | 5 | 2.6 | 38.9 % |
+| Perfect beasts | 5 | 0 | 55.9 % |
+
+Generation 12 is the worst moment of a line with fresh mates (just before the next one takes effect), generation
+10 the best one (right after it).
+
+The two wanted stats are the highest base stats of the species, the ones that automatic training fills first.
+
+Wild against wild at level 128 (270 battles): the team with fewer defective genes won 37 of 66 battles (56 %, ±12), and
+the other 204 battles had no difference. Average battle 27.6 s, against 27.4 s in the progression pass.
+
+Win % per species, the seven rows at level 128 and wild against wild together (1,440 games each, about ±3
+points):
+
+| Dornranke | Aschmotte | Gezeitenschlund | Funkenwerk | Felsbrecher | Glutschwinge |
+|---|---|---|---|---|---|
+| 52.0 | 34.9 | 44.1 | 65.5 | 52.6 | 50.8 |
+
+### Assessment
+
+- **The warning about relatives is justified.** Eight generations of siblings cost about 11 points win rate, at
+  level 5 as much as at level 128. With a fresh mate every third generation no clear loss is left: 47–50 %,
+  depending on the moment, which is within the accuracy of the baseline.
+- **Wild ailments have no clear effect on the balance.** Three of four battles have no difference at all, and the
+  length of a battle stays the same. The remaining 66 battles are too few to measure a small effect.
+- **Careful breeding hardly pays off in battle.** Ten generations with eight eggs each are 80 eggs, 80 hours for
+  one pair at a time, and no advantage over random beasts shows. Three reasons:
+  - An IV weighs little: IV 31 instead of 15 is about 7 % of a stat at level 128. A defective gene costs 10 % of
+    its stat and its share of the IV, so about four of them cancel perfect IVs in all nine stats.
+  - The IVs level off early. Without fresh blood a line only has the four alleles per gene of its two
+    founders; the best of them average 6.4, which limits an IV to about 25.
+  - The child's active allele is drawn at random, so a good allele is often hidden.
+- **The upper limit is noticeable but out of reach.** Perfect beasts win 70 %, less than a lead of 12 levels
+  (79 %).
+- **Aschmotte and Funkenwerk are outside the 40–60 % band** in every one of these eight. This confirms the
+  progression pass: it happens with every kind of genome as soon as the automatic training is on. With
+  placeholders both are inside the band.
+
+The simulated keeper is simple: children always replace their parents. A player who keeps the best beasts of
+several generations and crosses them back should do better than these lines, but not better than "perfect".
+
+### Levers, not applied
+
+- More reward for breeding:
+  - Count the IV twice in `StatFormula`. This also spreads random beasts further apart and shifts the reference
+    beast, so it needs a new balance pass.
+  - Let the stronger allele become active more often in `Inheritance`. This speeds up selection and leaves the
+    battles as they are, but the upper limit stays.
+  - A shorter `GeneticsConfig.incubation_seconds` allows larger litters in the same time and so a stricter
+    selection, but the upper limit stays.
+- Less punishment: lower `StatConfig.ailment_penalty` (10 %), `GeneticsConfig.mutation_chance` or
+  `wild_broken_chance`.
+- Aschmotte and Funkenwerk: base values, or a lower `StatConfig.training_max`, as listed in the progression
+  pass.
+
+### Open points for the playtest
+
+- Is breeding meant to pay off in battle, or are looks (size, special colour) and healthy lines enough?
+- Enemies never have ailments. Once wild beasts can be met (sub-project 3.4), check whether that feels
+  fair.
