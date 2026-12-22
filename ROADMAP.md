@@ -74,7 +74,7 @@ Split into four sub-projects, each with its own spec and plan.
   save format for sex and ancestry, loading of old saves
 * [x] Ailments — a gene with two broken alleles weakens its stat, shown in the collection
 * [x] Beast appearance — model size, special colour per species, portrait in the collection
-* [ ] Eggs — laying and hatching (1 hour real time), bound parents, saving of eggs
+* [x] Eggs — laying and hatching (1 hour real time), bound parents, saving of eggs
 * [ ] Breeding screen — pick a pair, kinship warning, eggs and hatching
 * [ ] Breeding balancing — simulated breeding lines, balance runs with ailments
 
