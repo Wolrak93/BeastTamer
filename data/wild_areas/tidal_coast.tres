@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WildAreaData" format=3]
+
+[ext_resource type="Script" path="res://core/wild/wild_area_data.gd" id="1_area"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="2_species"]
+[ext_resource type="Resource" path="res://data/species/gezeitenschlund.tres" id="3_gezeitenschlund"]
+[ext_resource type="Resource" path="res://data/species/dornranke.tres" id="4_dornranke"]
+
+[resource]
+script = ExtResource("1_area")
+id = &"tidal_coast"
+display_name = "Tidal Coast"
+level_min = 15
+level_max = 50
+species = Array[ExtResource("2_species")]([ExtResource("3_gezeitenschlund"), ExtResource("4_dornranke")])

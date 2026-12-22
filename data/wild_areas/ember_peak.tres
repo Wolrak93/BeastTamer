@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WildAreaData" format=3]
+
+[ext_resource type="Script" path="res://core/wild/wild_area_data.gd" id="1_area"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="2_species"]
+[ext_resource type="Resource" path="res://data/species/glutschwinge.tres" id="3_glutschwinge"]
+[ext_resource type="Resource" path="res://data/species/felsbrecher.tres" id="4_felsbrecher"]
+
+[resource]
+script = ExtResource("1_area")
+id = &"ember_peak"
+display_name = "Ember Peak"
+level_min = 80
+level_max = 150
+species = Array[ExtResource("2_species")]([ExtResource("3_glutschwinge"), ExtResource("4_felsbrecher")])

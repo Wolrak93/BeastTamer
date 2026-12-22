@@ -26,11 +26,17 @@ static func ids_of(selection: TeamSelection) -> Array[int]:
 ## The rounded average level of the beasts in [param selection]'s own slots; 0 when none holds
 ## a beast. A fresh enemy starts at this level (spec §8.3).
 static func average_level(selection: TeamSelection) -> int:
-	var total := 0
-	var count := 0
+	var beasts: Array[BeastInstance] = []
 	for slot in selection.get_slot_count(TeamSelection.OWN):
 		var member := selection.get_member(TeamSelection.OWN, slot)
 		if member != null and member.beast != null:
-			total += member.beast.level
-			count += 1
-	return roundi(float(total) / count) if count > 0 else 0
+			beasts.append(member.beast)
+	return average_level_of(beasts)
+
+
+## The rounded average level of [param beasts]; 0 without beasts.
+static func average_level_of(beasts: Array[BeastInstance]) -> int:
+	var total := 0
+	for beast in beasts:
+		total += beast.level
+	return roundi(float(total) / beasts.size()) if not beasts.is_empty() else 0

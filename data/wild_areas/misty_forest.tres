@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WildAreaData" format=3]
+
+[ext_resource type="Script" path="res://core/wild/wild_area_data.gd" id="1_area"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="2_species"]
+[ext_resource type="Resource" path="res://data/species/dornranke.tres" id="3_dornranke"]
+[ext_resource type="Resource" path="res://data/species/aschmotte.tres" id="4_aschmotte"]
+
+[resource]
+script = ExtResource("1_area")
+id = &"misty_forest"
+display_name = "Misty Forest"
+level_min = 3
+level_max = 20
+species = Array[ExtResource("2_species")]([ExtResource("3_dornranke"), ExtResource("4_aschmotte")])
