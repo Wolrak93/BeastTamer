@@ -1,7 +1,7 @@
 class_name WildAreaCard
 extends Button
 ## A wild area to pick (Obtaining beasts spec §6.1): name, levels, the portraits of its species and
-## a warning when it is above the team. Pressed in while it is picked.
+## a warning when it is above the team. Bordered like a selected SlotCard while it is picked.
 
 const SIZE := Vector2(200, 160)
 const PORTRAIT_SIZE := 52
@@ -21,6 +21,9 @@ func setup(shown_area: WildAreaData, team_level: int) -> void:
 	focus_mode = Control.FOCUS_NONE
 	custom_minimum_size = SIZE
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_theme_stylebox_override("normal", _make_style(false))
+	for state in ["pressed", "hover_pressed"]:
+		add_theme_stylebox_override(state, _make_style(true))
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -51,6 +54,16 @@ func is_warning_shown() -> bool:
 ## The texts of the card, one line each, without the warning.
 func get_text_shown() -> String:
 	return "%s\n%s" % [_labels[0].text, _labels[1].text]
+
+
+func _make_style(picked: bool) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = SlotCard.BACKGROUND
+	style.set_corner_radius_all(6)
+	if picked:
+		style.border_color = SlotCard.SELECTED_BORDER
+		style.set_border_width_all(SlotCard.SELECTED_BORDER_WIDTH)
+	return style
 
 
 func _make_label(text_shown: String, font_size: int) -> Label:
