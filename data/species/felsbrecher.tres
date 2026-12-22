@@ -28,6 +28,7 @@ script = ExtResource("5_iycgc")
 id = &"felsbrecher"
 display_name = "Felsbrecher"
 creature_types = Array[ExtResource("2_jh57f")]([ExtResource("3_7fxhk")])
+genderless = true
 base_hp = 130
 base_strength = 130
 base_toughness = 140

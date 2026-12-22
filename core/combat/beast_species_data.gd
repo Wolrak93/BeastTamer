@@ -14,6 +14,8 @@ const MAX_POOL := 7
 ## A training dummy (Cycle 2 spec §7): never dies, never acts. Its creature type is set per
 ## team slot (TeamMember.dummy_type). Lives in data/dummy, so it is never in the roster.
 @export var training_dummy := false
+## Beasts of this species have no sex and take the missing role when breeding (Breeding spec §3.2).
+@export var genderless := false
 
 @export_group("Base stats")
 ## Base values 1–255 (Combat model v2 spec §3.2); 100 is an average beast.

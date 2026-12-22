@@ -90,3 +90,14 @@ func test_without_a_session_save_it_rolls_a_starter_collection() -> void:
 	GameSession.save_data = null
 	var screen := await _spawn()
 	assert_eq(screen.get_list().get_shown_beasts().size(), Roster.load_species().size())
+
+
+func test_the_back_button_stays_on_the_screen_with_the_debug_tools() -> void:
+	var screen: CollectionScreen = SCENE.instantiate()
+	screen.show_debug_tools = true
+	var frame := Control.new()
+	frame.size = Vector2(1152, 648)
+	add_child_autofree(frame)
+	frame.add_child(screen)
+	await wait_process_frames(2)
+	assert_lte(screen.get_back_button().get_global_rect().end.y, 648.0)

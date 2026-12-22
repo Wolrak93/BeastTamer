@@ -1,9 +1,8 @@
 class_name Allele
 extends RefCounted
 ## One allele of a gene (Individual beasts spec §3.1): a value 0 <= value < MAX_VALUE and whether
-## it is broken. Random alleles are never broken; broken ones come with breeding (sub-project 3).
-## Alleles and genes are shared by reference (e.g. a Genome's genes): code that must not affect
-## other owners (breeding, sub-project 3) copies them instead of mutating.
+## it is broken (Breeding spec §4). Alleles and genes are shared by reference (e.g. a Genome's
+## genes): code that must not affect other owners (Inheritance) copies them instead of mutating.
 
 ## Exclusive upper bound of an allele value.
 const MAX_VALUE := 8.0
@@ -29,6 +28,8 @@ static func from_unit(unit: float) -> Allele:
 	return Allele.new(unit * MAX_VALUE)
 
 
-## An intact allele with a uniformly random value (spec §3.3).
-static func random(rng: RandomNumberGenerator) -> Allele:
-	return from_unit(rng.randf())
+## An allele with a uniformly random value (spec §3.3), broken with [param broken_chance].
+static func random(rng: RandomNumberGenerator, broken_chance: float = 0.0) -> Allele:
+	var allele := from_unit(rng.randf())
+	allele.broken = broken_chance > 0.0 and rng.randf() < broken_chance
+	return allele

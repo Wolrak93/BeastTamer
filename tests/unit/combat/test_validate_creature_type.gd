@@ -34,6 +34,12 @@ func test_duplicate_entries_are_rejected() -> void:
 	_assert_error(DataValidator.validate_creature_type(t), "duplicate")
 
 
+func test_a_breeding_group_is_required() -> void:
+	var t := Fx.creature_type(&"x")
+	t.breeding_group = CreatureTypeData.BreedingGroup.NONE
+	_assert_error(DataValidator.validate_creature_type(t), "breeding group")
+
+
 func test_shipped_creature_types_are_valid() -> void:
 	var dir := "res://data/creature_types/"
 	for file in DirAccess.get_files_at(dir):

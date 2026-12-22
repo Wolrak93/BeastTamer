@@ -73,8 +73,12 @@ func show_beast(beast: BeastInstance, in_team: bool) -> void:
 	_name.text = beast.nickname
 	_name.placeholder_text = beast.species.display_name
 	_species.text = (
-		"%s · %s"
-		% [beast.species.display_name, RosterTile.type_names(beast.species.creature_types)]
+		"%s · %s · %s"
+		% [
+			beast.species.display_name,
+			RosterTile.type_names(beast.species.creature_types),
+			Sex.display_name(beast.sex),
+		]
 	)
 	_level.text = "Level %d" % beast.level
 	_xp_bar.value = XpRules.level_progress(beast.xp, beast.level, _xp_config)

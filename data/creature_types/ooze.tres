@@ -9,3 +9,4 @@ display_name = "Ooze"
 affinities = Array[int]([6, 7])
 resistances = Array[int]([0, 1, 6])
 vulnerabilities = Array[int]([5, 8])
+breeding_group = 5

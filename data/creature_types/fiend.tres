@@ -9,3 +9,4 @@ display_name = "Fiend"
 affinities = Array[int]([3, 9])
 resistances = Array[int]([3, 9])
 vulnerabilities = Array[int]([10, 4])
+breeding_group = 5

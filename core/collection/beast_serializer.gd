@@ -22,20 +22,28 @@ static func to_data(beast: BeastInstance) -> Dictionary:
 		"focus": beast.focus,
 		"banked_points": beast.banked_points,
 		"loadout": loadout,
+		"sex": Sex.to_id(beast.sex),
+		"mother_id": beast.mother_id,
+		"father_id": beast.father_id,
+		"grandparent_ids": Array(beast.grandparent_ids),
 		"genome": GenomeSerializer.to_data(beast.genome),
 	}
 
 
 ## The beast stored in [param data], or null when its species is not in [param species_by_id]
 ## (StringName id -> BeastSpeciesData) or it has no id > 0. Every repaired value adds a line to
-## [param warnings].
+## [param warnings]. [param rng] draws a missing sex or appearance genes (null = a new one).
 static func from_data(
 	data: Dictionary,
 	species_by_id: Dictionary,
 	stat_config: StatConfig,
 	xp_config: XpConfig,
 	warnings: Array[String],
+	rng: RandomNumberGenerator = null,
 ) -> BeastInstance:
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
 	var species_id := StringName(str(data.get("species", "")))
 	var species: BeastSpeciesData = species_by_id.get(species_id)
 	if species == null:
@@ -62,9 +70,10 @@ static func from_data(
 	_read_training(beast, data, stat_config, label, warnings)
 	_read_loadout(beast, data.get("loadout", []), label, warnings)
 	var genome_warnings: Array[String] = []
-	beast.genome = GenomeSerializer.from_data(data.get("genome"), genome_warnings)
+	beast.genome = GenomeSerializer.from_data(data.get("genome"), genome_warnings, rng)
 	for warning in genome_warnings:
 		warnings.append("%s: %s" % [label, warning])
+	_read_origin(beast, data, rng, label, warnings)
 	return beast
 
 
@@ -168,3 +177,34 @@ static func _pool_ability(species: BeastSpeciesData, ability_id: String) -> Abil
 		if String(ability.id) == ability_id:
 			return ability
 	return null
+
+
+## Sex and ancestry (Breeding spec §8.3): a sex that is missing or does not fit the species is drawn
+## anew, a bad ancestor id becomes unknown (0).
+static func _read_origin(
+	beast: BeastInstance,
+	data: Dictionary,
+	rng: RandomNumberGenerator,
+	label: String,
+	warnings: Array[String],
+) -> void:
+	beast.sex = Sex.from_id(data.get("sex"))
+	if not Sex.matches(beast.sex, beast.species):
+		warnings.append("%s: sex %s drawn anew" % [label, data.get("sex")])
+		beast.sex = Sex.random(beast.species, rng)
+	beast.mother_id = _ancestor_id(data.get("mother_id"), label, warnings)
+	beast.father_id = _ancestor_id(data.get("father_id"), label, warnings)
+	var raw: Variant = data.get("grandparent_ids")
+	if not raw is Array or raw.size() != beast.grandparent_ids.size():
+		warnings.append("%s: the grandparents are not a list of four ids" % label)
+		return
+	for index in beast.grandparent_ids.size():
+		beast.grandparent_ids[index] = _ancestor_id(raw[index], label, warnings)
+
+
+static func _ancestor_id(raw: Variant, label: String, warnings: Array[String]) -> int:
+	var id := to_int(raw, -1)
+	if id < 0:
+		warnings.append("%s: ancestor id %s replaced by 0" % [label, raw])
+		return 0
+	return id

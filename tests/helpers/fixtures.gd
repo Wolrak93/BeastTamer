@@ -22,6 +22,7 @@ static func creature_type(
 	t.resistances.assign(resistances)
 	t.vulnerabilities.assign(vulnerabilities)
 	t.immunities.assign(immunities)
+	t.breeding_group = CreatureTypeData.BreedingGroup.NATURE
 	return t
 
 

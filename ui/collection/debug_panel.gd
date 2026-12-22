@@ -2,7 +2,7 @@ class_name DebugPanel
 extends VBoxContainer
 ## The debug tools of the collection screen (Individual beasts spec §8.4), built only in debug
 ## builds: a generator (species and level, then "Create") and the allele view of the selected
-## beast (per stat its genes, active / recessive, † = broken). Players never see alleles.
+## beast (per group its genes, active / recessive, † = broken). Players never see alleles.
 
 signal create_requested(species: BeastSpeciesData, level: int)
 
@@ -12,8 +12,8 @@ var _species: Array[BeastSpeciesData] = []
 var _species_picker := OptionButton.new()
 var _level := SpinBox.new()
 var _create := Button.new()
-## Per Stat.Type: one Label per gene.
-var _gene_labels: Array = []
+## Group id (StringName) -> Array of Labels, one per gene.
+var _gene_labels := {}
 
 
 func _init() -> void:
@@ -65,18 +65,18 @@ func setup(roster: Array[BeastSpeciesData]) -> void:
 		_species_picker.add_item(species.display_name)
 
 
-## Shows the stat genes of [param beast].
+## Shows every gene of [param beast].
 func show_genome(beast: BeastInstance) -> void:
-	for stat in Stat.all():
-		var genes := beast.genome.get_group(GeneGroups.stat_group(stat))
-		var labels: Array = _gene_labels[stat]
+	for id: StringName in _gene_labels:
+		var genes := beast.genome.get_group(id)
+		var labels: Array = _gene_labels[id]
 		for index in labels.size():
 			var text := format_gene(genes[index]) if index < genes.size() else ""
 			(labels[index] as Label).text = text
 
 
 func clear_genome() -> void:
-	for labels: Array in _gene_labels:
+	for labels: Array in _gene_labels.values():
 		for label: Label in labels:
 			label.text = ""
 
@@ -95,7 +95,12 @@ func get_create_button() -> Button:
 
 ## The text of gene [param index] of [param stat]'s group.
 func get_gene_text(stat: int, index: int) -> String:
-	return (_gene_labels[stat][index] as Label).text
+	return get_group_gene_text(GeneGroups.stat_group(stat), index)
+
+
+## The text of gene [param index] of group [param id].
+func get_group_gene_text(id: StringName, index: int) -> String:
+	return (_gene_labels[id][index] as Label).text
 
 
 func _build_gene_grid() -> GridContainer:
@@ -103,16 +108,22 @@ func _build_gene_grid() -> GridContainer:
 	grid.columns = GeneGroups.STAT_GENES + 1
 	grid.add_theme_constant_override("h_separation", 16)
 	for stat in Stat.all():
-		var name_label := Label.new()
-		name_label.text = Stat.display_name(stat)
-		grid.add_child(name_label)
-		var labels := []
-		for index in GeneGroups.STAT_GENES:
-			var label := Label.new()
-			grid.add_child(label)
-			labels.append(label)
-		_gene_labels.append(labels)
+		_add_gene_row(grid, GeneGroups.stat_group(stat), Stat.display_name(stat))
+	for id in GeneGroups.appearance_groups():
+		_add_gene_row(grid, id, String(id).capitalize())
 	return grid
+
+
+func _add_gene_row(grid: GridContainer, id: StringName, title: String) -> void:
+	var name_label := Label.new()
+	name_label.text = title
+	grid.add_child(name_label)
+	var labels := []
+	for index in GeneGroups.STAT_GENES:
+		var label := Label.new()
+		grid.add_child(label)
+		labels.append(label)
+	_gene_labels[id] = labels
 
 
 func _on_create() -> void:

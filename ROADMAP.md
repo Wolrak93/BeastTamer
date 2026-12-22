@@ -70,7 +70,7 @@ Split into four sub-projects, each with its own spec and plan.
 
 #### 3.3 Breeding (spec: `docs/superpowers/specs/2026-12-22-breeding-design.md`)
 
-* [ ] Inheritance — size and colour genes, sex, breeding groups, inheritance with mutation, kinship,
+* [x] Inheritance — size and colour genes, sex, breeding groups, inheritance with mutation, kinship,
   save format for sex and ancestry, loading of old saves
 * [ ] Ailments — a gene with two broken alleles weakens its stat, shown in the collection
 * [ ] Beast appearance — model size, special colour per species, portrait in the collection

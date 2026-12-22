@@ -140,6 +140,15 @@ static func validate_xp_config(config: XpConfig) -> Array[String]:
 	return errors
 
 
+static func validate_genetics_config(config: GeneticsConfig) -> Array[String]:
+	var errors: Array[String] = []
+	for field in ["mutation_chance", "wild_broken_chance"]:
+		var chance := float(config.get(field))
+		if chance < 0.0 or chance > 1.0:
+			errors.append("GeneticsConfig: %s must be between 0 and 1" % field)
+	return errors
+
+
 static func validate_trainer_profile(profile: TrainerProfile) -> Array[String]:
 	var errors: Array[String] = []
 	var label := "TrainerProfile '%s'" % profile.id
@@ -206,6 +215,8 @@ static func validate_creature_type(creature_type: CreatureTypeData) -> Array[Str
 	var label := "Creature type '%s'" % creature_type.id
 	if creature_type.id == &"":
 		errors.append("Creature type is missing an id")
+	if creature_type.breeding_group == CreatureTypeData.BreedingGroup.NONE:
+		errors.append("%s: breeding group is missing" % label)
 	var lists := {
 		"resistances": creature_type.resistances,
 		"vulnerabilities": creature_type.vulnerabilities,

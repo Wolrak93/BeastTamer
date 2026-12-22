@@ -52,10 +52,10 @@ func test_broken_flags_survive() -> void:
 	assert_false(loaded.get_group(&"stat_hp")[0].active.broken)
 
 
-func test_not_a_dictionary_gives_an_empty_genome_with_warnings() -> void:
+func test_not_a_dictionary_gives_no_stat_genes_with_warnings() -> void:
 	var warnings: Array[String] = []
 	var loaded := GenomeSerializer.from_data("nonsense", warnings)
-	assert_eq(loaded.get_group_ids().size(), 0)
+	assert_eq(loaded.get_group_ids(), GeneGroups.appearance_groups())
 	assert_gt(warnings.size(), 0)
 
 
@@ -97,12 +97,13 @@ func test_unknown_groups_are_kept() -> void:
 	assert_eq(warnings, [] as Array[String])
 
 
-## Valid data for every stat group: four genes of [1, false, 1, false].
+## Valid data for every group: four genes of [1, false, 1, false].
 func _full_data() -> Dictionary:
 	var data := {}
-	for stat in Stat.all():
+	var layout := GeneGroups.layout()
+	for id: StringName in layout:
 		var genes := []
-		for i in GeneGroups.STAT_GENES:
+		for i in int(layout[id]):
 			genes.append([1.0, false, 1.0, false])
-		data[String(GeneGroups.stat_group(stat))] = genes
+		data[String(id)] = genes
 	return data

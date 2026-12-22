@@ -10,6 +10,7 @@ var _roster: Array[BeastSpeciesData] = []
 var _species_by_id := {}
 var _stat_config: StatConfig
 var _xp_config: XpConfig
+var _genetics: GeneticsConfig
 
 
 func _init(
@@ -17,6 +18,7 @@ func _init(
 	roster: Array[BeastSpeciesData],
 	stat_config: StatConfig,
 	xp_config: XpConfig,
+	genetics: GeneticsConfig = null,
 ) -> void:
 	store = save_store
 	_roster = roster
@@ -24,6 +26,7 @@ func _init(
 		_species_by_id[species.id] = species
 	_stat_config = stat_config
 	_xp_config = xp_config
+	_genetics = genetics
 	warning_sink = _push_warning
 
 
@@ -65,7 +68,7 @@ func create(slot: int, team_size: int, now: int, rng: RandomNumberGenerator) -> 
 	if store.has_save(slot):
 		return null
 	var save := StarterCollection.create_save(
-		_roster, team_size, now, rng, _stat_config, _xp_config
+		_roster, team_size, now, rng, _stat_config, _xp_config, _genetics
 	)
 	return save if write(slot, save, now) == OK else null
 

@@ -9,3 +9,4 @@ display_name = "Plant"
 affinities = Array[int]([7, 1])
 resistances = Array[int]([2, 12, 5])
 vulnerabilities = Array[int]([3, 4, 9])
+breeding_group = 1

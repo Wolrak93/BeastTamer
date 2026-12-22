@@ -9,3 +9,4 @@ display_name = "Aberration"
 affinities = Array[int]([11, 6])
 resistances = Array[int]([11, 6])
 vulnerabilities = Array[int]([10, 8])
+breeding_group = 5

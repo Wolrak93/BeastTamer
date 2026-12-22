@@ -33,7 +33,8 @@ func _ready() -> void:
 		SaveStore.new(),
 		Roster.load_species(),
 		load(BeastActor.STAT_CONFIG_PATH) as StatConfig,
-		load(XpConfig.PATH) as XpConfig
+		load(XpConfig.PATH) as XpConfig,
+		load(GeneticsConfig.PATH) as GeneticsConfig
 	)
 
 
@@ -120,10 +121,12 @@ func save() -> bool:
 	return error == OK
 
 
-func _open(slot: int, save: SaveData) -> void:
+func _open(slot: int, opened: SaveData) -> void:
 	active_slot = slot
-	save_data = save
+	save_data = opened
 	battle_setup = null
+	if opened.migrated and save():
+		opened.migrated = false
 	go_to_team_select()
 
 

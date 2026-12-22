@@ -10,3 +10,4 @@ affinities = Array[int]([9, 4])
 resistances = Array[int]([9, 4])
 vulnerabilities = Array[int]([10, 2, 3])
 immunities = Array[int]([7])
+breeding_group = 5

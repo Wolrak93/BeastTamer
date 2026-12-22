@@ -9,3 +9,4 @@ display_name = "Aquatic"
 affinities = Array[int]([12, 4])
 resistances = Array[int]([3, 4, 12])
 vulnerabilities = Array[int]([5, 7])
+breeding_group = 2
