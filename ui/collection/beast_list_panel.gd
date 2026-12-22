@@ -1,23 +1,30 @@
 class_name BeastListPanel
 extends VBoxContainer
-## The left side of the collection screen (Individual beasts spec §8.4): every own beast as a
-## tile, sorted by level or species, team members marked, the selected tile pressed in. Shows
-## data only: a click emits [signal beast_selected].
+## The own beasts as tiles, sorted by level or species: the left side of the collection screen
+## (Individual beasts spec §8.4) and of the breeding screen (Breeding spec §9.1). Team members are
+## marked, selected tiles pressed in, blocked ones dimmed. Shows data only: a click emits
+## [signal beast_selected].
 
 signal beast_selected(beast: BeastInstance)
 
-const COLUMNS := 3
 const TEAM_MARK := "In your team"
-## Added to the roster tile height: a collection tile can carry a wrapped detail line (species and
-## level) plus the team mark, and a Button does not grow for its children.
-const TILE_EXTRA_HEIGHT := 28
+
+## Tiles per row. Set the options before [method show_beasts].
+var columns := 3
+## Whether every tile names the sex of its beast.
+var show_sex := false
+## Added to the roster tile height: a tile can carry a wrapped detail line (species and level) plus
+## marks below it, and a Button does not grow for its children.
+var tile_extra_height := 28
 
 var _beasts: Array[BeastInstance] = []
 var _team: Array = []
 var _shown: Array[BeastInstance] = []
 ## Beast id -> RosterTile.
 var _tiles := {}
-var _selected_id := 0
+var _selected_ids: Array[int] = []
+## Beast id -> why it cannot be picked.
+var _blocked := {}
 var _sort := OptionButton.new()
 var _grid := GridContainer.new()
 var _empty := Label.new()
@@ -45,7 +52,6 @@ func _init() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_grid.columns = COLUMNS
 	scroll.add_child(_grid)
 	add_child(scroll)
 
@@ -60,9 +66,24 @@ func show_beasts(beasts: Array[BeastInstance], team: Array) -> void:
 
 ## Presses in the tile of [param beast_id]; 0 = no tile.
 func select(beast_id: int) -> void:
-	_selected_id = beast_id
+	select_all([beast_id])
+
+
+## Presses in exactly the tiles of [param beast_ids].
+func select_all(beast_ids: Array[int]) -> void:
+	_selected_ids = beast_ids.duplicate()
 	for id: int in _tiles:
-		(_tiles[id] as RosterTile).set_pressed_no_signal(id == beast_id)
+		(_tiles[id] as RosterTile).set_pressed_no_signal(_selected_ids.has(id))
+
+
+## Dims the beasts in [param reasons] (beast id -> reason) and shows their reason; all others can
+## be picked.
+func set_blocked(reasons: Dictionary) -> void:
+	_blocked = reasons.duplicate()
+	for id: int in _tiles:
+		var reason: String = _blocked.get(id, "")
+		(_tiles[id] as RosterTile).set_note(reason)
+		(_tiles[id] as RosterTile).set_available(reason.is_empty())
 
 
 ## The beasts in the order they are shown.
@@ -87,16 +108,20 @@ func _rebuild() -> void:
 		_grid.remove_child(tile)
 		tile.queue_free()
 	_tiles.clear()
+	_grid.columns = columns
 	_shown = CollectionSort.sorted(_beasts, _sort.selected as CollectionSort.Order)
 	for beast in _shown:
 		var tile := RosterTile.new()
 		tile.setup_beast(beast)
-		tile.custom_minimum_size.y = RosterTile.SIZE.y + TILE_EXTRA_HEIGHT
+		tile.custom_minimum_size.y = RosterTile.SIZE.y + tile_extra_height
 		tile.toggle_mode = true
+		if show_sex:
+			tile.add_detail_line(Sex.display_name(beast.sex))
 		if _team.has(beast.id):
 			tile.add_detail_line(TEAM_MARK)
 		tile.pressed.connect(func() -> void: beast_selected.emit(beast))
 		_grid.add_child(tile)
 		_tiles[beast.id] = tile
 	_empty.visible = _shown.is_empty()
-	select(_selected_id)
+	select_all(_selected_ids)
+	set_blocked(_blocked)

@@ -17,6 +17,7 @@ var beast: BeastInstance
 
 var _title: Label
 var _detail: Label
+var _note := ""
 
 
 func setup_species(tile_species: BeastSpeciesData) -> void:
@@ -43,6 +44,15 @@ func setup_text(title: String, detail: String) -> void:
 ## Adds [param line] below the detail line (e.g. the team mark of the collection screen).
 func add_detail_line(line: String) -> void:
 	_detail.text += "\n" + line
+
+
+## Shows [param note] as the last line, in place of the previous note; "" removes it.
+func set_note(note: String) -> void:
+	if not _note.is_empty():
+		_detail.text = _detail.text.trim_suffix("\n" + _note)
+	_note = note
+	if not note.is_empty():
+		_detail.text += "\n" + note
 
 
 ## Whether the tile can be picked; an unavailable tile is disabled and dimmed.

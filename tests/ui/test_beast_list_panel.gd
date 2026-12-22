@@ -63,3 +63,30 @@ func test_an_empty_collection_shows_the_note() -> void:
 	_panel.show_beasts(none, [])
 	assert_true(_panel.is_empty_note_visible())
 	assert_eq(_panel.get_shown_beasts().size(), 0)
+
+
+func test_blocked_beasts_are_dimmed_and_say_why() -> void:
+	_panel.set_blocked({3: "Same sex"})
+	assert_true(_panel.get_tile(3).disabled)
+	assert_string_ends_with(_panel.get_tile(3).get_detail(), "\nSame sex")
+	assert_false(_panel.get_tile(2).disabled)
+	_panel.get_sort_picker().select(CollectionSort.Order.SPECIES)
+	_panel.get_sort_picker().item_selected.emit(CollectionSort.Order.SPECIES)
+	assert_true(_panel.get_tile(3).disabled, "also after sorting")
+	_panel.set_blocked({})
+	assert_false(_panel.get_tile(3).disabled)
+	assert_false(_panel.get_tile(3).get_detail().contains("Same sex"))
+
+
+func test_several_beasts_can_be_pressed_in() -> void:
+	_panel.select_all([1, 3])
+	assert_true(_panel.get_tile(1).button_pressed)
+	assert_true(_panel.get_tile(3).button_pressed)
+	assert_false(_panel.get_tile(2).button_pressed)
+
+
+func test_the_sex_is_shown_when_asked() -> void:
+	assert_false(_panel.get_tile(2).get_detail().contains("Genderless"))
+	_panel.show_sex = true
+	_panel.show_beasts(_save.collection.get_beasts(), [])
+	assert_string_contains(_panel.get_tile(2).get_detail(), "Genderless")
