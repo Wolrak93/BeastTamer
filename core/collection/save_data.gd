@@ -4,7 +4,7 @@ extends RefCounted
 ## the raw entries of beasts that could not be loaded, which are written back unchanged.
 
 ## Format version of new saves; SaveSerializer refuses newer ones.
-const SCHEMA_VERSION := 1
+const SCHEMA_VERSION := 2
 
 ## Unix time of the new game.
 var created_at := 0
@@ -15,6 +15,9 @@ var collection := Collection.new()
 var team: Array[int] = []
 ## Raw entries of beasts that could not be loaded (unknown species, bad or taken id).
 var unloaded_beasts: Array[Dictionary] = []
+## Loaded from an older schema version and not written since. Not saved; GameSession writes such a
+## save once after opening it, so its randomly drawn values are drawn only once.
+var migrated := false
 
 
 ## The highest level in the collection; 0 when it is empty.

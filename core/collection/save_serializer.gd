@@ -23,13 +23,15 @@ static func to_data(save: SaveData) -> Dictionary:
 ## The save stored in [param data], or null when it is not a save this version can read: not a
 ## Dictionary, a schema version that is missing, below 1 or newer than SaveData.SCHEMA_VERSION, or
 ## no list of beasts. Beasts that cannot be loaded are kept raw; every problem adds a line to
-## [param warnings].
+## [param warnings]. A version 1 save is upgraded first (SaveMigration). [param rng] draws values an
+## old or damaged save lacks (null = a new one).
 static func from_data(
 	data: Variant,
 	species_by_id: Dictionary,
 	stat_config: StatConfig,
 	xp_config: XpConfig,
 	warnings: Array[String],
+	rng: RandomNumberGenerator = null,
 ) -> SaveData:
 	if not data is Dictionary:
 		warnings.append("the save is not a dictionary")
@@ -42,12 +44,20 @@ static func from_data(
 	if not beasts is Array:
 		warnings.append("the save has no list of beasts")
 		return null
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var migrated := version < SaveData.SCHEMA_VERSION
+	if migrated:
+		data = SaveMigration.from_version_1(data, species_by_id, rng)
+		beasts = data["beasts"]
 	var save := SaveData.new()
+	save.migrated = migrated
 	save.created_at = BeastSerializer.to_int(data.get("created_at"), 0)
 	save.played_at = BeastSerializer.to_int(data.get("played_at"), 0)
 	save.collection = Collection.new(_next_id(data.get("next_id"), beasts))
 	for raw in beasts:
-		_load_beast(save, raw, species_by_id, stat_config, xp_config, warnings)
+		_load_beast(save, raw, species_by_id, stat_config, xp_config, warnings, rng)
 	_load_team(save, data.get("team", []), warnings)
 	return save
 
@@ -59,11 +69,14 @@ static func _load_beast(
 	stat_config: StatConfig,
 	xp_config: XpConfig,
 	warnings: Array[String],
+	rng: RandomNumberGenerator,
 ) -> void:
 	if not raw is Dictionary:
 		warnings.append("a beast entry is not a dictionary and is dropped")
 		return
-	var beast := BeastSerializer.from_data(raw, species_by_id, stat_config, xp_config, warnings)
+	var beast := BeastSerializer.from_data(
+		raw, species_by_id, stat_config, xp_config, warnings, rng
+	)
 	if beast != null and save.collection.add(beast) == 0:
 		warnings.append("beast %d: the id is already taken" % beast.id)
 		beast = null

@@ -121,10 +121,12 @@ func save() -> bool:
 	return error == OK
 
 
-func _open(slot: int, save: SaveData) -> void:
+func _open(slot: int, opened: SaveData) -> void:
 	active_slot = slot
-	save_data = save
+	save_data = opened
 	battle_setup = null
+	if opened.migrated and save():
+		opened.migrated = false
 	go_to_team_select()
 
 
