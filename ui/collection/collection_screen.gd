@@ -117,8 +117,13 @@ func _build() -> void:
 	add_child(_confirm)
 
 
-func _build_right_column() -> VBoxContainer:
+## The details and debug tools; they scroll when the window is too low, so "Back" stays visible.
+func _build_right_column() -> ScrollContainer:
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var column := VBoxContainer.new()
+	scroll.add_child(column)
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 24)
 	_detail.setup(_stat_config, _xp_config)
@@ -131,7 +136,7 @@ func _build_right_column() -> VBoxContainer:
 		_debug.setup(_roster)
 		_debug.create_requested.connect(_on_create_requested)
 		column.add_child(_debug)
-	return column
+	return scroll
 
 
 ## Shows [param beast] (null = none) in the details and the allele view, pressed in, in the list.
