@@ -123,11 +123,14 @@ func show_result(winner: int, player_team: int, fight_seconds: float) -> void:
 	_result.show_result(winner, player_team, fight_seconds)
 
 
-## The XP of the own beasts on the result panel (see BattleResultPanel.show_rewards).
+## The XP of the own beasts and the coins on the result panel (see BattleResultPanel.show_rewards).
 func show_rewards(
-	beasts: Array[BeastInstance], results: Array[LevelUpResult], xp_config: XpConfig
+	beasts: Array[BeastInstance],
+	results: Array[LevelUpResult],
+	xp_config: XpConfig,
+	coins: int = 0,
 ) -> void:
-	_result.show_rewards(beasts, results, xp_config)
+	_result.show_rewards(beasts, results, xp_config, coins)
 
 
 func get_result_panel() -> BattleResultPanel:

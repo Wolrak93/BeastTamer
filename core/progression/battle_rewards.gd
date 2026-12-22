@@ -1,8 +1,9 @@
 class_name BattleRewards
 extends RefCounted
-## The XP after a battle (Individual beasts spec §5.2, §7.2): which own beasts get XP, which
-## enemies were defeated, and the award itself. Every own beast that took part gets its full XP,
-## knocked out or not; enemies never get XP, training dummies neither get nor give any.
+## The rewards of a battle (Individual beasts spec §5.2, §7.2): which own beasts get XP, which
+## enemies were defeated, the award itself and the coins (Obtaining beasts spec §5). Every own beast
+## that took part gets its full XP, knocked out or not; enemies never get XP, training dummies
+## neither get nor give any.
 
 
 ## The beasts of [param team] in the resolved [param setup] that [param collection] holds, in
@@ -48,3 +49,13 @@ static func award(
 		var xp := XpRules.battle_xp(beast.level, defeated, won, xp_config)
 		results.append(Progression.award(beast, xp, stat_config, xp_config))
 	return results
+
+
+## The coins for a battle against a trainer (Obtaining beasts spec §5): only a win pays, for every
+## level in [param defeated].
+static func coins(defeated: Array[int], won: bool, economy: EconomyConfig) -> int:
+	var total := 0
+	if won:
+		for level in defeated:
+			total += level * economy.coins_per_level
+	return total

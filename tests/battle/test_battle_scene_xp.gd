@@ -141,3 +141,23 @@ func test_a_restart_after_the_xp_fights_at_the_new_level() -> void:
 	for actor in manager.get_actors():
 		if actor.state.team == 0:
 			assert_eq(actor.state.stats.level, beast.level)
+
+
+func test_a_win_pays_coins_saves_and_shows_them() -> void:
+	var before := GameSession.save_data.inventory.get_coins()
+	var scene := await _spawn(_setup(5))
+	_end(scene, 1, 0)
+	assert_eq(GameSession.save_data.inventory.get_coins(), before + 50)
+	assert_eq(GameSession.slots.load_save(1).inventory.get_coins(), before + 50, "saved")
+	assert_string_contains(_hud(scene).get_result_panel().get_reward_text(), "+50 coins")
+
+
+func test_a_loss_and_a_draw_pay_nothing() -> void:
+	var before := GameSession.save_data.inventory.get_coins()
+	for winner: int in [1, BattleRules.DRAW]:
+		var scene := await _spawn(_setup(5))
+		for actor in (scene.get_node("BattleManager") as BattleManager).get_actors():
+			actor.state.apply_damage(999999)
+		_end(scene, 0, winner)
+		assert_false(_hud(scene).get_result_panel().get_reward_text().contains("coins"))
+	assert_eq(GameSession.save_data.inventory.get_coins(), before)

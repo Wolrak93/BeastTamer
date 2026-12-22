@@ -11,8 +11,9 @@ extends Node3D
 ## Debug controls: T = cycle all trainers' difficulty (off / easy / normal / hard),
 ## Enter = restart (same beasts), Esc = team select.
 ##
-## At the end of a battle with individual beasts the player's beasts get their XP (BattleRewards),
-## the save is written and the result panel shows the XP (Individual beasts spec §7.2).
+## At the end of a battle with individual beasts the player's beasts get their XP and a win pays
+## coins (BattleRewards), the save is written and the result panel shows both (Individual beasts
+## spec §7.2, Obtaining beasts spec §5).
 
 ## Trainer difficulties for T (data/trainers/<id>.tres); "" = no trainer orders.
 const TRAINER_LEVELS := ["", "easy", "normal", "hard"]
@@ -157,14 +158,15 @@ func _on_battle_ended(winner: int) -> void:
 	for trainer in _trainers:
 		trainer.enabled = false
 	_hud.show_result(winner, _player_team, _manager.get_fight_time())
-	_award_xp(winner)
+	_award(winner)
 
 
-## Gives the player's beasts their XP (spec §5.2), saves when there was any (spec §6.5) and
-## shows the XP rows.
+## Gives the player's beasts their XP (spec §5.2) and the player the coins of a win, saves when
+## there was any (spec §6.5) and shows both.
 ## Only beasts of the loaded save's collection get XP: nothing in AI-vs-AI battles, without a
 ## save, or for members without a collection beast (data/battles setups, throw-away instances).
-func _award_xp(winner: int) -> void:
+## Without any such beast there are no coins either.
+func _award(winner: int) -> void:
 	var session := _session()
 	if _player_team < 0 or session == null or session.save_data == null:
 		return
@@ -178,9 +180,11 @@ func _award_xp(winner: int) -> void:
 	var defeated := BattleRewards.defeated_levels(states, _player_team)
 	var won := winner == _player_team
 	var results := BattleRewards.award(beasts, defeated, won, _stat_config, _xp_config)
+	var coins := BattleRewards.coins(defeated, won, load(EconomyConfig.PATH) as EconomyConfig)
+	session.save_data.inventory.earn(coins)
 	if not defeated.is_empty():
 		session.save()
-	_hud.show_rewards(beasts, results, _xp_config)
+	_hud.show_rewards(beasts, results, _xp_config, coins)
 
 
 ## Focus slow-motion resets itself when the scene leaves the tree (FocusController).
