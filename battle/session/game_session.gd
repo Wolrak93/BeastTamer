@@ -32,7 +32,7 @@ var slots: SaveSlots
 var active_slot := 0
 ## The loaded save of [member active_slot]; null when there is none.
 var save_data: SaveData
-## The wild area picked last; null = none yet.
+## The wild area picked or explored last; null = none yet.
 var wild_area: WildAreaData
 ## The scene [method leave_mage] leads back to.
 var _mage_return := COLLECTION_SCENE

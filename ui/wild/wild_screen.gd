@@ -187,8 +187,8 @@ func _show_picked(area: WildAreaData) -> void:
 		(_cards[id] as WildAreaCard).set_pressed_no_signal(id == area.id)
 
 
-## Remembers the area for the next visit. Only the player's own pick: the area picked at first
-## keeps following the team's level.
+## Remembers the area for the next visit, as exploring does. Until then the area picked at first
+## follows the team's level.
 func _on_card_pressed(area: WildAreaData) -> void:
 	_show_picked(area)
 	var session := _session()

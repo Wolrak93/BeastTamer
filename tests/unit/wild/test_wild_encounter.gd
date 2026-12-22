@@ -145,3 +145,14 @@ func test_why_a_team_cannot_go() -> void:
 	assert_string_contains(WildEncounter.team_problem(own), "needs 4 abilities")
 	own[0].loadout.clear()
 	assert_eq(WildEncounter.team_problem(own), "", "the default loadout")
+
+
+func test_the_own_beasts_are_never_changed() -> void:
+	var own := _own([10, 12])
+	for beast in own:
+		beast.genome = Genome.new()
+		beast.id = 7
+	var before := own.map(BeastSerializer.to_data)
+	var wild := _roll(own)
+	WildEncounter.to_battle_setup(_area, own, wild, null).resolved()
+	assert_eq(own.map(BeastSerializer.to_data), before)

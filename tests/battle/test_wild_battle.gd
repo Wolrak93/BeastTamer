@@ -95,6 +95,16 @@ func test_no_wild_battle_without_a_team_or_a_save() -> void:
 	assert_eq(_targets, [])
 
 
+func test_a_team_with_an_empty_slot_meets_one_beast() -> void:
+	GameSession.save_data.team.assign([0, 2])
+	for i in 10:
+		assert_true(GameSession.start_wild_battle(FOREST))
+		var teams := GameSession.replay_setup.teams
+		assert_eq(teams[0].members.size(), 1)
+		assert_same(teams[0].members[0].beast, GameSession.save_data.collection.find(2))
+		assert_eq(teams[1].members.size(), 1)
+
+
 func test_a_win_gives_xp_but_no_coins() -> void:
 	var beast := GameSession.save_data.collection.find(1)
 	var before := beast.xp
@@ -127,6 +137,31 @@ func test_leaving_returns_to_the_wild_areas() -> void:
 	button.pressed.emit()
 	assert_eq(_targets.back(), GameSession.WILD_SCENE)
 	assert_same(GameSession.wild_area, FOREST, "the area stays picked")
+
+
+func _press(action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	Input.parse_input_event(event)
+	await wait_process_frames(2)
+
+
+func test_enter_meets_new_beasts() -> void:
+	GameSession.start_wild_battle(FOREST)
+	var first := _wild_beasts(GameSession.replay_setup)
+	await _spawn()
+	await _press("debug_restart")
+	assert_eq(_targets, [GameSession.BATTLE_SCENE, GameSession.BATTLE_SCENE])
+	for beast: BeastInstance in _wild_beasts(GameSession.replay_setup):
+		assert_false(first.has(beast))
+
+
+func test_esc_returns_to_the_wild_areas() -> void:
+	GameSession.start_wild_battle(FOREST)
+	await _spawn()
+	await _press("leave_battle")
+	assert_eq(_targets, [GameSession.BATTLE_SCENE, GameSession.WILD_SCENE])
 
 
 func test_closing_the_save_forgets_the_area() -> void:
