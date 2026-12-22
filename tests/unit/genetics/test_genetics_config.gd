@@ -45,3 +45,14 @@ func test_the_special_colour_must_be_reachable() -> void:
 	assert_eq(DataValidator.validate_genetics_config(config).size(), 1)
 	config.special_colour_min = 0
 	assert_eq(DataValidator.validate_genetics_config(config).size(), 1, "every beast is special")
+
+
+func test_egg_start_values_and_limits() -> void:
+	var config := GeneticsConfig.new()
+	assert_eq(config.incubation_seconds, 3600)
+	assert_eq(config.child_level, 1)
+	config.incubation_seconds = -1
+	assert_eq(DataValidator.validate_genetics_config(config).size(), 1)
+	config.incubation_seconds = 0
+	config.child_level = 0
+	assert_eq(DataValidator.validate_genetics_config(config).size(), 1)

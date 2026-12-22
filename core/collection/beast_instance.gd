@@ -61,15 +61,29 @@ static func create(
 	assert(
 		beast_level >= StatFormula.MIN_LEVEL and beast_level <= StatFormula.MAX_LEVEL, "level 1-256"
 	)
+	var chances := genetics if genetics != null else GeneticsConfig.new()
+	var random_genome := Genome.random(rng, {}, chances.wild_broken_chance)
+	if not wild:
+		random_genome.mend_defective_genes()
+	var beast := of_genome(beast_species, beast_level, random_genome, config, xp_config)
+	beast.sex = Sex.random(beast_species, rng)
+	return beast
+
+
+## A beast with [param beast_genome] (not copied) and the XP, automatic training and default loadout
+## of a new beast at [param beast_level]. The caller sets its sex and ancestors.
+static func of_genome(
+	beast_species: BeastSpeciesData,
+	beast_level: int,
+	beast_genome: Genome,
+	config: StatConfig,
+	xp_config: XpConfig,
+) -> BeastInstance:
 	var beast := BeastInstance.new()
 	beast.species = beast_species
+	beast.genome = beast_genome
 	beast.level = beast_level
 	beast.xp = XpRules.total_xp(beast_level, xp_config)
-	var chances := genetics if genetics != null else GeneticsConfig.new()
-	beast.genome = Genome.random(rng, {}, chances.wild_broken_chance)
-	if not wild:
-		beast.genome.mend_defective_genes()
-	beast.sex = Sex.random(beast_species, rng)
 	if not beast_species.ability_pool.is_empty():
 		beast.loadout.assign(beast_species.specials)
 	TrainingRules.apply_automatic(beast, config)
