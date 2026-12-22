@@ -6,14 +6,12 @@ extends RefCounted
 
 ## Makes [param mother] and [param father] the parents of [param child] and their parents its
 ## grandparents.
-static func set_parents(
-	child: BeastInstance, mother: BeastInstance, father: BeastInstance
-) -> void:
+static func set_parents(child: BeastInstance, mother: BeastInstance, father: BeastInstance) -> void:
 	child.mother_id = mother.id
 	child.father_id = father.id
-	child.grandparent_ids = [
-		mother.mother_id, mother.father_id, father.mother_id, father.father_id
-	] as Array[int]
+	child.grandparent_ids = (
+		[mother.mother_id, mother.father_id, father.mother_id, father.father_id] as Array[int]
+	)
 
 
 ## Whether the sets of own id, parents and grandparents of the two beasts overlap: up to aunts,

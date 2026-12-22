@@ -24,9 +24,7 @@ func _uniform(
 		var genes: Array[Gene] = []
 		for i in int(layout[id]):
 			genes.append(
-				Gene.new(
-					Allele.new(active, active_broken), Allele.new(recessive, recessive_broken)
-				)
+				Gene.new(Allele.new(active, active_broken), Allele.new(recessive, recessive_broken))
 			)
 		genome.set_group(id, genes)
 	return genome

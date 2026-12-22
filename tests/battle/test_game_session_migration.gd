@@ -2,6 +2,7 @@ extends GutTest
 ## Tests that GameSession writes a schema version 1 save once after opening it (Breeding spec §8.2).
 
 const Fx = preload("res://tests/helpers/fixtures.gd")
+const OldSaves = preload("res://tests/helpers/old_saves.gd")
 
 var _dir := ""
 var _original_slots: SaveSlots
@@ -16,7 +17,7 @@ func before_each() -> void:
 	GameSession.slots.warning_sink = func(_text: String) -> void: pass
 	GameSession.scene_changer = func(_path: String) -> void: pass
 	var save := Fx.save_of(["glutschwinge", "dornranke", "aschmotte"], [1, 2])
-	GameSession.slots.store.write(1, Fx.as_version_1(SaveSerializer.to_data(save)))
+	GameSession.slots.store.write(1, OldSaves.as_version_1(SaveSerializer.to_data(save)))
 
 
 func after_each() -> void:

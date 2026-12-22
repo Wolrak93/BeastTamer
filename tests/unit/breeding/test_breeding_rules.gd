@@ -67,8 +67,15 @@ func test_the_first_failing_reason_is_returned() -> void:
 
 func test_mother_of() -> void:
 	# [sex of the first, sex of the second, whether the first is the mother]
-	for row: Array in [[F, M, true], [M, F, false], [F, N, true], [N, F, false],
-		[M, N, false], [N, M, true], [N, N, true]]:
+	for row: Array in [
+		[F, M, true],
+		[M, F, false],
+		[F, N, true],
+		[N, F, false],
+		[M, N, false],
+		[N, M, true],
+		[N, N, true]
+	]:
 		var first := _beast(1, row[0])
 		var second := _beast(2, row[1])
 		var expected := first if row[2] else second

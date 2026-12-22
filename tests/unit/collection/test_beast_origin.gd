@@ -63,7 +63,5 @@ func test_starters_use_the_config() -> void:
 func test_enemy_instances_use_the_config() -> void:
 	var setup := Fx.battle_setup([Fx.team_setup(1), Fx.team_setup(1)])
 	setup.individual_beasts = true
-	var resolved := setup.resolved(
-		[], _rng(), StatConfig.new(), XpConfig.new(), _config(1.0)
-	)
+	var resolved := setup.resolved([], _rng(), StatConfig.new(), XpConfig.new(), _config(1.0))
 	assert_eq(_broken_share(resolved.teams[1].members[0].beast), 1.0)

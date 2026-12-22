@@ -2,6 +2,7 @@ extends GutTest
 ## Tests for loading schema version 1 saves (Breeding spec §8.2).
 
 const Fx = preload("res://tests/helpers/fixtures.gd")
+const OldSaves = preload("res://tests/helpers/old_saves.gd")
 
 var _species_by_id := {}
 var _warnings: Array[String] = []
@@ -16,7 +17,7 @@ func before_each() -> void:
 
 func _old_data() -> Dictionary:
 	var save := Fx.save_of(["glutschwinge", "felsbrecher", "dornranke"], [2, 1], 30)
-	return Fx.json_round_trip(Fx.as_version_1(SaveSerializer.to_data(save)))
+	return Fx.json_round_trip(OldSaves.as_version_1(SaveSerializer.to_data(save)))
 
 
 func _load(data: Dictionary) -> SaveData:
