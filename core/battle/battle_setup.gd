@@ -117,7 +117,11 @@ static func _team_lineup(team: TeamSetup) -> Array:
 			_make_dummy(copy, member.dummy_type)
 		if member.beast != null:
 			var beast := member.beast
-			lineup.append(Combatant.new(copy, beast.level, beast.get_ivs(), beast.training))
+			lineup.append(
+				Combatant.new(
+					copy, beast.level, beast.get_ivs(), beast.training, beast.get_defects()
+				)
+			)
 		else:
 			lineup.append(Combatant.new(copy, member.level))
 	return lineup

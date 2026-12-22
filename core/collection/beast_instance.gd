@@ -81,6 +81,11 @@ func get_ivs() -> Array[int]:
 	return genome.get_ivs()
 
 
+## The defective genes per stat, in Stat.Type order: more than 0 = an ailment (Breeding spec §5).
+func get_defects() -> Array[int]:
+	return genome.get_stat_defects()
+
+
 func get_display_name() -> String:
 	return nickname if not nickname.is_empty() else species.display_name
 

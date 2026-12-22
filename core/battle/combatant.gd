@@ -1,8 +1,8 @@
 class_name Combatant
 extends RefCounted
 ## One beast of a battle line-up (BattleSetup.get_lineups, BattleManager.setup): the battle copy
-## of its species, its level (Combat model v2 spec §8.2), and its IVs and training (Individual
-## beasts spec §7.1).
+## of its species, its level (Combat model v2 spec §8.2), its IVs and training (Individual beasts
+## spec §7.1) and its defective genes (Breeding spec §5).
 
 var species: BeastSpeciesData
 ## 1–256; 0 = StatConfig.default_level.
@@ -11,16 +11,20 @@ var level: int
 var ivs: Array[int] = []
 ## One training value per Stat.Type; empty = StatConfig.training_placeholder.
 var training: Array[int] = []
+## Defective genes per Stat.Type (Breeding spec §5); empty = none.
+var defects: Array[int] = []
 
 
-## [param beast_ivs] and [param beast_training] are copied.
+## [param beast_ivs], [param beast_training] and [param beast_defects] are copied.
 func _init(
 	beast: BeastSpeciesData,
 	beast_level: int = 0,
 	beast_ivs: Array[int] = [],
 	beast_training: Array[int] = [],
+	beast_defects: Array[int] = [],
 ) -> void:
 	species = beast
 	level = beast_level
 	ivs = beast_ivs.duplicate()
 	training = beast_training.duplicate()
+	defects = beast_defects.duplicate()

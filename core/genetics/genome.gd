@@ -93,3 +93,11 @@ func get_ivs() -> Array[int]:
 	for stat in Stat.all():
 		ivs.append(get_iv(stat))
 	return ivs
+
+
+## The number of defective genes per stat, in Stat.Type order (Breeding spec §5).
+func get_stat_defects() -> Array[int]:
+	var defects: Array[int] = []
+	for stat in Stat.all():
+		defects.append(count_defective(GeneGroups.stat_group(stat)))
+	return defects
