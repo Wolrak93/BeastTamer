@@ -140,6 +140,15 @@ static func validate_xp_config(config: XpConfig) -> Array[String]:
 	return errors
 
 
+static func validate_genetics_config(config: GeneticsConfig) -> Array[String]:
+	var errors: Array[String] = []
+	for field in ["mutation_chance", "wild_broken_chance"]:
+		var chance := float(config.get(field))
+		if chance < 0.0 or chance > 1.0:
+			errors.append("GeneticsConfig: %s must be between 0 and 1" % field)
+	return errors
+
+
 static func validate_trainer_profile(profile: TrainerProfile) -> Array[String]:
 	var errors: Array[String] = []
 	var label := "TrainerProfile '%s'" % profile.id
