@@ -9,16 +9,26 @@ var _groups: Dictionary = {}
 
 
 ## A genome whose groups of [param layout] (group id -> gene count; empty =
-## GeneGroups.layout()) are filled with random genes (spec §3.3).
-static func random(rng: RandomNumberGenerator, layout: Dictionary = {}) -> Genome:
+## GeneGroups.layout()) are filled with random genes (spec §3.3); each allele is broken with
+## [param broken_chance] (Breeding spec §4.4).
+static func random(
+	rng: RandomNumberGenerator, layout: Dictionary = {}, broken_chance: float = 0.0
+) -> Genome:
 	var groups := layout if not layout.is_empty() else GeneGroups.layout()
 	var genome := Genome.new()
 	for id: StringName in groups:
-		var genes: Array[Gene] = []
-		for i in int(groups[id]):
-			genes.append(Gene.random(rng))
-		genome.set_group(id, genes)
+		genome.set_group(id, random_genes(rng, int(groups[id]), broken_chance))
 	return genome
+
+
+## [param count] random genes for one group.
+static func random_genes(
+	rng: RandomNumberGenerator, count: int, broken_chance: float = 0.0
+) -> Array[Gene]:
+	var genes: Array[Gene] = []
+	for i in count:
+		genes.append(Gene.random(rng, broken_chance))
+	return genes
 
 
 ## Sets the genes of group [param id]; the genome keeps its own array (the genes are shared).
