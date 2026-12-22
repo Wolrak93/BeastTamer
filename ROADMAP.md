@@ -11,6 +11,7 @@ Design specs:
 - Cycle 2: `docs/superpowers/specs/2026-12-18-team-building-design.md`
 - Cycle 3.1: `docs/superpowers/specs/2026-12-19-combat-model-v2-design.md`
 - Cycle 3.2: `docs/superpowers/specs/2026-12-20-individual-beasts-design.md`
+- Cycle 3.3: `docs/superpowers/specs/2026-12-22-breeding-design.md`
 
 ## Development Cycles
 
@@ -67,10 +68,15 @@ Split into four sub-projects, each with its own spec and plan.
 * [x] Collection screen — details, focus, rename, release; generator and allele view in debug builds
 * [x] Progression balancing — balance runs with random genomes, at level 5 and with a level gap
 
-#### 3.3 Breeding (spec to be written)
+#### 3.3 Breeding (spec: `docs/superpowers/specs/2026-12-22-breeding-design.md`)
 
-* [ ] Gene inheritance and recombination: stats, size, colour tone / shininess
-* [ ] Gene defects that accumulate when relatives are bred
+* [ ] Inheritance — size and colour genes, sex, breeding groups, inheritance with mutation, kinship,
+  save format for sex and ancestry, loading of old saves
+* [ ] Ailments — a gene with two broken alleles weakens its stat, shown in the collection
+* [ ] Beast appearance — model size, special colour per species, portrait in the collection
+* [ ] Eggs — laying and hatching (1 hour real time), bound parents, saving of eggs
+* [ ] Breeding screen — pick a pair, kinship warning, eggs and hatching
+* [ ] Breeding balancing — simulated breeding lines, balance runs with ailments
 
 #### 3.4 Obtaining beasts (spec to be written)
 
@@ -84,8 +90,7 @@ Split into four sub-projects, each with its own spec and plan.
 
 ## Open Questions
 
-- Cycle 3.3–3.4 details: broken genes and their effect, size/colour genes, seal stones (brainstorm per
-  sub-project)
+- Cycle 3.4 details: seal stones, wild encounters (brainstorm for the sub-project)
 - Final type values (playtest-driven)
 - Early level lead: at level 5 one level ahead wins 80 % and three levels win every battle, while a win
   gives 3–4 levels (`docs/balance.md`, 2026-12-22; levers listed there, none applied)
