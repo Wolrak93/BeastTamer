@@ -5,6 +5,13 @@ extends RefCounted
 ## Why a pair cannot breed, in the order of the checks; NONE = the pair is valid.
 enum Problem { NONE, SAME_BEAST, BOUND, NO_COMMON_GROUP, SAME_SEX }
 
+const _REASONS := {
+	Problem.SAME_BEAST: "Same beast",
+	Problem.BOUND: "Has an egg",
+	Problem.NO_COMMON_GROUP: "No shared group",
+	Problem.SAME_SEX: "Same sex",
+}
+
 
 ## The first problem of the pair. [param bound_ids]: the parents of eggs that have not hatched.
 static func check(
@@ -38,3 +45,8 @@ static func can_mix(first: BeastSpeciesData, second: BeastSpeciesData) -> bool:
 			if type.breeding_group == other.breeding_group:
 				return true
 	return false
+
+
+## A short reason for the player; "" for NONE.
+static func describe(problem: Problem) -> String:
+	return _REASONS.get(problem, "")

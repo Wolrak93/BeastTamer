@@ -3,12 +3,8 @@ extends Control
 ## The collection screen (Individual beasts spec §8.4): the own beasts on the left, the selected
 ## beast's details on the right, the debug tools below them in debug builds. The only place
 ## that changes the collection here: every change (name, focus, release, generator) is
-## autosaved (§6.5). "Back (Esc)" returns to the team select.
+## autosaved (§6.5). "Breeding" opens the breeding screen, "Back (Esc)" returns to the team select.
 
-## Node path of the GameSession autoload (see BattleScene.SESSION_PATH).
-const SESSION_PATH := "/root/GameSession"
-## Its player team sets the team size of an unsaved starter collection.
-const DEFAULT_SETUP := "res://data/battles/default.tres"
 const BACKGROUND := Color(0.1, 0.11, 0.14)
 const MARGIN := 16
 
@@ -27,6 +23,7 @@ var _list := BeastListPanel.new()
 var _detail := BeastDetailPanel.new()
 var _debug: DebugPanel
 var _back := Button.new()
+var _breeding := Button.new()
 var _confirm := ConfirmationDialog.new()
 
 
@@ -35,7 +32,7 @@ func _ready() -> void:
 	_stat_config = load(BeastActor.STAT_CONFIG_PATH) as StatConfig
 	_xp_config = load(XpConfig.PATH) as XpConfig
 	_genetics = load(GeneticsConfig.PATH) as GeneticsConfig
-	_save = _load_save()
+	_save = ActiveSave.of(self, _roster, _stat_config, _xp_config, _genetics)
 	_build()
 	_refresh_list()
 	var shown := _list.get_shown_beasts()
@@ -65,27 +62,16 @@ func get_back_button() -> Button:
 	return _back
 
 
+func get_breeding_button() -> Button:
+	return _breeding
+
+
 func get_confirm_dialog() -> ConfirmationDialog:
 	return _confirm
 
 
 func get_selected_beast() -> BeastInstance:
 	return _selected
-
-
-## The active save, or (started without one, e.g. from the editor) a starter collection that is
-## never saved.
-func _load_save() -> SaveData:
-	var session := get_node_or_null(SESSION_PATH)
-	if session != null and session.save_data != null:
-		return session.save_data
-	var setup := load(DEFAULT_SETUP) as BattleSetup
-	var team_size := setup.teams[maxi(setup.get_player_team(), 0)].members.size()
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
-	return StarterCollection.create_save(
-		_roster, team_size, 0, rng, _stat_config, _xp_config, _genetics
-	)
 
 
 func _build() -> void:
@@ -109,10 +95,16 @@ func _build() -> void:
 	columns.add_child(_list)
 	columns.add_child(_build_right_column())
 	page.add_child(columns)
+	var buttons := HBoxContainer.new()
+	_breeding.text = "Breeding"
+	_breeding.pressed.connect(_on_breeding)
 	_back.text = "Back (Esc)"
-	_back.focus_mode = Control.FOCUS_NONE
 	_back.pressed.connect(_on_back)
-	page.add_child(_back)
+	for button: Button in [_breeding, _back]:
+		button.focus_mode = Control.FOCUS_NONE
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		buttons.add_child(button)
+	page.add_child(buttons)
 	_confirm.confirmed.connect(_on_release_confirmed)
 	add_child(_confirm)
 
@@ -135,12 +127,15 @@ func _build_right_column() -> ScrollContainer:
 		_debug = DebugPanel.new()
 		_debug.setup(_roster)
 		_debug.create_requested.connect(_on_create_requested)
+		_debug.finish_eggs_requested.connect(_on_finish_eggs)
 		column.add_child(_debug)
 	return scroll
 
 
 ## Shows [param beast] (null = none) in the details and the allele view, pressed in, in the list.
 func _select(beast: BeastInstance) -> void:
+	# Confirms a name still being typed first: the new details may name that beast as a parent.
+	_detail.get_name_edit().release_focus()
 	_selected = beast
 	_list.select(beast.id if beast != null else 0)
 	if beast == null:
@@ -148,21 +143,18 @@ func _select(beast: BeastInstance) -> void:
 		if _debug != null:
 			_debug.clear_genome()
 		return
-	_detail.show_beast(beast, _save.is_in_team(beast.id), _save.is_bound(beast.id))
+	_detail.show_beast(
+		beast,
+		_save.is_in_team(beast.id),
+		_save.is_bound(beast.id),
+		Kinship.describe_parents(beast, _save.collection)
+	)
 	if _debug != null:
 		_debug.show_genome(beast)
 
 
 func _refresh_list() -> void:
 	_list.show_beasts(_save.collection.get_beasts(), _save.team)
-
-
-## Autosave (spec §6.5); nothing for the unsaved starter collection of a screen started
-## without a save.
-func _persist() -> void:
-	var session := get_node_or_null(SESSION_PATH)
-	if session != null and session.save_data == _save:
-		session.save()
 
 
 ## Applies a confirmed name to [param beast], the beast it was typed for. That beast may already be
@@ -176,7 +168,7 @@ func _on_name_confirmed(beast: BeastInstance, text: String) -> void:
 			_detail.get_name_edit().text = cleaned
 		return
 	beast.nickname = cleaned
-	_persist()
+	ActiveSave.persist(self, _save)
 	_refresh_list()
 	if beast == _selected:
 		_select(_selected)
@@ -186,7 +178,7 @@ func _on_focus_changed(stat: int) -> void:
 	if _selected == null or stat == _selected.focus:
 		return
 	_selected.set_focus(stat, _stat_config)
-	_persist()
+	ActiveSave.persist(self, _save)
 	_select(_selected)
 
 
@@ -203,7 +195,7 @@ func _on_release_confirmed() -> void:
 	_pending_release_id = 0
 	if id == 0 or not _save.release(id):
 		return
-	_persist()
+	ActiveSave.persist(self, _save)
 	_refresh_list()
 	var shown := _list.get_shown_beasts()
 	_select(shown[0] if not shown.is_empty() else null)
@@ -217,14 +209,30 @@ func _on_create_requested(species: BeastSpeciesData, level: int) -> void:
 		species, level, rng, _stat_config, _xp_config, _genetics, true
 	)
 	_save.collection.add(beast)
-	_persist()
+	ActiveSave.persist(self, _save)
 	_refresh_list()
 	_select(beast)
+
+
+func _on_finish_eggs() -> void:
+	if _save.eggs.is_empty():
+		return
+	for egg in _save.eggs:
+		egg.laid_at = 0
+	ActiveSave.persist(self, _save)
+
+
+func _on_breeding() -> void:
+	# See _on_back.
+	_detail.get_name_edit().release_focus()
+	var session := get_node_or_null(ActiveSave.SESSION_PATH)
+	if session != null:
+		session.go_to_breeding()
 
 
 func _on_back() -> void:
 	# A name still being typed is only confirmed when the field loses focus; do it before leaving.
 	_detail.get_name_edit().release_focus()
-	var session := get_node_or_null(SESSION_PATH)
+	var session := get_node_or_null(ActiveSave.SESSION_PATH)
 	if session != null:
 		session.go_to_team_select()

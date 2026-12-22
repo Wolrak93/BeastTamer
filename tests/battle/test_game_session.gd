@@ -39,3 +39,11 @@ func test_collection_drops_a_pending_replay() -> void:
 	assert_null(GameSession.replay_setup)
 	assert_eq(_targets, [GameSession.COLLECTION_SCENE])
 	assert_eq(GameSession.COLLECTION_SCENE, "res://ui/collection/collection_screen.tscn")
+
+
+func test_breeding_opens_its_scene() -> void:
+	GameSession.replay_setup = BattleSetup.new()
+	GameSession.go_to_breeding()
+	assert_null(GameSession.replay_setup)
+	assert_eq(_targets, [GameSession.BREEDING_SCENE])
+	assert_true(ResourceLoader.exists(GameSession.BREEDING_SCENE))
