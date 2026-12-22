@@ -3,7 +3,9 @@ extends Control
 ## Presents a newly hatched beast on top of the breeding screen (Breeding spec §9.1).
 
 const DIM := Color(0.0, 0.0, 0.0, 0.7)
-const WIDTH := 360
+const BACKGROUND := Color(0.15, 0.16, 0.2)
+const WIDTH := 460
+const IVS_PER_ROW := 3
 const INSET := 16
 
 var _summary := BeastSummary.new()
@@ -21,6 +23,11 @@ func _init() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
+	# Opaque, unlike the default panel: the screen below must not shine through.
+	var style := StyleBoxFlat.new()
+	style.bg_color = BACKGROUND
+	style.set_corner_radius_all(8)
+	panel.add_theme_stylebox_override("panel", style)
 	center.add_child(panel)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
@@ -35,6 +42,7 @@ func _init() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 22)
 	box.add_child(title)
+	_summary.set_ivs_per_row(IVS_PER_ROW)
 	box.add_child(_summary)
 	_close.text = "Continue (Esc)"
 	_close.focus_mode = Control.FOCUS_NONE

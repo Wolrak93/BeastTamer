@@ -134,6 +134,8 @@ func _build_right_column() -> ScrollContainer:
 
 ## Shows [param beast] (null = none) in the details and the allele view, pressed in, in the list.
 func _select(beast: BeastInstance) -> void:
+	# Confirms a name still being typed first: the new details may name that beast as a parent.
+	_detail.get_name_edit().release_focus()
 	_selected = beast
 	_list.select(beast.id if beast != null else 0)
 	if beast == null:
@@ -213,6 +215,8 @@ func _on_create_requested(species: BeastSpeciesData, level: int) -> void:
 
 
 func _on_finish_eggs() -> void:
+	if _save.eggs.is_empty():
+		return
 	for egg in _save.eggs:
 		egg.laid_at = 0
 	ActiveSave.persist(self, _save)

@@ -2,6 +2,7 @@ extends GutTest
 ## Tests for BreedingScreen: pick, breed, wait, hatch, autosave, navigation (Breeding spec §9.1).
 
 const Fx = preload("res://tests/helpers/fixtures.gd")
+const Genes = preload("res://tests/helpers/genes.gd")
 const SCENE := preload("res://ui/breeding/breeding_screen.tscn")
 const START := 100000
 
@@ -198,3 +199,15 @@ func test_everything_fits_small_windows() -> void:
 			var end := control.get_global_rect().end
 			assert_lte(end.x, window.x, "%s at %s" % [control.name, window])
 			assert_lte(end.y, window.y, "%s at %s" % [control.name, window])
+
+
+func test_the_dialog_fits_even_with_every_ailment() -> void:
+	var beast := _save.collection.find(2)
+	for stat in Stat.all():
+		Genes.make_defective(beast, stat, 1)
+	var screen := await _spawn(Vector2(1000, 600))
+	screen.get_dialog().present(beast)
+	await wait_process_frames(3)
+	var close := screen.get_dialog().get_close_button().get_global_rect()
+	assert_lte(close.end.y, 600.0)
+	assert_gte(screen.get_dialog().get_summary().get_global_rect().position.y, 0.0)

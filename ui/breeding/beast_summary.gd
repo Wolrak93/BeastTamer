@@ -31,7 +31,7 @@ func _init() -> void:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if label != _role:
 			add_child(label)
-	_ivs.columns = 2
+	set_ivs_per_row(1)
 	_ivs.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_ivs.add_theme_constant_override("h_separation", 16)
 	for stat in Stat.all():
@@ -50,10 +50,16 @@ func setup(stat_config: StatConfig) -> void:
 	_stat_config = stat_config
 
 
-## [param role]: a line above the portrait, e.g. "Mother".
+## How many IVs stand side by side; more make the summary lower and wider.
+func set_ivs_per_row(count: int) -> void:
+	_ivs.columns = count * 2
+
+
+## [param role]: a line above the portrait, e.g. "Mother"; "" = no such line.
 func show_beast(beast: BeastInstance, role: String = "", look_right: bool = true) -> void:
 	assert(_stat_config != null, "Call setup first")
 	_role.text = role
+	_role.visible = not role.is_empty()
 	_portrait.show_beast(beast, look_right)
 	_title.text = beast.get_display_name()
 	_info.text = (
@@ -76,6 +82,7 @@ func show_beast(beast: BeastInstance, role: String = "", look_right: bool = true
 ## Shows only [param hint], no beast.
 func show_hint(hint: String) -> void:
 	_role.text = ""
+	_role.visible = false
 	_portrait.clear()
 	_title.text = hint
 	_info.text = ""

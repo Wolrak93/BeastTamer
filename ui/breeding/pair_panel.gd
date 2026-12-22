@@ -68,11 +68,12 @@ func show_pair(pair: BreedingPair) -> void:
 		_summaries[0].show_beast(pair.get_mother(), "Mother")
 		_summaries[1].show_beast(pair.get_father(), "Father", false)
 	elif pair.first != null:
-		_summaries[0].show_beast(pair.first)
+		_summaries[0].show_beast(pair.first, "Parent")
 		_summaries[1].show_hint(HINT_SECOND)
 	else:
 		_summaries[0].show_hint(HINT_FIRST)
 		_summaries[1].show_hint("")
+	_summaries[1].visible = pair.first != null
 	_child.text = "Child: %s" % pair.get_mother().species.display_name if complete else ""
 	_warning.text = RELATED_WARNING if pair.is_related() else ""
 	_warning.visible = pair.is_related()

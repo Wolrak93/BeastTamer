@@ -169,3 +169,21 @@ func test_the_debug_button_finishes_all_eggs() -> void:
 	for egg in _save.eggs:
 		assert_true(egg.is_ready(now, GeneticsConfig.new()))
 	assert_eq(_saved().eggs[0].laid_at, 0)
+
+
+func test_a_child_shows_the_name_just_typed_for_its_mother() -> void:
+	_save.collection.find(3).mother_id = 2
+	var screen := await _spawn()
+	var name_edit := screen.get_detail().get_name_edit()
+	name_edit.grab_focus()
+	await wait_process_frames(1)
+	name_edit.text = "Brocken"
+	screen.get_list().get_tile(3).pressed.emit()
+	assert_eq(screen.get_selected_beast().id, 3)
+	assert_string_contains(screen.get_detail().get_parents_text(), "Mother: Brocken")
+
+
+func test_finish_eggs_without_eggs_saves_nothing() -> void:
+	var screen := await _spawn()
+	screen.get_debug_panel().get_finish_eggs_button().pressed.emit()
+	assert_null(_saved())
