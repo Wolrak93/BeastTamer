@@ -65,7 +65,7 @@ Split into four sub-projects, each with its own spec and plan.
   enemy level from the own average
 * [x] Battle XP — XP after battle, result panel with level-ups, autosave
 * [x] Collection screen — details, focus, rename, release; generator and allele view in debug builds
-* [ ] Progression balancing — balance runs with random genomes, at level 5 and with a level gap
+* [x] Progression balancing — balance runs with random genomes, at level 5 and with a level gap
 
 #### 3.3 Breeding (spec to be written)
 
@@ -87,6 +87,8 @@ Split into four sub-projects, each with its own spec and plan.
 - Cycle 3.3–3.4 details: broken genes and their effect, size/colour genes, seal stones (brainstorm per
   sub-project)
 - Final type values (playtest-driven)
+- Early level lead: at level 5 one level ahead wins 80 % and three levels win every battle, while a win
+  gives 3–4 levels (`docs/balance.md`, 2026-12-22; levers listed there, none applied)
 - Draw / time-limit rule for battles where no side can deal damage (immunities, e.g. an all-Lightning
   loadout against a Charged beast)
 - PvP (local/online)?
