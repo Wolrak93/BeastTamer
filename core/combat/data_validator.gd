@@ -113,6 +113,8 @@ static func validate_stat_config(config: StatConfig) -> Array[String]:
 				% [StatFormula.MIN_LEVEL, StatFormula.MAX_LEVEL]
 			)
 		)
+	if config.ailment_penalty < 0.0 or config.ailment_penalty * GeneGroups.STAT_GENES >= 1.0:
+		errors.append("StatConfig: need 0 <= ailment_penalty * %d < 1" % GeneGroups.STAT_GENES)
 	return errors
 
 

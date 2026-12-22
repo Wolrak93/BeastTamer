@@ -34,3 +34,7 @@ extends Resource
 @export_range(0, 63) var training_max: int = 63
 ## Last level whose level-up still gives a training point (spec §4.2): 199 points in total.
 @export_range(1, 256) var training_last_level: int = 200
+
+@export_group("Ailments")
+## Share of the finished stat that every defective gene costs (Breeding spec §5).
+@export_range(0.0, 0.24, 0.01) var ailment_penalty: float = 0.1
