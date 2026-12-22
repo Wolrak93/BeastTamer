@@ -83,13 +83,21 @@ func test_enter_and_focus_loss_emit_the_name() -> void:
 func test_release_is_blocked_for_team_members() -> void:
 	_panel.show_beast(_save.collection.find(1), true)
 	assert_true(_panel.get_release_button().disabled)
-	assert_true(_panel.is_team_note_visible())
+	assert_eq(_panel.get_release_note(), "In your team")
 	_panel.show_beast(_beast, false)
 	assert_false(_panel.get_release_button().disabled)
-	assert_false(_panel.is_team_note_visible())
+	assert_eq(_panel.get_release_note(), "")
 	watch_signals(_panel)
 	_panel.get_release_button().pressed.emit()
 	assert_signal_emitted(_panel, "release_requested")
+
+
+func test_release_is_blocked_for_parents_of_an_egg() -> void:
+	_panel.show_beast(_beast, false, true)
+	assert_true(_panel.get_release_button().disabled)
+	assert_eq(_panel.get_release_note(), "Has an egg")
+	_panel.show_beast(_beast, true, true)
+	assert_eq(_panel.get_release_note(), "In your team · Has an egg")
 
 
 func test_clear_hides_the_details() -> void:

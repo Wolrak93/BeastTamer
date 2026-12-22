@@ -148,7 +148,7 @@ func _select(beast: BeastInstance) -> void:
 		if _debug != null:
 			_debug.clear_genome()
 		return
-	_detail.show_beast(beast, _save.is_in_team(beast.id))
+	_detail.show_beast(beast, _save.is_in_team(beast.id), _save.is_bound(beast.id))
 	if _debug != null:
 		_debug.show_genome(beast)
 
@@ -191,7 +191,7 @@ func _on_focus_changed(stat: int) -> void:
 
 
 func _on_release_requested() -> void:
-	if _selected == null or _save.is_in_team(_selected.id):
+	if _selected == null or _save.is_in_team(_selected.id) or _save.is_bound(_selected.id):
 		return
 	_pending_release_id = _selected.id
 	_confirm.dialog_text = "Release %s? It is gone for good." % _selected.get_display_name()

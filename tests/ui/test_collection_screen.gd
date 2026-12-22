@@ -101,3 +101,16 @@ func test_the_back_button_stays_on_the_screen_with_the_debug_tools() -> void:
 	frame.add_child(screen)
 	await wait_process_frames(2)
 	assert_lte(screen.get_back_button().get_global_rect().end.y, 648.0)
+
+
+func test_parents_of_an_egg_cannot_be_released() -> void:
+	var child := BeastInstance.new()
+	child.mother_id = 3
+	GameSession.save_data.eggs.append(Egg.new(child, 0))
+	var screen := await _spawn()
+	assert_false(screen.get_detail().get_release_button().disabled, "beast 2 is free")
+	screen.get_list().get_tile(3).pressed.emit()
+	assert_true(screen.get_detail().get_release_button().disabled)
+	assert_eq(screen.get_detail().get_release_note(), "Has an egg")
+	screen.get_detail().release_requested.emit()
+	assert_false(screen.get_confirm_dialog().visible)
