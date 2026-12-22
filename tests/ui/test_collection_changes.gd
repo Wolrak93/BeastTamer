@@ -145,3 +145,27 @@ func test_leaving_while_typing_keeps_the_name() -> void:
 	screen.get_back_button().pressed.emit()
 	assert_eq(_save.collection.find(2).nickname, "Brocken")
 	assert_eq(_saved().collection.find(2).nickname, "Brocken")
+
+
+func test_leaving_for_breeding_keeps_a_typed_name() -> void:
+	var screen := await _spawn()
+	var name_edit := screen.get_detail().get_name_edit()
+	name_edit.grab_focus()
+	await wait_process_frames(1)
+	name_edit.text = "Brocken"
+	screen.get_breeding_button().pressed.emit()
+	assert_eq(_saved().collection.find(2).nickname, "Brocken")
+
+
+func test_the_debug_button_finishes_all_eggs() -> void:
+	var now := int(Time.get_unix_time_from_system())
+	for mother_id: int in [1, 3]:
+		var child := BeastInstance.new()
+		child.species = _save.collection.find(mother_id).species
+		child.mother_id = mother_id
+		_save.eggs.append(Egg.new(child, now))
+	var screen := await _spawn()
+	screen.get_debug_panel().get_finish_eggs_button().pressed.emit()
+	for egg in _save.eggs:
+		assert_true(egg.is_ready(now, GeneticsConfig.new()))
+	assert_eq(_saved().eggs[0].laid_at, 0)

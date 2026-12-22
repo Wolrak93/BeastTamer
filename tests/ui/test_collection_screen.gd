@@ -114,3 +114,18 @@ func test_parents_of_an_egg_cannot_be_released() -> void:
 	assert_eq(screen.get_detail().get_release_note(), "Has an egg")
 	screen.get_detail().release_requested.emit()
 	assert_false(screen.get_confirm_dialog().visible)
+
+
+func test_breeding_opens_the_breeding_screen() -> void:
+	var screen := await _spawn()
+	screen.get_breeding_button().pressed.emit()
+	assert_eq(_targets, [GameSession.BREEDING_SCENE])
+
+
+func test_the_details_name_the_parents() -> void:
+	var screen := await _spawn()
+	assert_eq(screen.get_detail().get_parents_text(), "Parents: unknown")
+	GameSession.save_data.collection.find(3).mother_id = 1
+	GameSession.save_data.collection.find(3).father_id = 99
+	screen.get_list().get_tile(3).pressed.emit()
+	assert_eq(screen.get_detail().get_parents_text(), "Mother: Glutschwinge · Father: released")

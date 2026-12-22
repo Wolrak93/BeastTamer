@@ -1,10 +1,12 @@
 class_name DebugPanel
 extends VBoxContainer
 ## The debug tools of the collection screen (Individual beasts spec §8.4), built only in debug
-## builds: a generator (species and level, then "Create") and the allele view of the selected
-## beast (per group its genes, active / recessive, † = broken). Players never see alleles.
+## builds: a generator (species and level, then "Create"), "Finish eggs" and the allele view of
+## the selected beast (per group its genes, active / recessive, † = broken). Players never see
+## alleles.
 
 signal create_requested(species: BeastSpeciesData, level: int)
+signal finish_eggs_requested
 
 const BROKEN_MARK := "†"
 
@@ -12,6 +14,7 @@ var _species: Array[BeastSpeciesData] = []
 var _species_picker := OptionButton.new()
 var _level := SpinBox.new()
 var _create := Button.new()
+var _finish_eggs := Button.new()
 ## Group id (StringName) -> Array of Labels, one per gene.
 var _gene_labels := {}
 
@@ -39,6 +42,12 @@ func _init() -> void:
 	_create.pressed.connect(_on_create)
 	generator.add_child(_create)
 	add_child(generator)
+	_finish_eggs.text = "Finish eggs"
+	_finish_eggs.tooltip_text = "Every egg can hatch at once"
+	_finish_eggs.focus_mode = Control.FOCUS_NONE
+	_finish_eggs.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_finish_eggs.pressed.connect(func() -> void: finish_eggs_requested.emit())
+	add_child(_finish_eggs)
 	var legend := Label.new()
 	legend.text = "Alleles: active / recessive, %s broken" % BROKEN_MARK
 	add_child(legend)
@@ -91,6 +100,10 @@ func get_level_picker() -> SpinBox:
 
 func get_create_button() -> Button:
 	return _create
+
+
+func get_finish_eggs_button() -> Button:
+	return _finish_eggs
 
 
 ## The text of gene [param index] of [param stat]'s group.

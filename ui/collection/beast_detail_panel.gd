@@ -25,6 +25,7 @@ var _portrait := PortraitFrame.new()
 var _name := LineEdit.new()
 var _species := Label.new()
 var _appearance := Label.new()
+var _parents := Label.new()
 var _level := Label.new()
 var _xp_bar := ProgressBar.new()
 ## Per Stat.Type: [value, IV, training] labels.
@@ -72,8 +73,10 @@ func setup(stat_config: StatConfig, xp_config: XpConfig) -> void:
 
 
 ## Shows [param beast]; [param in_team] and [param has_egg] (a parent of an egg) block "Release"
-## (spec §8.4, Breeding spec §9.2).
-func show_beast(beast: BeastInstance, in_team: bool, has_egg: bool = false) -> void:
+## (spec §8.4, Breeding spec §9.2); [param parents]: see Kinship.describe_parents.
+func show_beast(
+	beast: BeastInstance, in_team: bool, has_egg: bool = false, parents: String = ""
+) -> void:
 	assert(_stat_config != null and _xp_config != null, "Call setup first")
 	_release_name_focus()
 	_beast = beast
@@ -90,6 +93,7 @@ func show_beast(beast: BeastInstance, in_team: bool, has_egg: bool = false) -> v
 		]
 	)
 	_appearance.text = BeastModel.appearance_of(beast.genome).describe()
+	_parents.text = parents
 	_level.text = "Level %d" % beast.level
 	_xp_bar.value = XpRules.level_progress(beast.xp, beast.level, _xp_config)
 	var ivs := beast.get_ivs()
@@ -144,6 +148,11 @@ func get_species_text() -> String:
 ## The size and colour line, e.g. "Size 104 % · Special colour".
 func get_appearance_text() -> String:
 	return _appearance.text
+
+
+## The line with the parents, see Kinship.describe_parents.
+func get_parents_text() -> String:
+	return _parents.text
 
 
 func get_level_text() -> String:
@@ -207,6 +216,8 @@ func _build_header() -> HBoxContainer:
 	lines.add_child(_name)
 	lines.add_child(_species)
 	lines.add_child(_appearance)
+	_parents.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lines.add_child(_parents)
 	lines.add_child(_level)
 	header.add_child(lines)
 	return header
