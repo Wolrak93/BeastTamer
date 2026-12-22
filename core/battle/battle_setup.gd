@@ -23,7 +23,8 @@ func get_player_team() -> int:
 ## [member individual_beasts], every member without a beast (training dummies excluded) is then
 ## replaced by a copy holding a throw-away BeastInstance of its species, level (0 =
 ## StatConfig.default_level) and chosen loadout; that needs [param stat_config] and
-## [param xp_config]. Other members and the trainers are shared, not copied. The battle scene
+## [param xp_config]; [param genetics] sets their hidden defects (null = script defaults).
+## Other members and the trainers are shared, not copied. The battle scene
 ## fights the resolved setup and replays it on restart, so a restart keeps the drawn beasts and
 ## their genomes. A drawn beast keeps the level of the slot it fills.
 func resolved(
@@ -31,6 +32,7 @@ func resolved(
 	rng: RandomNumberGenerator = null,
 	stat_config: StatConfig = null,
 	xp_config: XpConfig = null,
+	genetics: GeneticsConfig = null,
 ) -> BattleSetup:
 	if rng == null:
 		rng = RandomNumberGenerator.new()
@@ -40,7 +42,7 @@ func resolved(
 	for team in teams:
 		var team_copy := _resolved_team(team, roster, rng)
 		if individual_beasts:
-			_give_instances(team_copy, rng, stat_config, xp_config)
+			_give_instances(team_copy, rng, stat_config, xp_config, genetics)
 		copy.teams.append(team_copy)
 	return copy
 
@@ -85,7 +87,11 @@ static func _resolved_team(team: TeamSetup, roster: Array, rng: RandomNumberGene
 ## Replaces every member of [param team] without a beast (training dummies excluded) by a copy
 ## holding a throw-away BeastInstance (Individual beasts spec §7.1).
 static func _give_instances(
-	team: TeamSetup, rng: RandomNumberGenerator, stat_config: StatConfig, xp_config: XpConfig
+	team: TeamSetup,
+	rng: RandomNumberGenerator,
+	stat_config: StatConfig,
+	xp_config: XpConfig,
+	genetics: GeneticsConfig,
 ) -> void:
 	for slot in team.members.size():
 		var member := team.members[slot]
@@ -93,7 +99,9 @@ static func _give_instances(
 			continue
 		assert(stat_config != null and xp_config != null, "Instances need StatConfig and XpConfig")
 		var level := member.level if member.level > 0 else stat_config.default_level
-		var instance := BeastInstance.create(member.species, level, rng, stat_config, xp_config)
+		var instance := BeastInstance.create(
+			member.species, level, rng, stat_config, xp_config, genetics
+		)
 		if not member.loadout.is_empty():
 			instance.loadout.assign(member.loadout)
 		var copy := TeamMember.of_beast(instance)

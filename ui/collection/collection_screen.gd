@@ -19,6 +19,7 @@ var _save: SaveData
 var _roster: Array[BeastSpeciesData] = []
 var _stat_config: StatConfig
 var _xp_config: XpConfig
+var _genetics: GeneticsConfig
 var _selected: BeastInstance
 ## Id of the beast the open release dialog asks about (0 = none).
 var _pending_release_id := 0
@@ -33,6 +34,7 @@ func _ready() -> void:
 	_roster = Roster.load_species()
 	_stat_config = load(BeastActor.STAT_CONFIG_PATH) as StatConfig
 	_xp_config = load(XpConfig.PATH) as XpConfig
+	_genetics = load(GeneticsConfig.PATH) as GeneticsConfig
 	_save = _load_save()
 	_build()
 	_refresh_list()
@@ -81,7 +83,9 @@ func _load_save() -> SaveData:
 	var team_size := setup.teams[maxi(setup.get_player_team(), 0)].members.size()
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	return StarterCollection.create_save(_roster, team_size, 0, rng, _stat_config, _xp_config)
+	return StarterCollection.create_save(
+		_roster, team_size, 0, rng, _stat_config, _xp_config, _genetics
+	)
 
 
 func _build() -> void:
@@ -203,7 +207,7 @@ func _on_release_confirmed() -> void:
 func _on_create_requested(species: BeastSpeciesData, level: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	var beast := BeastInstance.create(species, level, rng, _stat_config, _xp_config)
+	var beast := BeastInstance.create(species, level, rng, _stat_config, _xp_config, _genetics)
 	_save.collection.add(beast)
 	_persist()
 	_refresh_list()

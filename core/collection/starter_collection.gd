@@ -13,6 +13,7 @@ static func create_save(
 	rng: RandomNumberGenerator,
 	stat_config: StatConfig,
 	xp_config: XpConfig,
+	genetics: GeneticsConfig = null,
 ) -> SaveData:
 	var save := SaveData.new()
 	save.created_at = now
@@ -21,7 +22,7 @@ static func create_save(
 		if species.training_dummy:
 			continue
 		var beast := BeastInstance.create(
-			species, xp_config.starter_level, rng, stat_config, xp_config
+			species, xp_config.starter_level, rng, stat_config, xp_config, genetics
 		)
 		save.collection.add(beast)
 	var beasts := save.collection.get_beasts()

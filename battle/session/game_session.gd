@@ -33,7 +33,8 @@ func _ready() -> void:
 		SaveStore.new(),
 		Roster.load_species(),
 		load(BeastActor.STAT_CONFIG_PATH) as StatConfig,
-		load(XpConfig.PATH) as XpConfig
+		load(XpConfig.PATH) as XpConfig,
+		load(GeneticsConfig.PATH) as GeneticsConfig
 	)
 
 

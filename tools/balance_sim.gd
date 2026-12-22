@@ -107,7 +107,8 @@ func _with_random_genomes(
 	setup: BattleSetup, config: StatConfig, xp_config: XpConfig
 ) -> BattleSetup:
 	setup.individual_beasts = true
-	return setup.resolved([], _rng, config, xp_config)
+	var genetics := load(GeneticsConfig.PATH) as GeneticsConfig
+	return setup.resolved([], _rng, config, xp_config, genetics)
 
 
 ## [param leader]: the team with the higher level, or -1 when both teams have the same level.
