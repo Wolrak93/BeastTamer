@@ -41,7 +41,7 @@ func test_looking_at_the_slot_does_not_write() -> void:
 
 func test_continue_writes_the_new_version_with_the_drawn_values() -> void:
 	assert_true(GameSession.continue_game(1))
-	assert_eq(_stored_version(), 2)
+	assert_eq(_stored_version(), SaveData.SCHEMA_VERSION)
 	assert_false(GameSession.save_data.migrated)
 	var reloaded := GameSession.slots.load_save(1)
 	assert_false(reloaded.migrated)

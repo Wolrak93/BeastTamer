@@ -36,7 +36,8 @@ func _ready() -> void:
 		Roster.load_species(),
 		load(BeastActor.STAT_CONFIG_PATH) as StatConfig,
 		load(XpConfig.PATH) as XpConfig,
-		load(GeneticsConfig.PATH) as GeneticsConfig
+		load(GeneticsConfig.PATH) as GeneticsConfig,
+		load(EconomyConfig.PATH) as EconomyConfig
 	)
 
 

@@ -15,7 +15,7 @@ static func to_data(save: SaveData) -> Dictionary:
 		eggs.append(EggSerializer.to_data(egg))
 	for raw in save.unloaded_eggs:
 		eggs.append(raw.duplicate(true))
-	return {
+	var data := {
 		"schema_version": SaveData.SCHEMA_VERSION,
 		"created_at": save.created_at,
 		"played_at": save.played_at,
@@ -24,13 +24,16 @@ static func to_data(save: SaveData) -> Dictionary:
 		"beasts": beasts,
 		"eggs": eggs,
 	}
+	data.merge(InventorySerializer.to_data(save.inventory))
+	return data
 
 
 ## The save stored in [param data], or null when it is not a save this version can read: not a
 ## Dictionary, a schema version that is missing, below 1 or newer than SaveData.SCHEMA_VERSION, or
 ## no list of beasts. Beasts and eggs that cannot be loaded are kept raw; every problem adds a
-## line to [param warnings]. A version 1 save is upgraded first (SaveMigration). [param rng] draws
-## values an old or damaged save lacks (null = a new one).
+## line to [param warnings]. An older save is upgraded first (SaveMigration). [param rng] draws
+## values an old or damaged save lacks (null = a new one); [param economy] sets the coins and seals
+## of saves from before them (null = script defaults).
 static func from_data(
 	data: Variant,
 	species_by_id: Dictionary,
@@ -38,6 +41,7 @@ static func from_data(
 	xp_config: XpConfig,
 	warnings: Array[String],
 	rng: RandomNumberGenerator = null,
+	economy: EconomyConfig = null,
 ) -> SaveData:
 	if not data is Dictionary:
 		warnings.append("the save is not a dictionary")
@@ -55,7 +59,8 @@ static func from_data(
 		rng.randomize()
 	var migrated := version < SaveData.SCHEMA_VERSION
 	if migrated:
-		data = SaveMigration.from_version_1(data, species_by_id, rng)
+		var goods := economy if economy != null else EconomyConfig.new()
+		data = SaveMigration.upgrade(data, version, species_by_id, rng, goods)
 		beasts = data["beasts"]
 	var save := SaveData.new()
 	save.migrated = migrated
@@ -65,6 +70,7 @@ static func from_data(
 	for raw in beasts:
 		_load_beast(save, raw, species_by_id, stat_config, xp_config, warnings, rng)
 	_load_team(save, data.get("team", []), warnings)
+	save.inventory = InventorySerializer.from_data(data, warnings)
 	_load_eggs(save, data.get("eggs", []), species_by_id, stat_config, xp_config, warnings, rng)
 	return save
 
