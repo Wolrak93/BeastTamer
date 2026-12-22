@@ -52,12 +52,18 @@ func _init() -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 12)
 	column.add_child(buttons)
-	_restart = _make_button("Restart (%s)" % AbilityBar.key_text(RESTART_ACTION, "Enter"))
+	_restart = _make_button("")
 	_restart.pressed.connect(func() -> void: restart_requested.emit())
 	buttons.add_child(_restart)
-	_team_select = _make_button("Team select (%s)" % AbilityBar.key_text(TEAM_SELECT_ACTION, "Esc"))
+	_team_select = _make_button("")
 	_team_select.pressed.connect(func() -> void: team_select_requested.emit())
 	buttons.add_child(_team_select)
+	_name_buttons("Restart", "Team select")
+
+
+## Names the buttons after what they do in a wild battle (Obtaining beasts spec §3.3).
+func show_wild_buttons() -> void:
+	_name_buttons("New encounter", "Wild areas")
 
 
 ## [param winner]: team id or [constant BattleRules.DRAW]. [param player_team] -1 (AI vs AI)
@@ -153,6 +159,11 @@ static func team_name(team: int) -> String:
 static func format_time(seconds: float) -> String:
 	var whole := floori(seconds)
 	return "%d:%02d" % [whole / 60, whole % 60]
+
+
+func _name_buttons(restart: String, leave: String) -> void:
+	_restart.text = "%s (%s)" % [restart, AbilityBar.key_text(RESTART_ACTION, "Enter")]
+	_team_select.text = "%s (%s)" % [leave, AbilityBar.key_text(TEAM_SELECT_ACTION, "Esc")]
 
 
 func _set_title(text: String, color: Color) -> void:

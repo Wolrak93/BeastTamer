@@ -14,6 +14,15 @@ static func beasts_of(save: SaveData, slot_count: int) -> Array:
 	return beasts
 
 
+## The beasts of [param save]'s team without empty slots, in slot order.
+static func present_beasts(save: SaveData) -> Array[BeastInstance]:
+	var beasts: Array[BeastInstance] = []
+	for beast: BeastInstance in beasts_of(save, save.team.size()):
+		if beast != null:
+			beasts.append(beast)
+	return beasts
+
+
 ## The beast ids of [param selection]'s own slots; 0 for a slot without a beast.
 static func ids_of(selection: TeamSelection) -> Array[int]:
 	var ids: Array[int] = []

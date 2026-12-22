@@ -11,6 +11,9 @@ extends Node3D
 ## Debug controls: T = cycle all trainers' difficulty (off / easy / normal / hard),
 ## Enter = restart (same beasts), Esc = team select.
 ##
+## A battle in a wild area (BattleSetup.wild_area, Obtaining beasts spec §3.3) pays no coins and is
+## never fought again: Enter rolls a new encounter there, Esc leads to the wild areas.
+##
 ## At the end of a battle with individual beasts the player's beasts get their XP and a win pays
 ## coins (BattleRewards), the save is written and the result panel shows both (Individual beasts
 ## spec §7.2, Obtaining beasts spec §5).
@@ -25,6 +28,10 @@ const DEFAULT_SETUP := "res://data/battles/default.tres"
 ## identifier: the headless balance sim (-s script) compiles this script before autoloads
 ## exist, and always sets `setup` itself.
 const SESSION_PATH := "/root/GameSession"
+
+## The end of the help line, and what it says in a wild battle.
+const HELP_KEYS := "Enter: restart · Esc: team select"
+const WILD_HELP_KEYS := "Enter: new encounter · Esc: wild areas"
 
 ## The battle to run. Empty = GameSession.battle_setup, or DEFAULT_SETUP if that is empty too.
 @export var setup: BattleSetup
@@ -45,6 +52,7 @@ var _xp_config: XpConfig
 
 @onready var _arena: Arena = $Arena
 @onready var _camera_rig: ArenaCamera = $ArenaCamera
+@onready var _help_label: Label = $HelpOverlay/HelpLabel
 @onready var _status_label: Label = $HelpOverlay/StatusLabel
 @onready var _hud: BattleHud = $BattleHud
 
@@ -80,6 +88,9 @@ func _ready() -> void:
 		_meter = DamageMeter.new()
 		_hud.show_damage_meter(0, 0.0)
 		_status_label.visible = false
+	if _resolved.wild_area != null:
+		_hud.show_wild_buttons()
+		_help_label.text = _help_label.text.replace(HELP_KEYS, WILD_HELP_KEYS)
 	_spawn_trainers()
 	if _player_team >= 0:
 		_spawn_player()
@@ -105,18 +116,24 @@ func _take_replay() -> BattleSetup:
 	return session.take_replay_setup() if session != null else null
 
 
-## Fights the same battle again (same beasts). Without a session (headless tools) the
-## scene simply reloads.
+## Fights the same battle again (same beasts), or meets new wild beasts. Without a session
+## (headless tools) the scene simply reloads.
 func _restart() -> void:
 	var session := _session()
 	if session == null:
 		_manager.restart()
 		return
-	session.replay(_resolved)
+	if _resolved.wild_area != null:
+		session.start_wild_battle(_resolved.wild_area)
+	else:
+		session.replay(_resolved)
 
 
 func _process(_delta: float) -> void:
-	_status_label.text = "AI trainer: %s (T)" % _trainer_label()
+	if _resolved.wild_area != null and _trainer_level < 0:
+		_status_label.text = "Wild beasts: %s" % _resolved.wild_area.display_name
+	else:
+		_status_label.text = "AI trainer: %s (T)" % _trainer_label()
 	if _meter != null:
 		var now := _manager.get_fight_time()
 		_hud.show_damage_meter(_meter.get_total(), _meter.get_dps(now))
@@ -165,7 +182,7 @@ func _on_battle_ended(winner: int) -> void:
 ## there was any (spec §6.5) and shows both.
 ## Only beasts of the loaded save's collection get XP: nothing in AI-vs-AI battles, without a
 ## save, or for members without a collection beast (data/battles setups, throw-away instances).
-## Without any such beast there are no coins either.
+## Without any such beast there are no coins either, and wild beasts never pay any.
 func _award(winner: int) -> void:
 	var session := _session()
 	if _player_team < 0 or session == null or session.save_data == null:
@@ -180,7 +197,9 @@ func _award(winner: int) -> void:
 	var defeated := BattleRewards.defeated_levels(states, _player_team)
 	var won := winner == _player_team
 	var results := BattleRewards.award(beasts, defeated, won, _stat_config, _xp_config)
-	var coins := BattleRewards.coins(defeated, won, load(EconomyConfig.PATH) as EconomyConfig)
+	var coins := 0
+	if _resolved.wild_area == null:
+		coins = BattleRewards.coins(defeated, won, load(EconomyConfig.PATH) as EconomyConfig)
 	session.save_data.inventory.earn(coins)
 	if not defeated.is_empty():
 		session.save()
@@ -190,7 +209,11 @@ func _award(winner: int) -> void:
 ## Focus slow-motion resets itself when the scene leaves the tree (FocusController).
 func _leave() -> void:
 	var session := _session()
-	if session != null:
+	if session == null:
+		return
+	if _resolved.wild_area != null:
+		session.go_to_wild()
+	else:
 		session.go_to_team_select()
 
 
