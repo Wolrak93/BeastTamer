@@ -19,10 +19,10 @@ extends SceneTree
 ##   both sides, so every line-up is ahead once and behind once. The report gives the win rate of
 ##   the team that is ahead.
 ## - --genomes=<team 0>[,<team 1>] (default placeholder): where the beasts get their genomes from,
-##   see GenomeSource: placeholder, random, wild or bred. Every beast except placeholders also gets
-##   the automatic training of its level. The report then gives the win rates of the team with the
-##   higher IV sum (IvLead), of the healthier team (DefectLead) and, when the sources differ, of
-##   team 0. Placeholders cannot be mixed with other sources.
+##   see GenomeSource: placeholder, random, wild, bred or perfect. Every beast except placeholders
+##   also gets the automatic training of its level. The report then gives the win rates of the team
+##   with the higher IV sum (IvLead), of the healthier team (DefectLead) and, when the sources
+##   differ, of team 0. Placeholders cannot be mixed with other sources.
 ## - --generations=<n> (default 8), --litter=<n> (default 2), --fresh-every=<n> (default 0),
 ##   --wanted=<n> (default 0): the lines of bred beasts, see BreedingLine and GenomeSource
 ## - --random-genomes=true: short for --genomes=random

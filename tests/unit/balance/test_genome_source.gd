@@ -62,3 +62,9 @@ func test_the_keeper_selects_by_the_highest_base_stats() -> void:
 	source.wanted_stats = 2
 	_beasts(source, 1)
 	assert_eq(source.line.wanted, TrainingRules.focus_order(Fx.species()).slice(0, 2))
+
+
+func test_perfect_beasts_have_the_highest_ivs_and_no_ailment() -> void:
+	var beast := _beasts(GenomeSource.new(GenomeSource.PERFECT), 1)[0]
+	assert_eq(beast.get_ivs().min(), StatFormula.MAX_IV)
+	assert_false(_has_defects(beast))

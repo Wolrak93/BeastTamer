@@ -1,14 +1,14 @@
 # Headless AI-vs-AI balance run over the whole roster (tools/balance_sim.gd).
 # Usage: ./scripts/balance.ps1 [-Trainer normal] [-Runs 1] [-TeamSize 2] [-Loadouts default|random]
 #                              [-Level 0] [-LevelGap 0] [-RandomGenomes]
-#                              [-Genomes random|wild|bred or two of them: bred,random]
+#                              [-Genomes random|wild|bred|perfect or two: bred,random]
 #                              [-Generations 8] [-Litter 2] [-FreshEvery 0] [-Wanted 0]
 # -Level 0 = StatConfig.default_level; -LevelGap n puts team 0 n levels above -Level.
 # -RandomGenomes gives every beast a random genome and the automatic training of its level.
-# -Genomes does the same with a source per team: random (never an ailment), wild or bred. Bred beasts
-# come from lines of -Generations generations with -Litter children each and a fresh mate every
-# -FreshEvery generations (0 = siblings only), selected by the IVs of the species' -Wanted highest
-# base stats (0 = all nine).
+# -Genomes does the same with a source per team: random (never an ailment), wild, bred or perfect
+# (every IV 31). Bred beasts come from lines of -Generations generations with -Litter children each
+# and a fresh mate every -FreshEvery generations (0 = siblings only), selected by the IVs of the
+# species' -Wanted highest base stats (0 = all nine).
 param(
     [string]$Trainer = "normal",
     [int]$Runs = 1,

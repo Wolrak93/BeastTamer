@@ -10,7 +10,9 @@ const RANDOM := "random"
 const WILD := "wild"
 ## The last generation of a BreedingLine.
 const BRED := "bred"
-const KINDS: Array[String] = [PLACEHOLDER, RANDOM, WILD, BRED]
+## IV 31 in every stat and no defect: the upper limit of what breeding can reach.
+const PERFECT := "perfect"
+const KINDS: Array[String] = [PLACEHOLDER, RANDOM, WILD, BRED, PERFECT]
 
 var kind: String
 ## Only used by BRED: every beast comes from a line of its own.
@@ -45,10 +47,26 @@ func create(
 	genetics: GeneticsConfig,
 ) -> BeastInstance:
 	assert(kind != PLACEHOLDER, "Placeholders are not individual beasts")
-	if kind != BRED:
+	if kind == RANDOM or kind == WILD:
 		return BeastInstance.create(species, level, rng, config, xp_config, genetics, kind == WILD)
-	line.wanted = TrainingRules.focus_order(species).slice(0, wanted_stats)
-	var genome: Genome = line.run(generations, genetics, rng).back()
+	var genome := _perfect_genome() if kind == PERFECT else _bred_genome(species, rng, genetics)
 	var beast := BeastInstance.of_genome(species, level, genome, config, xp_config)
 	beast.sex = Sex.random(species, rng)
 	return beast
+
+
+func _bred_genome(
+	species: BeastSpeciesData, rng: RandomNumberGenerator, genetics: GeneticsConfig
+) -> Genome:
+	line.wanted = TrainingRules.focus_order(species).slice(0, wanted_stats)
+	return line.run(generations, genetics, rng).back()
+
+
+static func _perfect_genome() -> Genome:
+	var genome := Genome.new()
+	for stat in Stat.all():
+		var genes: Array[Gene] = []
+		for i in GeneGroups.STAT_GENES:
+			genes.append(Gene.new(Allele.from_unit(1.0), Allele.from_unit(1.0)))
+		genome.set_group(GeneGroups.stat_group(stat), genes)
+	return genome
