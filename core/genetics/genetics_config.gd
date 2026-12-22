@@ -15,4 +15,4 @@ const PATH := "res://data/genetics_config.tres"
 @export_range(0.1, 3.0, 0.01) var size_scale_min: float = 0.85
 @export_range(0.1, 3.0, 0.01) var size_scale_max: float = 1.15
 ## Lowest colour value (0–31) that shows the special colour (spec §6).
-@export_range(1, 31) var special_colour_min: int = 26
+@export_range(1, 31) var special_colour_min: int = 29

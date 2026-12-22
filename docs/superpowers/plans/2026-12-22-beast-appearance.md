@@ -40,6 +40,9 @@ battle through `Combatant`; `BattleManager` turns it into the actor's `Appearanc
 - **`PortraitFrame`** holds a portrait and rebuilds it only when the beast changes. `SlotCard` did this
   itself, by species; two beasts of one species can now look different, and the collection needs the same.
 
+- **Changed after the user test:** `special_colour_min` is 29 (about 1 in 1,200 beasts), not 26 (1 in 76) as in
+  the code below.
+
 Special colours (start values, chosen from test renders):
 
 | Species | `special_hue_shift` | `special_saturation` | `special_brightness` | Look |

@@ -28,7 +28,7 @@ func test_appearance_start_values() -> void:
 	var config := GeneticsConfig.new()
 	assert_almost_eq(config.size_scale_min, 0.85, 0.000001)
 	assert_almost_eq(config.size_scale_max, 1.15, 0.000001)
-	assert_eq(config.special_colour_min, 26)
+	assert_eq(config.special_colour_min, 29)
 
 
 func test_the_size_range_must_be_positive_and_ordered() -> void:

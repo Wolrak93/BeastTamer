@@ -30,7 +30,7 @@ Out of scope for this sub-project:
 | Defects of new beasts | 5 % of the alleles of every newly generated beast are broken; starters and enemies carry at most one broken allele per gene, so only bred and wild beasts can have ailments |
 | Effect of a defect | Only when both alleles of a gene are broken: the gene counts 0, and a stat gene also causes an ailment of −10 % on that stat |
 | Size | 4 genes, model scale 85–115 %, looks only |
-| Colour | 4 genes; every species has a base and a special colour, which shows from a value of 26; looks only |
+| Colour | 4 genes; every species has a base and a special colour, which shows from a value of 29; looks only |
 | Limit | An egg needs 1 hour of real time, also while the game is closed; both parents are bound until it hatches |
 | Child | Hatches at level 1 (starters keep level 5); its genes are fixed when the egg is laid |
 | Visibility | Ailments, parents and a warning for related pairs are visible; hidden broken alleles stay secret |
@@ -135,7 +135,7 @@ stat genes (of 36) with `mutation_chance` 1 %:
 | `mutation_chance` | 0.01 |
 | `wild_broken_chance` | 0.05 |
 | `size_scale_min`, `size_scale_max` | 0.85, 1.15 |
-| `special_colour_min` | 26 |
+| `special_colour_min` | 29 |
 | `incubation_seconds` | 3600 |
 | `child_level` | 1 |
 
@@ -169,7 +169,7 @@ stat = max(1, round(stat_formula(...) · (1 − ailment_penalty · defective_gen
 - `Appearance` (`core/genetics/`): `size_scale` and `special_colour`, computed from the genome and
   `GeneticsConfig`. The scale is linear between minimum and maximum over the size value 0–31. Beasts
   without a genome have scale 1.0 and the base colour.
-- With random genes about 1 in 75 beasts shows the special colour (slightly fewer with defects).
+- With random genes about 1 in 1,200 beasts shows the special colour (slightly fewer with defects).
 - `BeastSpeciesData.special_hue_shift` (0–1), `special_saturation` and `special_brightness` (factors) set the
   special colour of a species. All six models have one material with one colour texture, so a small shader is
   enough. The hue shift alone is not: Aschmotte, Funkenwerk and Glutschwinge are almost grey and need more

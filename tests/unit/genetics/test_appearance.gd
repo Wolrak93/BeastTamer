@@ -20,8 +20,8 @@ func test_the_scale_is_linear_over_the_size_value() -> void:
 
 
 func test_the_special_colour_starts_at_the_threshold() -> void:
-	assert_false(_look(0, 25).special_colour)
-	assert_true(_look(0, 26).special_colour)
+	assert_false(_look(0, 28).special_colour)
+	assert_true(_look(0, 29).special_colour)
 	assert_true(_look(0, 31).special_colour)
 
 
@@ -45,19 +45,19 @@ func test_without_genes_a_beast_looks_like_its_species() -> void:
 
 func test_description() -> void:
 	assert_eq(Appearance.new().describe(), "Size 100 %")
-	assert_eq(_look(31, 26).describe(), "Size 115 % · Special colour")
+	assert_eq(_look(31, 29).describe(), "Size 115 % · Special colour")
 
 
-func test_about_1_in_75_random_beasts_is_special() -> void:
+func test_about_1_in_1200_random_beasts_is_special() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var config := GeneticsConfig.new()
 	var layout := {GeneGroups.COLOUR: GeneGroups.APPEARANCE_GENES}
 	var special := 0
-	for i in 20000:
+	for i in 50000:
 		if Appearance.of(Genome.random(rng, layout), config).special_colour:
 			special += 1
-	assert_between(special / 20000.0, 1.0 / 95.0, 1.0 / 60.0)
+	assert_between(special / 50000.0, 1.0 / 2200.0, 1.0 / 800.0)
 
 
 func test_every_roster_species_has_a_special_colour() -> void:
