@@ -21,6 +21,12 @@ the loadouts.
 `-Level n` sets the level of every beast (default `StatConfig.default_level`, 128). `-LevelGap n` puts
 team 0 n levels above `-Level`. Every pairing is played from both sides, so every line-up is ahead once
 and behind once, and the report line `Level lead` gives the win rate of the team that is ahead.
+
+`-RandomGenomes` gives every beast a random genome and the automatic training of its level (Individual
+beasts spec §7.1). Without it every beast uses the placeholders (IV 15, no training). With it, the
+report line `IV lead` gives the win rate of the team with the higher IV sum (all nine IVs of both
+beasts; battles with equal sums are not counted).
+
 `./scripts/type_tally.ps1` prints the spread of the type matrix (Combat model v2 spec §6.4) and how
 many roster abilities deal each damage type.
 
@@ -581,3 +587,118 @@ Other values: `damage_scale` 0.67 → 0.70; Glutschwinge basic attack power 9 �
   playtest in team select (for example 128 against 140).
 - **No player in these numbers**: Speed (move speed, cooldowns) and Reflex (dodging) only show in
   win rates here; their feel needs a playtest.
+
+## 2026-12-22 — Progression (feature/progression-balancing)
+
+Plan: `docs/superpowers/plans/2026-12-21-progression-balancing.md`. Decided with the user: this pass
+measures and logs only, nothing is tuned. All runs use default loadouts and the `normal` trainer.
+
+| # | Run | Runs |
+|---|---|---|
+| 1 | Level 5, placeholders | 3 |
+| 2 | Level 5, random genomes | 3 |
+| 3 | Level 8 vs 5, random genomes | 2 |
+| 4 | Level 15 vs 5, random genomes | 2 |
+| 5 | Level 128, random genomes | 3 |
+| 6 | Level 140 vs 128, random genomes | 2 |
+| 7 | Level 6 vs 5 and 7 vs 5, random genomes (added after run 3) | 2 each |
+
+"Random genomes" always includes the automatic training of the level. The comparison column "128
+placeholders" is the final check of 2026-12-20.
+
+### Stats at level 5
+
+Computed from the stat formula, over all six species and without training:
+
+| | Level 5 | Level 128 |
+|---|---|---|
+| Lowest and highest stat (without HP) | 7–11 | 65–160 |
+| HP | 18–20 | 218–283 |
+| Every IV 31 instead of 0 | +0 or +1 per stat, +0 HP | +15 per stat, +15 HP |
+| Automatic training | 4 points: +0 or +1 in one stat | 127 points: about +31 in each of two stats |
+
+### Win rates
+
+Win % per beast. Runs with a level gap are left out for level 5: the team ahead won every battle of
+runs 3 and 4, so every beast has exactly 50 % there.
+
+| Beast | 5 placeholders | 5 genomes | 128 placeholders | 128 genomes | 140 vs 128 genomes |
+|---|---|---|---|---|---|
+| Dornranke | 56.1 | 64.4 | 55.6 | 53.3 | 51.7 |
+| Aschmotte | 56.7 | 57.2 | 42.2 | 36.7 | 38.3 |
+| Gezeitenschlund | 56.7 | 55.0 | 48.9 | 41.1 | 49.2 |
+| Funkenwerk | 51.7 | 46.7 | 51.7 | 68.3 | 58.3 |
+| Felsbrecher | 40.6 | 39.4 | 57.8 | 54.4 | 49.2 |
+| Glutschwinge | 38.3 | 37.2 | 43.9 | 46.1 | 53.3 |
+
+180 games per beast (120 in the last column), so about ±7 points (±9).
+
+### Battles
+
+| Run | Average battle | Timeouts |
+|---|---|---|
+| Level 5, placeholders | 24.8 s (min 10.0, max 55.8) | 0 |
+| Level 5, genomes | 24.9 s (min 9.5, max 58.5) | 0 |
+| Level 6 vs 5 | 22.7 s (min 7.7, max 57.6) | 0 |
+| Level 7 vs 5 | 19.6 s (min 7.0, max 54.7) | 0 |
+| Level 8 vs 5 | 15.5 s (min 4.3, max 41.8) | 0 |
+| Level 15 vs 5 | 7.7 s (min 2.7, max 26.2) | 0 |
+| Level 128, genomes | 27.4 s (min 8.5, max 64.6) | 0 |
+| Level 140 vs 128 | 24.4 s (min 7.9, max 63.3) | 0 |
+
+Level 5 is 9 % shorter than level 128 (both with genomes): inside the ±20 % target.
+
+### Leads
+
+| Run | Level lead | IV lead |
+|---|---|---|
+| Level 5 | – | 130 of 267 (48.7 %) |
+| Level 6 vs 5 | 144 of 180 (80.0 %) | 83 of 178 (46.6 %) |
+| Level 7 vs 5 | 174 of 180 (96.7 %) | 87 of 178 (48.9 %) |
+| Level 8 vs 5 | 180 of 180 (100 %) | 85 of 178 (47.8 %) |
+| Level 15 vs 5 | 180 of 180 (100 %) | 99 of 179 (55.3 %) |
+| Level 128 | – | 123 of 267 (46.1 %) |
+| Level 140 vs 128 | 142 of 180 (78.9 %) | 87 of 177 (49.2 %) |
+
+### Assessment
+
+- **A small level lead decides everything at level 5.** One level ahead wins 80 %, as much as 12
+  levels at level 128. Two levels win 97 %, three win every battle. Four factors multiply: level
+  factor, attack, defence and HP. For an average beast their product is ×2.4 at 8 vs 5, but only ×1.4
+  at 140 vs 128.
+- **So the start can snowball.** A win at level 5 gives 3–4 levels. Team select then restores the last
+  selection including the enemy level, so the next enemy is still level 5 and has no chance until the
+  player raises the level. A beast that stayed out of the team is just as hopeless next to the others.
+- **Training shifts the species at level 128.** Funkenwerk rises from 51.7 to 68.3 % and leaves the
+  40–60 % band; Aschmotte falls to 36.7 %. IVs are random and favour nobody, so the automatic training
+  is the likely cause: it puts 63 points each into the two highest base stats. For Funkenwerk these
+  are Agility and Precision, its defence and its attack. For Aschmotte they are Willpower and Reflex,
+  and Reflex only helps against telegraphed attacks.
+- **Level 5 is close to the target, not on it.** Nobody is hopeless, but Glutschwinge (37–38 %) and
+  Felsbrecher (39–41 %) sit at the lower edge, and Dornranke is at 56–64 %.
+- **Random genes do not decide battles.** The team with more IVs wins about half the time at every
+  level. The sums of two random teams are too close: they differ by about one IV point per stat. This
+  says nothing about bred beasts. By the formula, IV 31 in every stat instead of 15 is worth about 6
+  levels at level 128, and next to nothing at level 5.
+
+### Levers, not applied
+
+- Early level lead:
+  - Let the enemy level follow the team's average again after a battle (team select, no balancing
+    value).
+  - Raise `XpConfig.starter_level`: at level 20, three levels are ×1.7 instead of ×2.4.
+  - Flatten the early XP curve (`XpConfig.curve_scale` up, `curve_exponent` down) for fewer level-ups
+    per win.
+  - Raise the flat bonuses in `StatFormula` (`STAT_BONUS`, `HP_BONUS`), which soften ratios at low
+    levels. This changes every level a little and needs a new balance pass.
+- Beasts left behind: a higher `XpConfig.ratio_max` lets them catch up faster against strong enemies.
+- Funkenwerk and Aschmotte: base values, or a lower `StatConfig.training_max`.
+
+### Open points for the playtest
+
+- Does the start feel like a snowball, and does the player notice that the enemy level stays behind?
+- Tune species with `-RandomGenomes` from now on: enemies in the real game have training, and the
+  placeholders hide its effect.
+- Recheck Funkenwerk and Aschmotte with random loadouts and genomes before changing their values.
+- How much bred beasts gain from high IVs needs its own run in sub-project 3.3 (fixed high IVs against
+  random ones).
