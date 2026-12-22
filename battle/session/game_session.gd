@@ -12,6 +12,8 @@ const SAVE_SELECT_SCENE := "res://ui/save_select/save_select_screen.tscn"
 const COLLECTION_SCENE := "res://ui/collection/collection_screen.tscn"
 ## The breeding screen (Breeding spec §9.1).
 const BREEDING_SCENE := "res://ui/breeding/breeding_screen.tscn"
+## The mage who sells seal stones (Obtaining beasts spec §6.3).
+const MAGE_SCENE := "res://ui/mage/mage_screen.tscn"
 ## Its player team sets the team size of a new game.
 const DEFAULT_SETUP := "res://data/battles/default.tres"
 
@@ -28,6 +30,8 @@ var slots: SaveSlots
 var active_slot := 0
 ## The loaded save of [member active_slot]; null when there is none.
 var save_data: SaveData
+## The scene [method leave_mage] leads back to.
+var _mage_return := COLLECTION_SCENE
 
 
 func _ready() -> void:
@@ -68,6 +72,19 @@ func go_to_collection() -> void:
 func go_to_breeding() -> void:
 	replay_setup = null
 	_change_scene(BREEDING_SCENE)
+
+
+## Leaves the current scene for the mage (Obtaining beasts spec §6.3). [method leave_mage] leads
+## back to the scene [param from].
+func go_to_mage(from: String = COLLECTION_SCENE) -> void:
+	replay_setup = null
+	_mage_return = from
+	_change_scene(MAGE_SCENE)
+
+
+## Leaves the mage for the scene the player came from.
+func leave_mage() -> void:
+	_change_scene(_mage_return)
 
 
 ## Starts a new battle of [param setup] (random members are drawn anew).
