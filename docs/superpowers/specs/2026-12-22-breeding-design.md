@@ -57,8 +57,9 @@ Glutschwinge–Funkenwerk (Elemental) and Funkenwerk–Felsbrecher (Mineral).
 
 - `BeastInstance.sex`: `FEMALE`, `MALE` or `NONE`. It is `NONE` exactly for species with the new flag
   `BeastSpeciesData.genderless`. All others are female or male with equal chance.
-- Starters have a fixed sex (`BeastSpeciesData.starter_sex`), so that every pair of §3.1 is possible in
-  a new game: Dornranke and Glutschwinge are female, Aschmotte and Gezeitenschlund male.
+- Starters draw their sex like every other beast. Two pairs work in every new game, because one side is
+  genderless: Glutschwinge–Funkenwerk and Funkenwerk–Felsbrecher. Dornranke–Aschmotte and
+  Gezeitenschlund–Glutschwinge each need opposite sexes (50 %).
 
 ### 3.3 Pair rules (`BreedingRules`, `core/breeding/`, pure logic)
 
@@ -254,8 +255,8 @@ GUT unit tests for every new `core/` unit, in particular:
 - **Inheritance:** each child allele comes from the right parent; no shared objects; 50 % chances and
   mutation rate over many seeded draws; broken alleles never heal and are recessive next to an intact one.
 - **Expression:** a defective gene counts 0 in all groups; one broken allele changes nothing.
-- **Pairs:** every reason of §3.3, both genderless cases, all species pairs of §3.1, and that every pair is
-  possible with the starter collection.
+- **Pairs:** every reason of §3.3, both genderless cases, all species pairs of §3.1, and that a
+  starter collection has the two guaranteed pairs of §3.2 with every seed.
 - **Kinship:** each relation of §3.4, unknown parents never count as related, released ancestors do.
 - **Ailments:** 0–4 defective genes, rounding at level 1, minimum 1, placeholders unchanged.
 - **Appearance:** limits of the scale, threshold of the special colour, beasts without a genome.
