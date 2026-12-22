@@ -3,7 +3,8 @@ extends Control
 ## The collection screen (Individual beasts spec §8.4): the own beasts on the left, the selected
 ## beast's details on the right, the debug tools below them in debug builds. The only place
 ## that changes the collection here: every change (name, focus, release, generator) is
-## autosaved (§6.5). "Breeding" opens the breeding screen, "Back (Esc)" returns to the team select.
+## autosaved (§6.5). "Breeding" and "Mage" open their screens, "Back (Esc)" returns to the team
+## select.
 
 const BACKGROUND := Color(0.1, 0.11, 0.14)
 const MARGIN := 16
@@ -24,6 +25,7 @@ var _detail := BeastDetailPanel.new()
 var _debug: DebugPanel
 var _back := Button.new()
 var _breeding := Button.new()
+var _mage := Button.new()
 var _confirm := ConfirmationDialog.new()
 
 
@@ -66,6 +68,10 @@ func get_breeding_button() -> Button:
 	return _breeding
 
 
+func get_mage_button() -> Button:
+	return _mage
+
+
 func get_confirm_dialog() -> ConfirmationDialog:
 	return _confirm
 
@@ -98,9 +104,11 @@ func _build() -> void:
 	var buttons := HBoxContainer.new()
 	_breeding.text = "Breeding"
 	_breeding.pressed.connect(_on_breeding)
+	_mage.text = "Mage"
+	_mage.pressed.connect(_on_mage)
 	_back.text = "Back (Esc)"
 	_back.pressed.connect(_on_back)
-	for button: Button in [_breeding, _back]:
+	for button: Button in [_breeding, _mage, _back]:
 		button.focus_mode = Control.FOCUS_NONE
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		buttons.add_child(button)
@@ -128,6 +136,7 @@ func _build_right_column() -> ScrollContainer:
 		_debug.setup(_roster)
 		_debug.create_requested.connect(_on_create_requested)
 		_debug.finish_eggs_requested.connect(_on_finish_eggs)
+		_debug.coins_requested.connect(_on_debug_coins)
 		column.add_child(_debug)
 	return scroll
 
@@ -228,6 +237,19 @@ func _on_breeding() -> void:
 	var session := get_node_or_null(ActiveSave.SESSION_PATH)
 	if session != null:
 		session.go_to_breeding()
+
+
+func _on_debug_coins() -> void:
+	_save.inventory.earn(DebugPanel.COINS)
+	ActiveSave.persist(self, _save)
+
+
+func _on_mage() -> void:
+	# See _on_back.
+	_detail.get_name_edit().release_focus()
+	var session := get_node_or_null(ActiveSave.SESSION_PATH)
+	if session != null:
+		session.go_to_mage()
 
 
 func _on_back() -> void:
