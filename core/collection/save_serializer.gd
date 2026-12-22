@@ -1,7 +1,7 @@
 class_name SaveSerializer
 extends RefCounted
 ## SaveData ↔ JSON-ready Dictionary (Individual beasts spec §6.3, §6.4). The layout is documented in
-## docs/superpowers/plans/2026-12-20-save-system.md ("JSON layout").
+## docs/superpowers/plans/2026-12-20-save-system.md ("JSON layout") and in the Breeding spec §8.1.
 
 
 static func to_data(save: SaveData) -> Dictionary:
@@ -10,6 +10,11 @@ static func to_data(save: SaveData) -> Dictionary:
 		beasts.append(BeastSerializer.to_data(beast))
 	for raw in save.unloaded_beasts:
 		beasts.append(raw.duplicate(true))
+	var eggs := []
+	for egg in save.eggs:
+		eggs.append(EggSerializer.to_data(egg))
+	for raw in save.unloaded_eggs:
+		eggs.append(raw.duplicate(true))
 	return {
 		"schema_version": SaveData.SCHEMA_VERSION,
 		"created_at": save.created_at,
@@ -17,12 +22,13 @@ static func to_data(save: SaveData) -> Dictionary:
 		"next_id": save.collection.get_next_id(),
 		"team": Array(save.team),
 		"beasts": beasts,
+		"eggs": eggs,
 	}
 
 
 ## The save stored in [param data], or null when it is not a save this version can read: not a
 ## Dictionary, a schema version that is missing, below 1 or newer than SaveData.SCHEMA_VERSION, or
-## no list of beasts. Beasts that cannot be loaded are kept raw; every problem adds a line to
+## no list of beasts. Beasts and eggs that cannot be loaded are kept raw; every problem adds a line to
 ## [param warnings]. A version 1 save is upgraded first (SaveMigration). [param rng] draws values an
 ## old or damaged save lacks (null = a new one).
 static func from_data(
@@ -59,6 +65,7 @@ static func from_data(
 	for raw in beasts:
 		_load_beast(save, raw, species_by_id, stat_config, xp_config, warnings, rng)
 	_load_team(save, data.get("team", []), warnings)
+	_load_eggs(save, data.get("eggs", []), species_by_id, stat_config, xp_config, warnings, rng)
 	return save
 
 
@@ -111,3 +118,29 @@ static func _load_team(save: SaveData, raw: Variant, warnings: Array[String]) ->
 			warnings.append("team beast %d is in the team twice" % beast_id)
 			beast_id = 0
 		save.team.append(beast_id)
+
+
+## Saves from before the eggs have no list; that is fine.
+static func _load_eggs(
+	save: SaveData,
+	raw_eggs: Variant,
+	species_by_id: Dictionary,
+	stat_config: StatConfig,
+	xp_config: XpConfig,
+	warnings: Array[String],
+	rng: RandomNumberGenerator,
+) -> void:
+	if not raw_eggs is Array:
+		warnings.append("the eggs are not a list")
+		return
+	for raw: Variant in raw_eggs:
+		if not raw is Dictionary:
+			warnings.append("an egg entry is not a dictionary and is dropped")
+			continue
+		var egg := EggSerializer.from_data(
+			raw, species_by_id, stat_config, xp_config, warnings, rng
+		)
+		if egg != null:
+			save.eggs.append(egg)
+		else:
+			save.unloaded_eggs.append(raw.duplicate(true))

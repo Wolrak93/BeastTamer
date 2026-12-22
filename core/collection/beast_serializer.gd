@@ -33,6 +33,7 @@ static func to_data(beast: BeastInstance) -> Dictionary:
 ## The beast stored in [param data], or null when its species is not in [param species_by_id]
 ## (StringName id -> BeastSpeciesData) or it has no id > 0. Every repaired value adds a line to
 ## [param warnings]. [param rng] draws a missing sex or appearance genes (null = a new one).
+## [param needs_id] false: the child of an egg, which gets id 0.
 static func from_data(
 	data: Dictionary,
 	species_by_id: Dictionary,
@@ -40,6 +41,7 @@ static func from_data(
 	xp_config: XpConfig,
 	warnings: Array[String],
 	rng: RandomNumberGenerator = null,
+	needs_id: bool = true,
 ) -> BeastInstance:
 	if rng == null:
 		rng = RandomNumberGenerator.new()
@@ -49,18 +51,18 @@ static func from_data(
 	if species == null:
 		warnings.append("unknown species '%s'" % species_id)
 		return null
-	var beast_id := to_int(data.get("id"), 0)
-	if beast_id <= 0:
+	var beast_id := to_int(data.get("id"), 0) if needs_id else 0
+	if needs_id and beast_id <= 0:
 		warnings.append("a %s without a valid id" % species_id)
 		return null
+	var label := "beast %d" % beast_id if needs_id else "the child of an egg"
 	var beast := BeastInstance.new()
 	beast.id = beast_id
 	beast.species = species
 	var nickname: Variant = data.get("nickname", "")
 	beast.nickname = NicknameRules.clean(nickname) if nickname is String else ""
 	if nickname is String and beast.nickname != nickname:
-		warnings.append("beast %d: nickname normalised" % beast_id)
-	var label := "beast %d" % beast_id
+		warnings.append("%s: nickname normalised" % label)
 	beast.level = _read_int(
 		data, "level", StatFormula.MIN_LEVEL, StatFormula.MAX_LEVEL, label, warnings
 	)

@@ -125,7 +125,8 @@ func _open(slot: int, opened: SaveData) -> void:
 	active_slot = slot
 	save_data = opened
 	battle_setup = null
-	if opened.migrated and save():
+	var clock_changed := opened.sync_egg_clocks(_now())
+	if (opened.migrated or clock_changed) and save():
 		opened.migrated = false
 	go_to_team_select()
 
