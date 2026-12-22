@@ -119,3 +119,13 @@ func test_report_names_the_iv_lead() -> void:
 	assert_false(stats.report().contains("IV lead"), "no line without IV-lead battles")
 	stats.iv_lead.record(0, 0)
 	assert_string_contains(stats.report(), "IV lead: the team with more IVs won 1 of 1 (100.0 %)")
+
+
+func test_report_names_the_health_and_genome_lead() -> void:
+	var stats := BalanceStats.new()
+	assert_false(stats.report().contains("Health lead"))
+	assert_false(stats.report().contains("Genome lead"))
+	stats.defect_lead.record(1, 1)
+	stats.genome_lead.record(0, 1)
+	assert_string_contains(stats.report(), "Health lead: the team with fewer defective genes won 1")
+	assert_string_contains(stats.report(), "Genome lead: team 0 won 0 of 1 (0.0 %)")
