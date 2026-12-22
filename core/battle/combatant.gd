@@ -13,6 +13,8 @@ var ivs: Array[int] = []
 var training: Array[int] = []
 ## Defective genes per Stat.Type (Breeding spec §5); empty = none.
 var defects: Array[int] = []
+## The beast's own genome (read only) for its look (Breeding spec §6); null = like the species.
+var genome: Genome
 
 
 ## [param beast_ivs], [param beast_training] and [param beast_defects] are copied.

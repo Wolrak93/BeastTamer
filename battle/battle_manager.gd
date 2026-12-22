@@ -109,7 +109,7 @@ func _spawn(combatant: Combatant, team: int, index: int, count: int) -> void:
 		combatant.species, level, _stat_config, combatant.ivs, combatant.training, combatant.defects
 	)
 	var actor: BeastActor = ACTOR_SCENE.instantiate()
-	actor.setup(combatant.species, team, stats)
+	actor.setup(combatant.species, team, stats, BeastModel.appearance_of(combatant.genome))
 	_arena.add_child(actor)
 	actor.global_position = _arena.get_spawn_position(team, index, count)
 	actor.face_direction(_arena.get_spawn_facing(team))
