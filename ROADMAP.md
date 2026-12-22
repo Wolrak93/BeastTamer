@@ -76,7 +76,7 @@ Split into four sub-projects, each with its own spec and plan.
 * [x] Beast appearance — model size, special colour per species, portrait in the collection
 * [x] Eggs — laying and hatching (1 hour real time), bound parents, saving of eggs
 * [x] Breeding screen — pick a pair, kinship warning, eggs and hatching
-* [ ] Breeding balancing — simulated breeding lines, balance runs with ailments
+* [x] Breeding balancing — simulated breeding lines, balance runs with ailments
 
 #### 3.4 Obtaining beasts (spec to be written)
 

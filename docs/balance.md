@@ -824,6 +824,7 @@ several generations and crosses them back should do better than these lines, but
 
 ### Open points for the playtest
 
-- Is breeding meant to pay off in battle, or are looks (size, special colour) and healthy lines enough?
+- Decided with the user for now: breeding stays as it is and is about looks (size, special colour) and healthy
+  lines, not about winning battles. Look at it again after a playtest.
 - Enemies never have ailments. Once wild beasts can be met (sub-project 3.4), check whether that feels
   fair.
