@@ -106,7 +106,7 @@ func _physics_process(delta: float) -> void:
 func _spawn(combatant: Combatant, team: int, index: int, count: int) -> void:
 	var level := combatant.level if combatant.level > 0 else _stat_config.default_level
 	var stats := StatBlock.compute(
-		combatant.species, level, _stat_config, combatant.ivs, combatant.training
+		combatant.species, level, _stat_config, combatant.ivs, combatant.training, combatant.defects
 	)
 	var actor: BeastActor = ACTOR_SCENE.instantiate()
 	actor.setup(combatant.species, team, stats)

@@ -3,6 +3,7 @@ extends GutTest
 
 const SCENE := preload("res://ui/team_select/team_select_screen.tscn")
 const Fx = preload("res://tests/helpers/fixtures.gd")
+const Genes = preload("res://tests/helpers/genes.gd")
 const OWN := TeamSelection.OWN
 const ENEMY := TeamSelection.ENEMY
 
@@ -46,11 +47,17 @@ func _stat_config() -> StatConfig:
 	return load(BeastActor.STAT_CONFIG_PATH) as StatConfig
 
 
-## The stats the info box should show for own beast [param beast_id]: its level, IVs, training.
+## The stats the info box should show for own beast [param beast_id]: its level, IVs, training
+## and ailments.
 func _own_stats(beast_id: int) -> StatBlock:
 	var beast := GameSession.save_data.collection.find(beast_id)
 	return StatBlock.compute(
-		beast.species, beast.level, _stat_config(), beast.get_ivs(), beast.training
+		beast.species,
+		beast.level,
+		_stat_config(),
+		beast.get_ivs(),
+		beast.training,
+		beast.get_defects()
 	)
 
 
@@ -124,3 +131,15 @@ func _press_enter() -> void:
 	release.pressed = false
 	Input.parse_input_event(release)
 	await wait_process_frames(1)
+
+
+func test_the_info_box_shows_the_stats_weakened_by_an_ailment() -> void:
+	var beast := GameSession.save_data.collection.find(1)
+	var healthy := _own_stats(1)
+	Genes.make_defective(beast, Stat.Type.HP, 2)
+	var screen := await _spawn()
+	_click(screen.get_slot_card(OWN, 0))
+	assert_lt(_own_stats(1).get_value(Stat.Type.HP), healthy.get_value(Stat.Type.HP))
+	assert_string_contains(
+		screen.get_info_box().get_text(), BeastInfo.describe(beast.species, _own_stats(1))
+	)

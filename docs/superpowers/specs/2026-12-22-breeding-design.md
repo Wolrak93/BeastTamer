@@ -134,12 +134,13 @@ stat genes (of 36) with `mutation_chance` 1 %:
 |---|---|
 | `mutation_chance` | 0.01 |
 | `wild_broken_chance` | 0.05 |
-| `ailment_penalty` | 0.10 |
-| `ailment_names` | nine names in `Stat.Type` order (§5) |
 | `size_scale_min`, `size_scale_max` | 0.85, 1.15 |
 | `special_colour_min` | 26 |
 | `incubation_seconds` | 3600 |
 | `child_level` | 1 |
+
+The `ailment_penalty` (0.10) is in `StatConfig`, because it belongs to the stat formula and `StatConfig`
+reaches every place that computes stats. The ailment names (§5) are constants in `Ailments`.
 
 ## 5. Ailments
 

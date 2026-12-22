@@ -35,6 +35,12 @@ static func hp(base: int, iv: int, training: int, level: int) -> int:
 	return _scaled(base, iv, training, level) + level + HP_BONUS
 
 
+## The finished stat [param value] of a beast with [param defects] defective genes in that stat
+## (Breeding spec §5); at least 1.
+static func weakened(value: int, defects: int, config: StatConfig) -> int:
+	return maxi(1, roundi(value * (1.0 - config.ailment_penalty * defects)))
+
+
 ## A non-HP stat of an average beast (base = reference_base, IV placeholder, no training).
 static func reference_stat(level: int, config: StatConfig) -> int:
 	return stat(config.reference_base, config.iv_placeholder, 0, level)

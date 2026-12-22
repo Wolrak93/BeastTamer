@@ -83,3 +83,10 @@ func test_training_max_must_be_a_valid_training_value() -> void:
 func test_training_last_level_must_be_a_valid_level() -> void:
 	assert_eq(_errors("training_last_level", 0).size(), 1)
 	assert_eq(_errors("training_last_level", 257).size(), 1)
+
+
+func test_ailments_must_leave_something_of_a_stat() -> void:
+	assert_almost_eq(StatConfig.new().ailment_penalty, 0.1, 0.0001)
+	assert_eq(_errors("ailment_penalty", -0.1).size(), 1)
+	assert_eq(_errors("ailment_penalty", 0.25).size(), 1, "four genes would cost everything")
+	assert_eq(_errors("ailment_penalty", 0.2).size(), 0)

@@ -39,28 +39,38 @@ func _init(
 
 ## The stats of [param species] at [param beast_level]. [param ivs] and [param training] hold one
 ## value per Stat.Type, in Stat.Type order (a beast's IVs and training, Individual beasts spec
-## §4.4); an empty array means the placeholder of [param config] for every stat.
+## §4.4); an empty array means the placeholder of [param config] for every stat. [param defects]:
+## the defective genes per stat (Breeding spec §5); empty = none.
 static func compute(
 	species: BeastSpeciesData,
 	beast_level: int,
 	config: StatConfig,
 	ivs: Array[int] = [],
 	training: Array[int] = [],
+	defects: Array[int] = [],
 ) -> StatBlock:
 	assert(ivs.is_empty() or ivs.size() == Stat.Type.size(), "StatBlock needs one IV per stat")
 	assert(
 		training.is_empty() or training.size() == Stat.Type.size(),
 		"StatBlock needs one training value per stat"
 	)
+	assert(
+		defects.is_empty() or defects.size() == Stat.Type.size(),
+		"StatBlock needs one defect count per stat"
+	)
 	var values: Array[int] = []
 	for stat in Stat.all():
 		var base := species.get_base(stat)
 		var iv: int = config.iv_placeholder if ivs.is_empty() else ivs[stat]
 		var trained: int = config.training_placeholder if training.is_empty() else training[stat]
-		if stat == Stat.Type.HP:
-			values.append(StatFormula.hp(base, iv, trained, beast_level))
-		else:
-			values.append(StatFormula.stat(base, iv, trained, beast_level))
+		var value := (
+			StatFormula.hp(base, iv, trained, beast_level)
+			if stat == Stat.Type.HP
+			else StatFormula.stat(base, iv, trained, beast_level)
+		)
+		if not defects.is_empty() and defects[stat] > 0:
+			value = StatFormula.weakened(value, defects[stat], config)
+		values.append(value)
 	var speed := values[Stat.Type.SPEED]
 	var factor := StatFormula.level_factor(beast_level, config)
 	var move := StatFormula.move_speed(speed, beast_level, config)

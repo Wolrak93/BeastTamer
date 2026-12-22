@@ -2,6 +2,7 @@ extends GutTest
 ## Tests for BeastDetailPanel, the collection screen's beast details (Individual beasts spec §8.4).
 
 const Fx = preload("res://tests/helpers/fixtures.gd")
+const Genes = preload("res://tests/helpers/genes.gd")
 
 var _save: SaveData
 var _beast: BeastInstance
@@ -122,3 +123,28 @@ func test_shows_the_sex() -> void:
 	dragon.sex = Sex.Type.FEMALE
 	_panel.show_beast(dragon, false)
 	assert_string_ends_with(_panel.get_species_text(), "Female")
+
+
+func test_an_ailment_is_named_and_marked() -> void:
+	Genes.make_defective(_beast, Stat.Type.AGILITY, 2)
+	_panel.show_beast(_beast, false)
+	assert_eq(_panel.get_ailment_text(), "Stiff Joints: Agility −20 %")
+	assert_true(_panel.is_stat_marked(Stat.Type.AGILITY))
+	assert_false(_panel.is_stat_marked(Stat.Type.HP))
+	var stats := StatBlock.compute(
+		_beast.species,
+		_beast.level,
+		_config,
+		_beast.get_ivs(),
+		_beast.training,
+		_beast.get_defects()
+	)
+	assert_eq(_panel.get_stat_row(Stat.Type.AGILITY)[0], str(stats.get_value(Stat.Type.AGILITY)))
+
+
+func test_a_healthy_beast_shows_no_ailment() -> void:
+	Genes.make_defective(_beast, Stat.Type.AGILITY, 1)
+	_panel.show_beast(_beast, false)
+	_panel.show_beast(_save.collection.find(1), false)
+	assert_eq(_panel.get_ailment_text(), "")
+	assert_false(_panel.is_stat_marked(Stat.Type.AGILITY))
