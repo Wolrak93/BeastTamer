@@ -9,3 +9,4 @@ display_name = "Rock"
 affinities = Array[int]([2, 1])
 resistances = Array[int]([0, 7, 5])
 vulnerabilities = Array[int]([2, 8, 12])
+breeding_group = 3

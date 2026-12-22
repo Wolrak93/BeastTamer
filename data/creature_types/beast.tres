@@ -9,3 +9,4 @@ display_name = "Beast"
 affinities = Array[int]([0, 1])
 resistances = Array[int]([2, 9])
 vulnerabilities = Array[int]([11, 7])
+breeding_group = 1

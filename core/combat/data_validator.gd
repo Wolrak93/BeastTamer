@@ -215,6 +215,8 @@ static func validate_creature_type(creature_type: CreatureTypeData) -> Array[Str
 	var label := "Creature type '%s'" % creature_type.id
 	if creature_type.id == &"":
 		errors.append("Creature type is missing an id")
+	if creature_type.breeding_group == CreatureTypeData.BreedingGroup.NONE:
+		errors.append("%s: breeding group is missing" % label)
 	var lists := {
 		"resistances": creature_type.resistances,
 		"vulnerabilities": creature_type.vulnerabilities,

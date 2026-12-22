@@ -9,3 +9,4 @@ display_name = "Avian"
 affinities = Array[int]([0, 8])
 resistances = Array[int]([2, 4])
 vulnerabilities = Array[int]([1, 5, 0])
+breeding_group = 2

@@ -8,6 +8,9 @@ extends Resource
 ## vulnerability, then resistance.
 
 enum Relation { NEUTRAL, RESIST, VULNERABLE, IMMUNE }
+## Beasts whose types share a group can breed (Breeding spec §3.1). Stored as numbers in the data
+## files: only append. NONE = not set, rejected by DataValidator.
+enum BreedingGroup { NONE, NATURE, SCALED, MINERAL, ELEMENTAL, DARK }
 
 @export var id: StringName
 @export var display_name: String
@@ -15,6 +18,7 @@ enum Relation { NEUTRAL, RESIST, VULNERABLE, IMMUNE }
 @export var resistances: Array[DamageType.Type] = []
 @export var vulnerabilities: Array[DamageType.Type] = []
 @export var immunities: Array[DamageType.Type] = []
+@export var breeding_group: BreedingGroup = BreedingGroup.NONE
 
 
 ## How this creature type takes damage of the given type.

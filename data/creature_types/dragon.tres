@@ -9,3 +9,4 @@ display_name = "Dragon"
 affinities = Array[int]([3, 0])
 resistances = Array[int]([3, 0])
 vulnerabilities = Array[int]([4, 1])
+breeding_group = 2
