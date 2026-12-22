@@ -939,6 +939,8 @@ are; `-RandomGenomes` stays.
 | 4 | 10 generations, best of 8 by two stats, fresh mate every 3rd vs random | What is a well-kept line worth? | 3 |
 | 5 | perfect vs random | What could breeding reach at most? | 3 |
 | 6 | runs 2 and 5 at level 5 | The same when IVs hardly count | 3 each |
+| 7 | random vs random (added after the review) | Does team 0 win half without an advantage? | 3 |
+| 8 | 12 generations, fresh mate every 3rd, with and without selection, vs random (added after the review) | The same line just before fresh blood | 3 each |
 
 - [ ] **Step 3:** New section "2026-12-22 — Breeding" in `docs/balance.md`: how to run, tables, assessment, levers (not
   applied), open points. Add the new options to the head of the file and the new script to `CLAUDE.md`.
