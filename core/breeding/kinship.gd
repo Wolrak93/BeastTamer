@@ -21,6 +21,25 @@ static func are_related(first: BeastInstance, second: BeastInstance) -> bool:
 	return _family(first).any(func(id: int) -> bool: return known.has(id))
 
 
+## "Mother: Glut · Father: released", or "Parents: unknown" when neither is known (spec §9.2).
+static func describe_parents(beast: BeastInstance, collection: Collection) -> String:
+	if beast.mother_id == 0 and beast.father_id == 0:
+		return "Parents: unknown"
+	return (
+		"Mother: %s · Father: %s"
+		% [ancestor_name(beast.mother_id, collection), ancestor_name(beast.father_id, collection)]
+	)
+
+
+## The name of the beast with [param id]; "unknown" for 0, "released" when it is not in
+## [param collection].
+static func ancestor_name(id: int, collection: Collection) -> String:
+	if id == 0:
+		return "unknown"
+	var beast := collection.find(id)
+	return beast.get_display_name() if beast != null else "released"
+
+
 ## Own id, parents and grandparents without unknown ones (0).
 static func _family(beast: BeastInstance) -> Array[int]:
 	var ids: Array[int] = [beast.id, beast.mother_id, beast.father_id]

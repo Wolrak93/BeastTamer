@@ -75,3 +75,15 @@ func test_second_cousins_do_not_count() -> void:
 	var left := _beast(_beast(_beast(root, other_root), _beast()), _beast())
 	var right := _beast(_beast(_beast(root, other_root), _beast()), _beast())
 	assert_false(Kinship.are_related(left, right))
+
+
+func test_the_parents_are_named() -> void:
+	var collection := Collection.new()
+	var mother := BeastInstance.new()
+	mother.nickname = "Glut"
+	collection.add(mother)
+	var child := BeastInstance.new()
+	assert_eq(Kinship.describe_parents(child, collection), "Parents: unknown")
+	child.mother_id = mother.id
+	child.father_id = 77
+	assert_eq(Kinship.describe_parents(child, collection), "Mother: Glut · Father: released")

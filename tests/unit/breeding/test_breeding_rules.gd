@@ -115,3 +115,10 @@ func test_every_new_game_has_two_guaranteed_pairs() -> void:
 		var funkenwerk: BeastInstance = by_species[&"funkenwerk"]
 		assert_eq(BreedingRules.check(funkenwerk, by_species[&"glutschwinge"]), P.NONE)
 		assert_eq(BreedingRules.check(funkenwerk, by_species[&"felsbrecher"]), P.NONE)
+
+
+func test_every_problem_has_a_text() -> void:
+	assert_eq(BreedingRules.describe(P.NONE), "")
+	assert_eq(BreedingRules.describe(P.BOUND), "Has an egg")
+	for problem: int in [P.SAME_BEAST, P.NO_COMMON_GROUP, P.SAME_SEX]:
+		assert_ne(BreedingRules.describe(problem), "")
