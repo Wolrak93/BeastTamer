@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SealData" format=3]
+
+[ext_resource type="Script" path="res://core/items/seal_data.gd" id="1_seal"]
+
+[resource]
+script = ExtResource("1_seal")
+id = &"royal"
+display_name = "Royal Seal"
+max_level = 256
+price = 3500
