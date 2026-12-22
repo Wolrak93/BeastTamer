@@ -62,3 +62,13 @@ func test_the_hud_passes_the_rewards_on() -> void:
 	var results: Array[LevelUpResult] = [Progression.award(ember, 5, StatConfig.new(), _xp)]
 	hud.show_rewards([ember] as Array[BeastInstance], results, _xp)
 	assert_string_contains(hud.get_result_panel().get_reward_text(), "Ember  +5 XP")
+
+
+func test_coins_have_their_own_line() -> void:
+	var ember := _beast(5, "Ember")
+	var results: Array[LevelUpResult] = [Progression.award(ember, 5, StatConfig.new(), _xp)]
+	_panel.show_rewards([ember] as Array[BeastInstance], results, _xp, 100)
+	assert_string_contains(_panel.get_reward_text(), "+100 coins")
+	_panel.show_rewards([ember] as Array[BeastInstance], results, _xp)
+	assert_false(_panel.get_reward_text().contains("coins"), "no line without coins")
+	await wait_process_frames(1)  # Lets the replaced rows be freed.

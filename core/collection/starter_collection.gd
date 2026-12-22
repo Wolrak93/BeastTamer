@@ -6,6 +6,7 @@ extends RefCounted
 
 ## A new save created at [param now] (Unix time). [param roster]: BeastSpeciesData in roster order;
 ## the own team gets the first [param team_size] beasts, padded with 0 (empty slots).
+## [param economy]: the starting coins and seals (null = script defaults).
 static func create_save(
 	roster: Array,
 	team_size: int,
@@ -14,10 +15,12 @@ static func create_save(
 	stat_config: StatConfig,
 	xp_config: XpConfig,
 	genetics: GeneticsConfig = null,
+	economy: EconomyConfig = null,
 ) -> SaveData:
 	var save := SaveData.new()
 	save.created_at = now
 	save.played_at = now
+	save.inventory = Inventory.starting(economy if economy != null else EconomyConfig.new())
 	for species: BeastSpeciesData in roster:
 		if species.training_dummy:
 			continue

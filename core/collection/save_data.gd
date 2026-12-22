@@ -1,11 +1,11 @@
 class_name SaveData
 extends RefCounted
 ## The content of one save slot (Individual beasts spec §6.2): the collection, the last own team,
-## the eggs (Breeding spec §7) and the raw entries of beasts and eggs that could not be loaded,
-## which are written back unchanged.
+## the eggs (Breeding spec §7), the coins and seal stones, and the raw entries of beasts and eggs
+## that could not be loaded, which are written back unchanged.
 
 ## Format version of new saves; SaveSerializer refuses newer ones.
-const SCHEMA_VERSION := 2
+const SCHEMA_VERSION := 3
 
 ## Unix time of the new game.
 var created_at := 0
@@ -20,6 +20,8 @@ var unloaded_beasts: Array[Dictionary] = []
 var eggs: Array[Egg] = []
 ## Raw entries of eggs whose child could not be loaded. They bind nobody.
 var unloaded_eggs: Array[Dictionary] = []
+## Coins and seal stones (Obtaining beasts spec §5).
+var inventory := Inventory.new()
 ## Loaded from an older schema version and not written since. Not saved; GameSession writes such a
 ## save once after opening it, so its randomly drawn values are drawn only once.
 var migrated := false

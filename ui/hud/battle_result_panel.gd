@@ -1,7 +1,8 @@
 class_name BattleResultPanel
 extends PanelContainer
-## End-of-battle screen in the middle: "Victory!" / "Defeat" / "Draw", the battle time,
-## the XP of every own beast (Individual beasts spec §7.2) and a restart and a team select button.
+## End-of-battle screen in the middle: "Victory!" / "Defeat" / "Draw", the battle time, the coins
+## of a win (Obtaining beasts spec §6.4), the XP of every own beast (Individual beasts spec §7.2)
+## and a restart and a team select button.
 
 signal restart_requested
 signal team_select_requested
@@ -19,6 +20,7 @@ const BUTTON_COLOR := Color(0.2, 0.45, 0.85)
 const BUTTON_HOVER_COLOR := Color(0.3, 0.55, 0.95)
 const XP_BAR_HEIGHT := 10
 const LEVEL_UP_COLOR := Color(0.55, 0.9, 0.55)
+const COINS_COLOR := Color(1.0, 0.85, 0.3)
 
 var _title: Label
 var _detail: Label
@@ -75,14 +77,21 @@ func show_result(winner: int, player_team: int, fight_seconds: float) -> void:
 
 ## One row per beast of [param beasts] (slot order) with its [param results] entry: "Name  +N XP",
 ## the XP bar of its current level (XpRules.level_progress) and the level-up line, if any.
-## Replaces rows shown before.
+## Above them "+N coins" when [param coins] is not 0. Replaces rows shown before.
 func show_rewards(
-	beasts: Array[BeastInstance], results: Array[LevelUpResult], xp_config: XpConfig
+	beasts: Array[BeastInstance],
+	results: Array[LevelUpResult],
+	xp_config: XpConfig,
+	coins: int = 0,
 ) -> void:
 	assert(results.size() == beasts.size(), "One result per beast")
 	for child in _rewards.get_children():
 		_rewards.remove_child(child)
 		child.queue_free()
+	if coins > 0:
+		var coins_line := _make_line("+%d coins" % coins)
+		coins_line.add_theme_color_override("font_color", COINS_COLOR)
+		_rewards.add_child(coins_line)
 	for index in beasts.size():
 		var beast := beasts[index]
 		var result := results[index]
@@ -102,7 +111,7 @@ func show_rewards(
 			line.add_theme_color_override("font_color", LEVEL_UP_COLOR)
 			row.add_child(line)
 		_rewards.add_child(row)
-	_rewards.visible = not beasts.is_empty()
+	_rewards.visible = _rewards.get_child_count() > 0
 
 
 ## The text of every reward row, one line per label; "" without rewards.

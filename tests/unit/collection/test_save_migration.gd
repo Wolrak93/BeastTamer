@@ -40,7 +40,7 @@ func test_a_current_save_is_not_marked() -> void:
 	var save := Fx.save_of(["glutschwinge"], [1])
 	var loaded := _load(Fx.json_round_trip(SaveSerializer.to_data(save)))
 	assert_false(loaded.migrated)
-	assert_eq(SaveData.SCHEMA_VERSION, 2)
+	assert_eq(SaveData.SCHEMA_VERSION, 3)
 
 
 func test_the_beasts_keep_what_they_had() -> void:

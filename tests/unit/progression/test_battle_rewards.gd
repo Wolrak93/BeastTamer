@@ -92,3 +92,20 @@ func test_nothing_defeated_gives_no_xp() -> void:
 	assert_eq(results[0].xp_gained, 0)
 	assert_eq(beast.xp, before)
 	assert_eq(results[0].get_levels_gained(), 0)
+
+
+func test_a_win_pays_coins_for_every_defeated_level() -> void:
+	var economy := EconomyConfig.new()
+	assert_eq(BattleRewards.coins([5, 5], true, economy), 100)
+	assert_eq(BattleRewards.coins([12, 30], true, economy), 420)
+	assert_eq(BattleRewards.coins([], true, economy), 0)
+
+
+func test_only_a_win_pays() -> void:
+	assert_eq(BattleRewards.coins([5, 5], false, EconomyConfig.new()), 0)
+
+
+func test_a_practice_battle_pays_nothing() -> void:
+	var states: Array[BeastState] = [_state(1, 20, true, Fx.dummy_species())]
+	var defeated := BattleRewards.defeated_levels(states, 0)
+	assert_eq(BattleRewards.coins(defeated, true, EconomyConfig.new()), 0)

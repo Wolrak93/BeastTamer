@@ -164,6 +164,42 @@ static func validate_genetics_config(config: GeneticsConfig) -> Array[String]:
 	return errors
 
 
+## [param seals]: every kind of seal, from weak to strong (SealCatalog.load_seals).
+static func validate_seals(seals: Array[SealData]) -> Array[String]:
+	var errors: Array[String] = []
+	var ids := seals.map(func(seal: SealData) -> StringName: return seal.id)
+	if ids.has(&""):
+		errors.append("SealData: a seal has no id")
+	if _has_duplicates(ids):
+		errors.append("SealData: two seals have the same id")
+	for index in seals.size():
+		var seal := seals[index]
+		if seal.max_level < StatFormula.MIN_LEVEL or seal.max_level > StatFormula.MAX_LEVEL:
+			errors.append("SealData %s: max_level must be 1-%d" % [seal.id, StatFormula.MAX_LEVEL])
+		if seal.price <= 0:
+			errors.append("SealData %s: price must be > 0" % seal.id)
+		if index > 0 and seal.price < seals[index - 1].price:
+			errors.append("SealData %s: costs less than a weaker seal" % seal.id)
+	if seals.is_empty() or not seals.back().can_bind(StatFormula.MAX_LEVEL):
+		errors.append("SealData: no seal binds level %d" % StatFormula.MAX_LEVEL)
+	return errors
+
+
+## [param seals]: every kind of seal, for the ids in EconomyConfig.starting_seals.
+static func validate_economy_config(config: EconomyConfig, seals: Array[SealData]) -> Array[String]:
+	var errors: Array[String] = []
+	if config.coins_per_level < 0:
+		errors.append("EconomyConfig: coins_per_level must not be negative")
+	if config.starting_coins < 0:
+		errors.append("EconomyConfig: starting_coins must not be negative")
+	for id in config.starting_seals:
+		if not seals.any(func(seal: SealData) -> bool: return seal.id == id):
+			errors.append("EconomyConfig: starting_seals has the unknown seal '%s'" % id)
+		if config.starting_seals[id] < 0:
+			errors.append("EconomyConfig: the number of %s seals must not be negative" % id)
+	return errors
+
+
 static func validate_trainer_profile(profile: TrainerProfile) -> Array[String]:
 	var errors: Array[String] = []
 	var label := "TrainerProfile '%s'" % profile.id
