@@ -396,7 +396,7 @@ func test_only_the_model_and_the_hp_bar_follow_the_size() -> void:
 	for actor: BeastActor in [small, large]:
 		assert_eq(actor.scale, Vector3.ONE)
 		var capsule := (actor.get_node("CollisionShape3D") as CollisionShape3D).shape
-		assert_eq((capsule as CapsuleShape3D).height, 1.6)
+		assert_almost_eq((capsule as CapsuleShape3D).height, 1.6, 0.0001)
 		assert_eq((capsule as CapsuleShape3D).radius, 0.5)
 		assert_eq((actor.get_node("TeamRing") as Node3D).scale, Vector3.ONE)
 

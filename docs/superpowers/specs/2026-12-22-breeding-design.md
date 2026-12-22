@@ -170,10 +170,13 @@ stat = max(1, round(stat_formula(...) · (1 − ailment_penalty · defective_gen
   `GeneticsConfig`. The scale is linear between minimum and maximum over the size value 0–31. Beasts
   without a genome have scale 1.0 and the base colour.
 - With random genes about 1 in 75 beasts shows the special colour (slightly fewer with defects).
-- `BeastSpeciesData.special_hue_shift` (0–1) sets the special colour of a species. All six models have one
-  material with one colour texture, so a small shader that shifts the hue is enough.
+- `BeastSpeciesData.special_hue_shift` (0–1), `special_saturation` and `special_brightness` (factors) set the
+  special colour of a species. All six models have one material with one colour texture, so a small shader is
+  enough. The hue shift alone is not: Aschmotte, Funkenwerk and Glutschwinge are almost grey and need more
+  saturation and brightness.
 - One shared model builder creates the model, its scale and its material for both `BeastActor` and
   `BeastPortrait`. Hit areas, reach, navigation and team ring do not change with the size.
+- Portraits frame the model at the standard size of its species, so a large beast fills more of the picture.
 
 ## 7. Eggs
 
@@ -231,7 +234,7 @@ Reached from the collection with "Breeding"; "Back (Esc)" returns there.
 
 ### 9.2 Collection (changes)
 
-- The details also show portrait, sex, ailments and parents. A parent that is no longer in the collection
+- The details also show portrait, sex, size, special colour, ailments and parents. A parent that is no longer in the collection
   is shown as "released", an unknown one as "unknown".
 - The stat table shows the reduced values and marks stats with an ailment.
 - "Release" is disabled for bound parents, with the note "Has an egg".
