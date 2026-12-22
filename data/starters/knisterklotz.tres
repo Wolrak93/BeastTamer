@@ -18,10 +18,10 @@ script = ExtResource("ability")
 id = &"knisterklotz_basic"
 display_name = "Basic attack"
 damage_types = Array[int]([5])
-category = 1
+category = 2
 power = 4.5
 cooldown = 1.5
-reach = 2.2
+reach = 7.0
 
 [resource]
 script = ExtResource("species")
@@ -31,9 +31,9 @@ creature_types = Array[ExtResource("type")]([ExtResource("construct")])
 genderless = true
 base_hp = 46
 base_strength = 36
-base_toughness = 34
-base_precision = 36
-base_agility = 18
+base_toughness = 28
+base_precision = 40
+base_agility = 14
 base_willpower = 20
 base_resolve = 18
 base_speed = 22

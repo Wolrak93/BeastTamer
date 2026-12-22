@@ -17,10 +17,11 @@
 script = ExtResource("ability")
 id = &"zeterling_basic"
 display_name = "Basic attack"
-damage_types = Array[int]([0])
-category = 1
-power = 7.0
-cooldown = 1.2
+damage_types = Array[int]([8])
+category = 2
+power = 6.0
+cooldown = 1.4
+reach = 7.0
 
 [resource]
 script = ExtResource("species")
@@ -28,12 +29,12 @@ id = &"zeterling"
 display_name = "Zeterling"
 creature_types = Array[ExtResource("type")]([ExtResource("avian")])
 base_hp = 34
-base_strength = 40
-base_toughness = 32
-base_precision = 40
-base_agility = 34
-base_willpower = 16
-base_resolve = 30
+base_strength = 38
+base_toughness = 28
+base_precision = 44
+base_agility = 28
+base_willpower = 12
+base_resolve = 42
 base_speed = 40
 base_reflex = 36
 basic_attack = SubResource("basic")

@@ -20,7 +20,7 @@ id = &"irrwisch_basic"
 display_name = "Basic attack"
 damage_types = Array[int]([11])
 category = 3
-power = 7.0
+power = 5.5
 cooldown = 1.5
 reach = 7.0
 

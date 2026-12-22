@@ -11,4 +11,5 @@ category = 1
 power = 15.0
 cooldown = 5.0
 wind_up = 0.2
-reach = 2.2
+shape = 4
+reach = 7.0

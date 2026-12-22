@@ -8,9 +8,9 @@ const E = AbilityData.Effect
 
 ## Spec §5.3: [damage types, category, shape, power, cooldown, effect].
 const NEW_ABILITIES := {
-	&"acid_drop": [[D.ACID], C.RANGED, S.PROJECTILE, 14.0, 7.0, E.NONE],
+	&"acid_drop": [[D.ACID], C.RANGED, S.PROJECTILE, 17.0, 7.0, E.NONE],
 	&"twin_horn_jab": [[D.PIERCING], C.MELEE, S.SINGLE, 14.0, 6.0, E.NONE],
-	&"talon_scratch": [[D.SLASHING], C.MELEE, S.SINGLE, 15.0, 5.0, E.NONE],
+	&"talon_scratch": [[D.SLASHING], C.MELEE, S.DASH, 15.0, 5.0, E.NONE],
 	&"shrill_peep": [[D.SONIC], C.RANGED, S.PROJECTILE, 12.0, 6.0, E.NONE],
 	&"fixating_stare": [[], C.NONE, S.SINGLE, 0.0, 12.0, E.IMMOBILIZE],
 	&"buzzing_frenzy": [[], C.NONE, S.SELF, 0.0, 14.0, E.BUFF],

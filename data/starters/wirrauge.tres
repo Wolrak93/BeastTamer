@@ -19,7 +19,7 @@ id = &"wirrauge_basic"
 display_name = "Basic attack"
 damage_types = Array[int]([11])
 category = 3
-power = 8.0
+power = 6.5
 cooldown = 1.5
 reach = 7.0
 

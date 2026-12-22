@@ -36,6 +36,9 @@ ailment), `wild` can have ailments, `perfect` has IV 31 everywhere, and `bred` c
 `./scripts/breeding.ps1` simulates breeding lines without battles: IVs, defects and stat strength per
 generation for nine ways of breeding.
 
+`-Roster starters` plays the five starters instead of the roster. With `-TeamSize 1` the report also has a
+table with the win rate of every pairing.
+
 `./scripts/type_tally.ps1` prints the spread of the type matrix (Combat model v2 spec §6.4) and how
 many roster abilities deal each damage type.
 
@@ -827,3 +830,57 @@ several generations and crosses them back should do better than these lines, but
 - Is breeding meant to pay off in battle, or are looks (size, special colour) and healthy lines enough?
 - Enemies never have ailments. Once wild beasts can be met (sub-project 3.4), check whether that feels
   fair.
+
+## 2026-12-22 — Starters (feature/starter-beasts)
+
+Five starters with about 300 base points (Starter beasts spec). Each should beat the next two in the
+circle Wirrauge → Zweihornwespe → Knisterklotz → Zeterling → Irrwisch. Target at levels 5 and 20 in 1v1:
+every advantage wins at least 60 %, every starter 35–65 % overall.
+
+Runs: `-Roster starters -TeamSize 1 -Genomes random`, several processes in parallel, results averaged.
+With 20–30 battles per pairing a win rate is accurate to about ±20 points, a total to about ±10.
+
+### Rounds
+
+| Round | Change | Reason |
+|---|---|---|
+| 1 | Basic attack power: Wirrauge 8 → 6.5, Irrwisch 7 → 5.5 | both dominated; no effect on Zeterling's pairings (still 0 %) |
+| 2 | Zeterling: basic attack Slashing melee (7) → Sonic ranged (6, 1.4 s, 7 m); Talon Scratch single → dash 7 m; Knisterklotz: basic attack melee → ranged 7 m | Zeterling landed 2.1 basic hits per battle, Wirrauge and Irrwisch 4.9 and 5.8: ranged beasts keep their distance and melee beasts do not reach them |
+| 3 | Acid Drop power 14 → 17; Zeterling Tou 32 → 28, Agi 34 → 28, Wil 16 → 12, Res 30 → 42 | Wirrauge > Knisterklotz and Zeterling > Wirrauge too low |
+| 4 | Knisterklotz Tou 34 → 28, Pre 36 → 40, Agi 18 → 14; Zeterling Str 40 → 38, Pre 40 → 44 | Knisterklotz too strong; round 3 measured again gave Zweihornwespe > Knisterklotz only 23 % |
+
+### Win rate of the beast with the advantage
+
+| Pairing | L5 start | L20 start | L5 final | L20 final | L100 final |
+|---|---|---|---|---|---|
+| Wirrauge > Zweihornwespe | 100 | 100 | 100 | 100 | 95 |
+| Wirrauge > Knisterklotz | 85 | 95 | **53** | 73 | 70 |
+| Zweihornwespe > Knisterklotz | 95 | 35 | 70 | 60 | **25** |
+| Zweihornwespe > Zeterling | 100 | 95 | 93 | 90 | 85 |
+| Knisterklotz > Zeterling | 60 | 50 | 73 | **40** | 60 |
+| Knisterklotz > Irrwisch | 30 | 50 | 77 | 80 | 85 |
+| Zeterling > Irrwisch | 0 | 0 | 83 | 77 | 75 |
+| Zeterling > Wirrauge | 0 | 0 | **53** | 77 | 100 |
+| Irrwisch > Wirrauge | 100 | 100 | 100 | 97 | 100 |
+| Irrwisch > Zweihornwespe | 100 | 100 | 100 | 100 | 100 |
+
+Start: 20 battles per pairing, final: 30, level 100: 20. Bold = below 60 %.
+
+### Win rate per beast
+
+| Beast | L5 start | L20 start | L5 final | L20 final | L100 final | 2v2 L20 final |
+|---|---|---|---|---|---|---|
+| Wirrauge | 71 | 74 | 50 | 50 | 41 | 68 |
+| Zweihornwespe | 49 | 33 | 41 | 38 | 29 | 18 |
+| Knisterklotz | 28 | 43 | 57 | 47 | 63 | 48 |
+| Zeterling | 10 | 14 | 42 | 56 | 58 | 43 |
+| Irrwisch | 93 | 88 | 60 | 60 | 60 | 73 |
+
+2v2: 150 battles, 120 games per beast, average duration 14.4 s. No timeouts in any run.
+
+### Open points
+
+- Zweihornwespe wins only 18 % in teams of two. It is the only starter without a ranged basic attack.
+  Levers: Acid Drop in its default loadout, more HP or Resolve.
+- Three pairings are below 60 % (bold, levels 5 and 20).
+- 1v1 battles last about 12–13 s, half of the 25 s target for the roster. There is little time for orders.

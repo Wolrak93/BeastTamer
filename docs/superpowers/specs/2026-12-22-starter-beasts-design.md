@@ -1,6 +1,6 @@
 # Starter beasts — design
 
-Status: draft, waiting for user review. Date: 2026-12-22.
+Status: approved, implemented; values after the first balancing pass. Date: 2026-12-22.
 
 ## 1. Goal
 
@@ -58,8 +58,8 @@ equal sum: Knisterklotz gets fewer points because shield and knockback made it t
 |---|---|---|---|---|---|---|---|---|---|---|
 | Wirrauge | 28 | 15 | 31 | 37 | 30 | 55 | 43 | 35 | 31 | 305 |
 | Zweihornwespe | 30 | 45 | 27 | 25 | 38 | 15 | 25 | 50 | 48 | 303 |
-| Knisterklotz | 46 | 36 | 34 | 36 | 18 | 20 | 18 | 22 | 30 | 260 |
-| Zeterling | 34 | 40 | 32 | 40 | 34 | 16 | 30 | 40 | 36 | 302 |
+| Knisterklotz | 46 | 36 | 28 | 40 | 14 | 20 | 18 | 22 | 30 | 254 |
+| Zeterling | 34 | 38 | 28 | 44 | 28 | 12 | 42 | 40 | 36 | 302 |
 | Irrwisch | 35 | 15 | 28 | 40 | 34 | 44 | 44 | 30 | 32 | 302 |
 
 ## 5. Abilities
@@ -70,11 +70,11 @@ All are `SINGLE` without wind-up.
 
 | Beast | Damage type | Category | Power | Cooldown | Reach |
 |---|---|---|---|---|---|
-| Wirrauge | Psychic | MENTAL | 8 | 1.5 s | 7 m |
+| Wirrauge | Psychic | MENTAL | 6.5 | 1.5 s | 7 m |
 | Zweihornwespe | Piercing | MELEE | 4.5 | 1.0 s | 2 m |
-| Knisterklotz | Lightning | MELEE | 4.5 | 1.5 s | 2.2 m |
-| Zeterling | Slashing | MELEE | 7 | 1.2 s | 2 m |
-| Irrwisch | Psychic | MENTAL | 7 | 1.5 s | 7 m |
+| Knisterklotz | Lightning | RANGED | 4.5 | 1.5 s | 7 m |
+| Zeterling | Sonic | RANGED | 6 | 1.4 s | 7 m |
+| Irrwisch | Psychic | MENTAL | 5.5 | 1.5 s | 7 m |
 
 ### 5.2 Pools
 
@@ -94,9 +94,9 @@ Existing abilities keep their values, because other species use them.
 
 | Ability | Damage type | Category | Shape | Power | CD | Wind-up | Effect |
 |---|---|---|---|---|---|---|---|
-| Acid Drop | Acid | RANGED | PROJECTILE, 9 m, 14 m/s | 14 | 7 s | 0.3 s | – |
+| Acid Drop | Acid | RANGED | PROJECTILE, 9 m, 14 m/s | 17 | 7 s | 0.3 s | – |
 | Twin Horn Jab | Piercing | MELEE | SINGLE, 2.2 m | 14 | 6 s | 0.3 s | – |
-| Talon Scratch | Slashing | MELEE | SINGLE, 2.2 m | 15 | 5 s | 0.2 s | – |
+| Talon Scratch | Slashing | MELEE | DASH, 7 m | 15 | 5 s | 0.2 s | – |
 | Shrill Peep | Sonic | RANGED | PROJECTILE, 9 m, 18 m/s | 12 | 6 s | 0.3 s | – |
 | Fixating Stare | – | – | SINGLE, 7 m | – | 12 s | 0.4 s | Immobilize 2 s |
 | Buzzing Frenzy | – | – | SELF | – | 14 s | 0 s | Buff +30 % / 5 s |
@@ -138,25 +138,29 @@ Data tests:
 
 ## 8. Balance
 
-The values come from a rough duel simulation (1v1, IVs random, no movement, reach, dodging, slow,
-taunt or immobilize; 60 duels per pairing). Share of duels won by the beast with the advantage:
+The first values came from a rough duel simulation without movement. Battles in the game showed that a
+starter with only melee attacks rarely reaches one that keeps its distance, so Zeterling and Knisterklotz
+got ranged basic attacks and Talon Scratch became a dash. Details and all numbers: `docs/balance.md`.
 
-| Pairing | Level 5 | Level 20 | Level 50 | Level 100 |
-|---|---|---|---|---|
-| Wirrauge > Zweihornwespe | 98 % | 87 % | 67 % | 70 % |
-| Wirrauge > Knisterklotz | 42 % | 58 % | 60 % | 50 % |
-| Zweihornwespe > Knisterklotz | 98 % | 67 % | 43 % | 55 % |
-| Zweihornwespe > Zeterling | 100 % | 98 % | 98 % | 95 % |
-| Knisterklotz > Zeterling | 48 % | 52 % | 65 % | 37 % |
-| Knisterklotz > Irrwisch | 77 % | 70 % | 72 % | 45 % |
-| Zeterling > Irrwisch | 100 % | 100 % | 100 % | 98 % |
-| Zeterling > Wirrauge | 65 % | 85 % | 73 % | 73 % |
-| Irrwisch > Wirrauge | 100 % | 97 % | 100 % | 98 % |
-| Irrwisch > Zweihornwespe | 85 % | 82 % | 75 % | 58 % |
+Share of the 1v1 battles won by the beast with the advantage (AI against AI, random genomes, 30 battles per
+pairing; 20 at level 100):
 
-These are starting values. The balance run in the game decides, with levels 5 and 20 as the main
-targets: every advantage should win at least 60 % of the 1v1 battles, and no starter should be clearly
-best or worst overall.
+| Pairing | Level 5 | Level 20 | Level 100 |
+|---|---|---|---|
+| Wirrauge > Zweihornwespe | 100 % | 100 % | 95 % |
+| Wirrauge > Knisterklotz | 53 % | 73 % | 70 % |
+| Zweihornwespe > Knisterklotz | 70 % | 60 % | 25 % |
+| Zweihornwespe > Zeterling | 93 % | 90 % | 85 % |
+| Knisterklotz > Zeterling | 73 % | 40 % | 60 % |
+| Knisterklotz > Irrwisch | 77 % | 80 % | 85 % |
+| Zeterling > Irrwisch | 83 % | 77 % | 75 % |
+| Zeterling > Wirrauge | 53 % | 77 % | 100 % |
+| Irrwisch > Wirrauge | 100 % | 97 % | 100 % |
+| Irrwisch > Zweihornwespe | 100 % | 100 % | 100 % |
+
+Target at levels 5 and 20: every advantage wins at least 60 %, every starter 35–65 % overall. Met by 17 of
+20 pairings and by all totals (38–60 %). Open: Wirrauge > Knisterklotz and Zeterling > Wirrauge at level 5,
+Knisterklotz > Zeterling at level 20, and Zweihornwespe in teams of two (18 % at level 20).
 
 Known consequences of the low base values:
 
