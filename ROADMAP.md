@@ -72,7 +72,7 @@ Split into four sub-projects, each with its own spec and plan.
 
 * [x] Inheritance — size and colour genes, sex, breeding groups, inheritance with mutation, kinship,
   save format for sex and ancestry, loading of old saves
-* [ ] Ailments — a gene with two broken alleles weakens its stat, shown in the collection
+* [x] Ailments — a gene with two broken alleles weakens its stat, shown in the collection
 * [ ] Beast appearance — model size, special colour per species, portrait in the collection
 * [ ] Eggs — laying and hatching (1 hour real time), bound parents, saving of eggs
 * [ ] Breeding screen — pick a pair, kinship warning, eggs and hatching
