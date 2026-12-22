@@ -73,6 +73,15 @@ func count_defective(id: StringName) -> int:
 	return count
 
 
+## Makes the active allele of every defective gene intact, so the genome only carries hidden broken
+## alleles (Breeding spec §4.4). Changes the genes in place.
+func mend_defective_genes() -> void:
+	for id in get_group_ids():
+		for gene in get_group(id):
+			if gene.is_defective():
+				gene.active.broken = false
+
+
 ## The IV of [param stat] (a Stat.Type), 0–31.
 func get_iv(stat: int) -> int:
 	return get_value(GeneGroups.stat_group(stat))

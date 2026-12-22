@@ -56,3 +56,15 @@ func test_appearance_group_ids_are_fixed() -> void:
 		[&"size", &"colour"] as Array[StringName],
 		"persisted in save files: never change an id"
 	)
+
+
+func test_mending_leaves_one_broken_allele_and_keeps_the_values() -> void:
+	var genome := Genome.new()
+	var genes: Array[Gene] = [_gene(3.0, true, true), _gene(2.0, false, true)]
+	genome.set_group(GeneGroups.SIZE, genes)
+	genome.mend_defective_genes()
+	assert_eq(genome.count_defective(GeneGroups.SIZE), 0)
+	assert_eq(genome.get_value(GeneGroups.SIZE), 5)
+	for gene in genome.get_group(GeneGroups.SIZE):
+		assert_false(gene.active.broken)
+		assert_true(gene.recessive.broken)

@@ -27,7 +27,7 @@ Out of scope for this sub-project:
 | Genderless species | Funkenwerk and Felsbrecher; if both parents are genderless, the player picks the mother |
 | Inheritance | One random allele per gene from each parent, active or recessive at random (Cycle 3.2 spec §2) |
 | Origin of defects | Random mutation: every inherited allele breaks with a 1 % chance, related parents or not |
-| Defects of new beasts | 5 % of the alleles of every newly generated beast are broken (starters, enemies, later wild beasts) |
+| Defects of new beasts | 5 % of the alleles of every newly generated beast are broken; starters and enemies carry at most one broken allele per gene, so only bred and wild beasts can have ailments |
 | Effect of a defect | Only when both alleles of a gene are broken: the gene counts 0, and a stat gene also causes an ailment of −10 % on that stat |
 | Size | 4 genes, model scale 85–115 %, looks only |
 | Colour | 4 genes; every species has a base and a special colour, which shows from a value of 26; looks only |
@@ -111,8 +111,12 @@ If a parent lacks a group, that parent's alleles for it are drawn at random.
 ### 4.4 New beasts
 
 `BeastInstance.create` draws random genomes in which each allele is broken with `wild_broken_chance`.
-This replaces the Cycle 3.2 rule that random alleles are never broken. About 9 % of these beasts have at
-least one ailment (36 stat genes, each defective with 0.25 %).
+This replaces the Cycle 3.2 rule that random alleles are never broken.
+
+Only wild beasts (sub-project 4, and the debug generator until then) keep genes with two broken alleles:
+about 9 % of them have at least one ailment (36 stat genes, each defective with 0.25 %). For starters and
+enemies `Genome.mend_defective_genes` makes the active allele of such a gene intact; the other one stays
+broken. They pass defects on, but never have an ailment themselves.
 
 A simulation in the brainstorming showed why these hidden defects are needed. Average number of defective
 stat genes (of 36) with `mutation_chance` 1 %:
@@ -243,7 +247,8 @@ Reached from the collection with "Breeding"; "Back (Esc)" returns there.
 4. `feature/eggs`: `Egg`, `Breeding`, bound parents, saving of eggs
 5. `feature/breeding-screen`: breeding screen, navigation, parents in the collection, debug button
 6. `feature/breeding-balancing`: a headless simulation of breeding lines (siblings only, fresh mates,
-   selection by IV) and balance runs with random genomes; results in `docs/balance.md`
+   selection by IV) and balance runs with the random genomes of wild beasts, so that ailments occur;
+   results in `docs/balance.md`
 
 Sex and ancestry are saved from branch 1 on, so every merged state keeps saves intact. The list of eggs
 comes with branch 4 under the same schema version; a save without it has no eggs.
@@ -255,6 +260,7 @@ GUT unit tests for every new `core/` unit, in particular:
 - **Inheritance:** each child allele comes from the right parent; no shared objects; 50 % chances and
   mutation rate over many seeded draws; broken alleles never heal and are recessive next to an intact one.
 - **Expression:** a defective gene counts 0 in all groups; one broken allele changes nothing.
+- **New beasts:** starters and enemies never have a defective gene, wild beasts can.
 - **Pairs:** every reason of §3.3, both genderless cases, all species pairs of §3.1, and that a
   starter collection has the two guaranteed pairs of §3.2 with every seed.
 - **Kinship:** each relation of §3.4, unknown parents never count as related, released ancestors do.

@@ -45,8 +45,9 @@ func _init() -> void:
 ## A new beast of [param beast_species] at [param beast_level] (spec §6.1): a random genome (§3.3)
 ## with hidden defects (Breeding spec §4.4), a random sex, no known ancestors, the XP of its level
 ## (§5.1), the automatic training of its level (§4.3) and the species' default loadout, spelled out
-## when the species has an ability pool. [param genetics]: null = the script defaults. Training
-## dummies are never individual beasts.
+## when the species has an ability pool. [param genetics]: null = the script defaults. Only a
+## [param wild] beast can have defective genes; others carry at most one broken allele per gene.
+## Training dummies are never individual beasts.
 static func create(
 	beast_species: BeastSpeciesData,
 	beast_level: int,
@@ -54,6 +55,7 @@ static func create(
 	config: StatConfig,
 	xp_config: XpConfig,
 	genetics: GeneticsConfig = null,
+	wild: bool = false,
 ) -> BeastInstance:
 	assert(not beast_species.training_dummy, "A training dummy is not an individual beast")
 	assert(
@@ -65,6 +67,8 @@ static func create(
 	beast.xp = XpRules.total_xp(beast_level, xp_config)
 	var chances := genetics if genetics != null else GeneticsConfig.new()
 	beast.genome = Genome.random(rng, {}, chances.wild_broken_chance)
+	if not wild:
+		beast.genome.mend_defective_genes()
 	beast.sex = Sex.random(beast_species, rng)
 	if not beast_species.ability_pool.is_empty():
 		beast.loadout.assign(beast_species.specials)

@@ -212,7 +212,10 @@ func _on_release_confirmed() -> void:
 func _on_create_requested(species: BeastSpeciesData, level: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	var beast := BeastInstance.create(species, level, rng, _stat_config, _xp_config, _genetics)
+	# Generated beasts are wild ones: they can have defective genes.
+	var beast := BeastInstance.create(
+		species, level, rng, _stat_config, _xp_config, _genetics, true
+	)
 	_save.collection.add(beast)
 	_persist()
 	_refresh_list()
