@@ -2,7 +2,7 @@ class_name Genome
 extends RefCounted
 ## The genes of one beast (Individual beasts spec §3): gene groups by id. A full genome has the
 ## groups of GeneGroups.layout(); groups it does not know (e.g. from a newer save) are kept as
-## they are. The IV of a stat is the floored sum of the active alleles of its stat group.
+## they are. The IV of a stat is the value of its stat group.
 
 ## Group id (StringName) -> Array[Gene].
 var _groups: Dictionary = {}
@@ -45,13 +45,27 @@ func get_group_ids() -> Array[StringName]:
 	return ids
 
 
-## The IV of [param stat] (a Stat.Type): floor of the sum of the active allele values of its
-## stat group, 0–31; 0 when the group is missing.
-func get_iv(stat: int) -> int:
+## The value of group [param id]: the floored sum of its genes' expressed values, 0–31; 0 when the
+## group is missing.
+func get_value(id: StringName) -> int:
 	var total := 0.0
-	for gene in get_group(GeneGroups.stat_group(stat)):
-		total += gene.active.value
+	for gene in get_group(id):
+		total += gene.get_expressed_value()
 	return clampi(floori(total), 0, StatFormula.MAX_IV)
+
+
+## How many genes of group [param id] are defective (Breeding spec §4.2).
+func count_defective(id: StringName) -> int:
+	var count := 0
+	for gene in get_group(id):
+		if gene.is_defective():
+			count += 1
+	return count
+
+
+## The IV of [param stat] (a Stat.Type), 0–31.
+func get_iv(stat: int) -> int:
+	return get_value(GeneGroups.stat_group(stat))
 
 
 ## The nine IVs in Stat.Type order.

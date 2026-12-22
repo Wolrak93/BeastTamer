@@ -15,11 +15,13 @@ func test_every_stat_has_its_own_group() -> void:
 	assert_eq(ids.size(), Stat.Type.size())
 
 
-func test_layout_has_four_genes_per_stat_group() -> void:
+func test_layout_has_four_genes_per_group() -> void:
 	var layout := GeneGroups.layout()
-	assert_eq(layout.size(), Stat.Type.size())
+	assert_eq(layout.size(), Stat.Type.size() + 2, "nine stats, size and colour")
 	for stat in Stat.all():
 		assert_eq(layout[GeneGroups.stat_group(stat)], 4)
+	assert_eq(layout[GeneGroups.SIZE], 4)
+	assert_eq(layout[GeneGroups.COLOUR], 4)
 	assert_eq(GeneGroups.STAT_GENES, 4)
 
 
