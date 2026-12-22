@@ -40,6 +40,11 @@ Also answers the open point of `docs/balance.md` (2026-12-22, Progression): what
 - **Founders and fresh mates are wild beasts**, the way they will come from sub-project 4.
 - **Stat strength** sums up IVs and ailments in one number: the average over the nine stats of an average beast
   (base 100, no training), as a share of the same beast with IV 15 and no ailment.
+- **Added while implementing:** `BreedingLine.wanted` (select by the IVs of some stats only), because a player
+  aims at the main stats of a species and selection by all nine IVs moves none of them far. The simulation has
+  three more tables for it, `--way` picks one table so that they can run in parallel, and `GenomeSource`
+  selects by the highest base stats of the species. The source `perfect` (IV 31, no defect) gives the upper
+  limit that the progression pass asked for.
 - **`-RandomGenomes` stays** as the short form of `-Genomes random`.
 
 ## File map
@@ -930,9 +935,10 @@ are; `-RandomGenomes` stays.
 |---|---|---|---|
 | 1 | wild vs wild | Does the wild population shift the species? | 3 |
 | 2 | siblings (8 generations, no selection) vs random | What does careless inbreeding cost? | 3 |
-| 3 | siblings, best of 8 vs random | What is a selected but inbred line worth? | 3 |
-| 4 | best of 8, fresh mate every 3rd generation vs random | What is a well-kept line worth? | 3 |
-| 5 | runs 2 and 3 at level 5 | The same when IVs hardly count | 3 each |
+| 3 | siblings, best of 8 by two stats vs random | What is a selected but inbred line worth? | 3 |
+| 4 | 10 generations, best of 8 by two stats, fresh mate every 3rd vs random | What is a well-kept line worth? | 3 |
+| 5 | perfect vs random | What could breeding reach at most? | 3 |
+| 6 | runs 2 and 5 at level 5 | The same when IVs hardly count | 3 each |
 
 - [ ] **Step 3:** New section "2026-12-22 — Breeding" in `docs/balance.md`: how to run, tables, assessment, levers (not
   applied), open points. Add the new options to the head of the file and the new script to `CLAUDE.md`.
