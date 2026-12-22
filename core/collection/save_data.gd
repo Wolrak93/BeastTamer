@@ -1,7 +1,8 @@
 class_name SaveData
 extends RefCounted
-## The content of one save slot (Individual beasts spec §6.2): the collection, the last own team and
-## the raw entries of beasts that could not be loaded, which are written back unchanged.
+## The content of one save slot (Individual beasts spec §6.2): the collection, the last own team, the
+## eggs (Breeding spec §7) and the raw entries of beasts and eggs that could not be loaded, which are
+## written back unchanged.
 
 ## Format version of new saves; SaveSerializer refuses newer ones.
 const SCHEMA_VERSION := 2
@@ -15,6 +16,10 @@ var collection := Collection.new()
 var team: Array[int] = []
 ## Raw entries of beasts that could not be loaded (unknown species, bad or taken id).
 var unloaded_beasts: Array[Dictionary] = []
+## The eggs that have not hatched (Breeding spec §7), oldest first.
+var eggs: Array[Egg] = []
+## Raw entries of eggs whose child could not be loaded. They bind nobody.
+var unloaded_eggs: Array[Dictionary] = []
 ## Loaded from an older schema version and not written since. Not saved; GameSession writes such a
 ## save once after opening it, so its randomly drawn values are drawn only once.
 var migrated := false
@@ -33,9 +38,43 @@ func is_in_team(beast_id: int) -> bool:
 	return beast_id != 0 and team.has(beast_id)
 
 
-## Releases the beast with [param beast_id] (spec §8.4): false for a team member or an unknown id.
-## Ids are never handed out again.
+## The ids of the parents of all eggs. They cannot breed or be released (Breeding spec §7).
+func get_bound_ids() -> Array[int]:
+	var ids: Array[int] = []
+	for egg in eggs:
+		ids.append_array(egg.get_parent_ids())
+	return ids
+
+
+## Whether the beast with [param beast_id] is a parent of an egg; never for 0 (unknown).
+func is_bound(beast_id: int) -> bool:
+	return beast_id != 0 and get_bound_ids().has(beast_id)
+
+
+## Releases the beast with [param beast_id] (spec §8.4): false for a team member, a parent of an egg
+## or an unknown id. Ids are never handed out again.
 func release(beast_id: int) -> bool:
-	if is_in_team(beast_id):
+	if is_in_team(beast_id) or is_bound(beast_id):
 		return false
 	return collection.remove(beast_id)
+
+
+## Hatches [param egg] at the Unix time [param now]: its child joins the collection with a new id and
+## is returned. Null when the egg is not ready or not in this save.
+func hatch(egg: Egg, now: int, config: GeneticsConfig) -> BeastInstance:
+	if not eggs.has(egg) or not egg.is_ready(now, config):
+		return null
+	eggs.erase(egg)
+	collection.add(egg.child)
+	return egg.child
+
+
+## Restarts eggs that were laid after [param now], because the system clock was set back, so none
+## takes longer than one incubation from now. Returns whether any changed.
+func sync_egg_clocks(now: int) -> bool:
+	var changed := false
+	for egg in eggs:
+		if egg.laid_at > now:
+			egg.laid_at = now
+			changed = true
+	return changed
