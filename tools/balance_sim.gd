@@ -21,11 +21,11 @@ extends SceneTree
 ## - --genomes=<team 0>[,<team 1>] (default placeholder): where the beasts get their genomes from,
 ##   see GenomeSource: placeholder, random, wild, bred or perfect. Every beast except placeholders
 ##   also gets the automatic training of its level. The report then gives the win rates of the team
-##   with the higher IV sum (IvLead), of the healthier team (DefectLead) and, when the sources
-##   differ, of team 0. Placeholders cannot be mixed with other sources.
+##   with the higher IV sum (IvLead) and of the healthier team (DefectLead). Placeholders cannot be
+##   mixed with other sources.
 ## - --generations=<n> (default 8), --litter=<n> (default 2), --fresh-every=<n> (default 0),
 ##   --wanted=<n> (default 0): the lines of bred beasts, see BreedingLine and GenomeSource
-## - --random-genomes=true: short for --genomes=random
+## - --random-genomes=true: short for --genomes=random; not together with other sources
 
 const SCENE_PATH := "res://battle/battle_scene.tscn"
 const LOADOUT_MODES: Array[String] = ["default", "random"]
@@ -115,6 +115,10 @@ func _setup_for(
 
 ## Fills [member _sources] from [param options]; false when they are not valid.
 func _read_sources(options: Dictionary) -> bool:
+	if options.random_genomes:
+		if not options.genomes in [GenomeSource.PLACEHOLDER, GenomeSource.RANDOM]:
+			return false
+		options.genomes = GenomeSource.RANDOM
 	var kinds: PackedStringArray = options.genomes.split(",")
 	if kinds.size() == 1:
 		kinds.append(kinds[0])
@@ -186,8 +190,7 @@ func _play(lineups: Array, setup: BattleSetup, timeout: float, leader: int) -> v
 	_stats.abilities.record_loadouts(AbilityStats.team_loadouts(setup), winner)
 	_stats.iv_lead.record(IvLead.leader(setup), winner)
 	_stats.defect_lead.record(DefectLead.leader(setup), winner)
-	if not _sources.is_empty() and _sources[0].kind != _sources[1].kind:
-		_stats.genome_lead.record(0, winner)
+	_stats.first_team.record(0, winner)
 	if leader >= 0:
 		_stats.record_level_lead(leader, winner)
 	if winner == BattleRules.ONGOING:
@@ -245,6 +248,7 @@ func _parse_args() -> Dictionary:
 		"loadouts": "default",
 		"level": 0,
 		"level_gap": 0,
+		"random_genomes": false,
 		"genomes": GenomeSource.PLACEHOLDER,
 		"generations": 8,
 		"litter": 2,
@@ -271,8 +275,7 @@ func _parse_args() -> Dictionary:
 			"level-gap":
 				options.level_gap = int(parts[1])
 			"random-genomes":
-				if parts[1].to_lower() == "true":
-					options.genomes = GenomeSource.RANDOM
+				options.random_genomes = parts[1].to_lower() == "true"
 			"genomes":
 				options.genomes = parts[1].to_lower()
 			"generations":

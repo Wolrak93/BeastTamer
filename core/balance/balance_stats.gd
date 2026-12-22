@@ -4,8 +4,8 @@ extends RefCounted
 ## - which line-ups play
 ## - per beast: how often it wins, how much damage it deals and takes, how much it heals
 ## - battles with a level lead: how often the higher-level team wins
-## - battles with an IV, health or genome lead: see [member iv_lead], [member defect_lead] and
-##   [member genome_lead]
+## - battles with an IV or health lead: see [member iv_lead] and [member defect_lead]
+## - how often team 0 wins: see [member first_team]
 ## Per-ability numbers are in [member abilities]. Line-ups are Arrays of species ids;
 ## team index = team id.
 
@@ -15,8 +15,9 @@ var abilities := AbilityStats.new()
 var iv_lead := IvLead.new()
 ## The health lead of runs with individual genomes.
 var defect_lead := DefectLead.new()
-## Runs whose teams get their genomes from different sources: how often team 0 wins.
-var genome_lead := TeamLead.new("Genome lead", "team 0")
+## How often team 0 wins: about half when both teams are alike, else what its genomes or its level
+## are worth.
+var first_team := TeamLead.new("First team", "team 0")
 
 var _battles := 0
 var _timeouts := 0
@@ -157,7 +158,7 @@ func report() -> String:
 				% [_lead_wins, _lead_battles, get_level_lead_win_rate() * 100.0]
 			)
 		)
-	for lead: TeamLead in [iv_lead, defect_lead, genome_lead]:
+	for lead: TeamLead in [iv_lead, defect_lead, first_team]:
 		var lead_line := lead.report_line()
 		if not lead_line.is_empty():
 			lines.append(lead_line)
