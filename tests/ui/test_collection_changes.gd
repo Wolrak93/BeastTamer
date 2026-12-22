@@ -187,3 +187,24 @@ func test_finish_eggs_without_eggs_saves_nothing() -> void:
 	var screen := await _spawn()
 	screen.get_debug_panel().get_finish_eggs_button().pressed.emit()
 	assert_null(_saved())
+
+
+func test_leaving_for_the_mage_keeps_a_typed_name() -> void:
+	var targets := []
+	GameSession.scene_changer = func(path: String) -> void: targets.append(path)
+	var screen := await _spawn()
+	var name_edit := screen.get_detail().get_name_edit()
+	name_edit.grab_focus()
+	await wait_process_frames(1)
+	name_edit.text = "Brocken"
+	screen.get_mage_button().pressed.emit()
+	assert_eq(_saved().collection.find(2).nickname, "Brocken")
+	assert_eq(targets, [GameSession.MAGE_SCENE])
+
+
+func test_debug_coins_are_added_and_saved() -> void:
+	var screen := await _spawn()
+	var before := GameSession.save_data.inventory.get_coins()
+	screen.get_debug_panel().get_coins_button().pressed.emit()
+	assert_eq(GameSession.save_data.inventory.get_coins(), before + 1000)
+	assert_eq(GameSession.slots.load_save(1).inventory.get_coins(), before + 1000)

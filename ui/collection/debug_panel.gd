@@ -1,20 +1,24 @@
 class_name DebugPanel
 extends VBoxContainer
 ## The debug tools of the collection screen (Individual beasts spec §8.4), built only in debug
-## builds: a generator (species and level, then "Create"), "Finish eggs" and the allele view of
-## the selected beast (per group its genes, active / recessive, † = broken). Players never see
+## builds: a generator (species and level, then "Create"), "Finish eggs", coins and the allele view
+## of the selected beast (per group its genes, active / recessive, † = broken). Players never see
 ## alleles.
 
 signal create_requested(species: BeastSpeciesData, level: int)
 signal finish_eggs_requested
+signal coins_requested
 
 const BROKEN_MARK := "†"
+## Coins per click on the coins button.
+const COINS := 1000
 
 var _species: Array[BeastSpeciesData] = []
 var _species_picker := OptionButton.new()
 var _level := SpinBox.new()
 var _create := Button.new()
 var _finish_eggs := Button.new()
+var _coins := Button.new()
 ## Group id (StringName) -> Array of Labels, one per gene.
 var _gene_labels := {}
 
@@ -44,10 +48,14 @@ func _init() -> void:
 	add_child(generator)
 	_finish_eggs.text = "Finish eggs"
 	_finish_eggs.tooltip_text = "Every egg can hatch at once"
-	_finish_eggs.focus_mode = Control.FOCUS_NONE
-	_finish_eggs.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_finish_eggs.pressed.connect(func() -> void: finish_eggs_requested.emit())
-	add_child(_finish_eggs)
+	_coins.text = "+%d coins" % COINS
+	_coins.pressed.connect(func() -> void: coins_requested.emit())
+	var cheats := HBoxContainer.new()
+	for button: Button in [_finish_eggs, _coins]:
+		button.focus_mode = Control.FOCUS_NONE
+		cheats.add_child(button)
+	add_child(cheats)
 	var legend := Label.new()
 	legend.text = "Alleles: active / recessive, %s broken" % BROKEN_MARK
 	add_child(legend)
@@ -104,6 +112,10 @@ func get_create_button() -> Button:
 
 func get_finish_eggs_button() -> Button:
 	return _finish_eggs
+
+
+func get_coins_button() -> Button:
+	return _coins
 
 
 ## The text of gene [param index] of [param stat]'s group.
