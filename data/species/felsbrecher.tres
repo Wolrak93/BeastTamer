@@ -43,3 +43,4 @@ ability_pool = Array[ExtResource("1_eqbw3")]([ExtResource("6_jrva8"), ExtResourc
 specials = Array[ExtResource("1_eqbw3")]([ExtResource("6_jrva8"), ExtResource("7_2280c"), ExtResource("8_rtqg1"), ExtResource("11_rallying_stomp")])
 model_scene = ExtResource("4_0cwc0")
 model_scale = 0.55
+special_hue_shift = 0.5
