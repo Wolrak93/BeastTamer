@@ -12,6 +12,7 @@ signal focus_changed(stat: int)
 signal release_requested
 
 const TEAM_NOTE := "In your team"
+const EGG_NOTE := "Has an egg"
 const PORTRAIT_SIZE := 128
 ## Colour of the ailments and of the values they weaken.
 const AILMENT_COLOR := Color(1.0, 0.45, 0.4)
@@ -32,7 +33,7 @@ var _ailments := Label.new()
 var _focus := OptionButton.new()
 var _banked := Label.new()
 var _release := Button.new()
-var _team_note := Label.new()
+var _release_note := Label.new()
 
 
 func _init() -> void:
@@ -60,8 +61,7 @@ func _init() -> void:
 	_release.focus_mode = Control.FOCUS_NONE
 	_release.pressed.connect(func() -> void: release_requested.emit())
 	release_row.add_child(_release)
-	_team_note.text = TEAM_NOTE
-	release_row.add_child(_team_note)
+	release_row.add_child(_release_note)
 	_details.add_child(release_row)
 
 
@@ -71,8 +71,9 @@ func setup(stat_config: StatConfig, xp_config: XpConfig) -> void:
 	_xp_config = xp_config
 
 
-## Shows [param beast]; [param in_team] blocks "Release" (spec §8.4).
-func show_beast(beast: BeastInstance, in_team: bool) -> void:
+## Shows [param beast]; [param in_team] and [param has_egg] (a parent of an egg) block "Release"
+## (spec §8.4, Breeding spec §9.2).
+func show_beast(beast: BeastInstance, in_team: bool, has_egg: bool = false) -> void:
 	assert(_stat_config != null and _xp_config != null, "Call setup first")
 	_release_name_focus()
 	_beast = beast
@@ -108,8 +109,13 @@ func show_beast(beast: BeastInstance, in_team: bool) -> void:
 	_ailments.visible = not _ailments.text.is_empty()
 	_focus.select(beast.focus)
 	_banked.text = "Banked points: %d" % beast.banked_points
-	_release.disabled = in_team
-	_team_note.visible = in_team
+	var notes := PackedStringArray()
+	if in_team:
+		notes.append(TEAM_NOTE)
+	if has_egg:
+		notes.append(EGG_NOTE)
+	_release_note.text = " · ".join(notes)
+	_release.disabled = not notes.is_empty()
 
 
 ## Shows nothing (no beast selected).
@@ -178,8 +184,9 @@ func get_release_button() -> Button:
 	return _release
 
 
-func is_team_note_visible() -> bool:
-	return _team_note.visible
+## Why the beast cannot be released; "" when it can.
+func get_release_note() -> String:
+	return _release_note.text
 
 
 func _mark(label: Label, weakened: bool) -> void:

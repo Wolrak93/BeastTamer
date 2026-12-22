@@ -180,8 +180,8 @@ stat = max(1, round(stat_formula(...) · (1 − ailment_penalty · defective_gen
 
 ## 7. Eggs
 
-`Egg` (`core/breeding/`): `mother_id`, `father_id`, `laid_at` (Unix time) and `child`, a finished
-`BeastInstance` with id 0.
+`Egg` (`core/breeding/`): `laid_at` (Unix time) and `child`, a finished `BeastInstance` with id 0. The parents
+of an egg are the `mother_id` and `father_id` of its child.
 
 - **Laying:** `Breeding.breed` checks the pair, builds the child (species of the mother, sex, genome,
   ancestry, `child_level`, default loadout, automatic training) and returns the egg. The egg goes into
@@ -200,7 +200,7 @@ stat = max(1, round(stat_formula(...) · (1 − ailment_penalty · defective_gen
 
 - Per beast: `sex` (`"female"`, `"male"`, `"none"`), `mother_id`, `father_id`, `grandparent_ids`. The
   genome gains the groups `size` and `colour`.
-- Per save: `eggs`, a list of `mother_id`, `father_id`, `laid_at` and `child` (a beast entry without id).
+- Per save: `eggs`, a list of `laid_at` and `child` (a beast entry without id, with the ids of its parents).
 
 ### 8.2 Old saves (version 1)
 
@@ -218,6 +218,7 @@ slot for the save select screen never writes.
 | Ancestor id negative or not a number | 0, with a warning |
 | Child of an egg cannot be loaded (e.g. unknown species) | The raw egg is kept and written back unchanged; it binds nobody |
 | Parent of an egg not in the collection | The egg stays and can hatch |
+| `laid_at` of an egg missing or invalid | The egg is ready at once, with a warning |
 
 ## 9. Screens
 

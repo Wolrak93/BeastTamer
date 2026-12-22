@@ -152,6 +152,15 @@ static func validate_genetics_config(config: GeneticsConfig) -> Array[String]:
 		errors.append("GeneticsConfig: size_scale_min must be > 0 and at most size_scale_max")
 	if config.special_colour_min < 1 or config.special_colour_min > StatFormula.MAX_IV:
 		errors.append("GeneticsConfig: special_colour_min must be 1-%d" % StatFormula.MAX_IV)
+	if config.incubation_seconds < 0:
+		errors.append("GeneticsConfig: incubation_seconds must not be negative")
+	if config.child_level < StatFormula.MIN_LEVEL or config.child_level > StatFormula.MAX_LEVEL:
+		errors.append(
+			(
+				"GeneticsConfig: child_level must be %d-%d"
+				% [StatFormula.MIN_LEVEL, StatFormula.MAX_LEVEL]
+			)
+		)
 	return errors
 
 
