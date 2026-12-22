@@ -18,6 +18,8 @@ var defect_lead := DefectLead.new()
 ## How often team 0 wins: about half when both teams are alike, else what its genomes or its level
 ## are worth.
 var first_team := TeamLead.new("First team", "team 0")
+## Win rates per pairing of runs with one beast per team.
+var pairs := PairStats.new()
 
 var _battles := 0
 var _timeouts := 0
@@ -58,6 +60,7 @@ static func _combinations(ids: Array, size: int, start: int) -> Array:
 func record_battle(lineups: Array, winner: int, duration: float) -> void:
 	_battles += 1
 	_durations.append(duration)
+	pairs.record(lineups, winner)
 	if winner == BattleRules.ONGOING:
 		_timeouts += 1
 	for team in lineups.size():
@@ -183,5 +186,8 @@ func report() -> String:
 		]
 		lines.append("%-16s %6.1f %6d %10.0f %10.0f %10.0f" % row)
 	lines.append("")
+	var pair_table := pairs.report()
+	if not pair_table.is_empty():
+		lines.append_array([pair_table, ""])
 	lines.append(abilities.report())
 	return "\n".join(lines)

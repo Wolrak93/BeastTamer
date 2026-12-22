@@ -10,6 +10,8 @@ extends SceneTree
 ## Arguments after "--":
 ## - --trainer=<id> (default normal)
 ## - --runs=<n> (default 1)
+## - --roster=species|starters (default species): the beasts that play, data/species or the
+##   five starters in data/starters
 ## - --team-size=<n> (default 2)
 ## - --timeout=<game seconds> (default 120)
 ## - --loadouts=default|random (default: default loadouts; random: every beast gets
@@ -29,6 +31,7 @@ extends SceneTree
 
 const SCENE_PATH := "res://battle/battle_scene.tscn"
 const LOADOUT_MODES: Array[String] = ["default", "random"]
+const ROSTERS := {"species": Roster.SPECIES_DIR, "starters": Roster.STARTER_DIR}
 const MAX_LEVEL := 256
 
 var _stats := BalanceStats.new()
@@ -42,6 +45,10 @@ func _init() -> void:
 	var options := _parse_args()
 	if not LOADOUT_MODES.has(options.loadouts):
 		push_error("Unknown --loadouts=%s (use default or random)" % options.loadouts)
+		quit(1)
+		return
+	if not ROSTERS.has(options.roster):
+		push_error("Unknown --roster=%s (use species or starters)" % options.roster)
 		quit(1)
 		return
 	var config: StatConfig = load(BeastActor.STAT_CONFIG_PATH)
@@ -60,7 +67,7 @@ func _init() -> void:
 		return
 	var levels: Array[int] = [level + gap, level]
 	_rng.randomize()
-	var roster := _load_roster()
+	var roster := _load_roster(ROSTERS[options.roster])
 	var ids: Array = roster.keys()
 	ids.sort()
 	var trainer: TrainerProfile = load("res://data/trainers/%s.tres" % options.trainer)
@@ -232,9 +239,9 @@ func _timeout_line(setup: BattleSetup) -> String:
 	return "Timeout: %s · loadouts %s" % [", ".join(beasts), AbilityStats.team_loadouts(setup)]
 
 
-func _load_roster() -> Dictionary:
+func _load_roster(dir: String) -> Dictionary:
 	var roster := {}
-	for species in Roster.load_species():
+	for species in Roster.load_species(dir):
 		roster[species.id] = species
 	return roster
 
@@ -243,6 +250,7 @@ func _parse_args() -> Dictionary:
 	var options := {
 		"trainer": "normal",
 		"runs": 1,
+		"roster": "species",
 		"team_size": 2,
 		"timeout": 120.0,
 		"loadouts": "default",
@@ -264,6 +272,8 @@ func _parse_args() -> Dictionary:
 				options.trainer = parts[1]
 			"runs":
 				options.runs = int(parts[1])
+			"roster":
+				options.roster = parts[1].to_lower()
 			"team-size":
 				options.team_size = int(parts[1])
 			"timeout":
