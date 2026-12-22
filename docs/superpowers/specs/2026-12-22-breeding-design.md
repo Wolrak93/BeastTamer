@@ -234,8 +234,8 @@ Reached from the collection with "Breeding"; "Back (Esc)" returns there.
 
 ### 9.2 Collection (changes)
 
-- The details also show portrait, sex, size, special colour, ailments and parents. A parent that is no longer in the collection
-  is shown as "released", an unknown one as "unknown".
+- The details also show portrait, sex, size, special colour, ailments and parents. A parent that is no longer
+  in the collection is shown as "released", an unknown one as "unknown".
 - The stat table shows the reduced values and marks stats with an ailment.
 - "Release" is disabled for bound parents, with the note "Has an egg".
 - Debug builds: the allele view also shows size and colour, and a button finishes all eggs at once.

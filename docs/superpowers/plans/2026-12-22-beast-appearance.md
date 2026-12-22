@@ -183,7 +183,7 @@ func test_special_colour_values_must_be_in_range() -> void:
 		_assert_error(DataValidator.validate_species(s), case[0])
 ```
 
-`tests/unit/data/test_game_data.gd`, append:
+`tests/unit/genetics/test_appearance.gd`, append (`test_game_data.gd` is full):
 
 ```gdscript
 func test_every_roster_species_has_a_special_colour() -> void:

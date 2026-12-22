@@ -58,3 +58,13 @@ func test_about_1_in_75_random_beasts_is_special() -> void:
 		if Appearance.of(Genome.random(rng, layout), config).special_colour:
 			special += 1
 	assert_between(special / 20000.0, 1.0 / 95.0, 1.0 / 60.0)
+
+
+func test_every_roster_species_has_a_special_colour() -> void:
+	for species in Roster.load_species():
+		var unchanged := (
+			fposmod(species.special_hue_shift, 1.0) == 0.0
+			and species.special_saturation == 1.0
+			and species.special_brightness == 1.0
+		)
+		assert_false(unchanged, "%s looks the same in its special colour" % species.id)

@@ -248,13 +248,3 @@ func test_damaging_abilities_have_their_category() -> void:
 		assert_true(CATEGORIES.has(ability.id), "%s has no expected category" % ability.id)
 		if CATEGORIES.has(ability.id):
 			assert_eq(int(ability.category), CATEGORIES[ability.id], str(ability.id))
-
-
-func test_every_roster_species_has_a_special_colour() -> void:
-	for species in Roster.load_species():
-		var unchanged := (
-			fposmod(species.special_hue_shift, 1.0) == 0.0
-			and species.special_saturation == 1.0
-			and species.special_brightness == 1.0
-		)
-		assert_false(unchanged, "%s looks the same in its special colour" % species.id)
