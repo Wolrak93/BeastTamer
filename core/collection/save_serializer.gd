@@ -28,9 +28,9 @@ static func to_data(save: SaveData) -> Dictionary:
 
 ## The save stored in [param data], or null when it is not a save this version can read: not a
 ## Dictionary, a schema version that is missing, below 1 or newer than SaveData.SCHEMA_VERSION, or
-## no list of beasts. Beasts and eggs that cannot be loaded are kept raw; every problem adds a line to
-## [param warnings]. A version 1 save is upgraded first (SaveMigration). [param rng] draws values an
-## old or damaged save lacks (null = a new one).
+## no list of beasts. Beasts and eggs that cannot be loaded are kept raw; every problem adds a
+## line to [param warnings]. A version 1 save is upgraded first (SaveMigration). [param rng] draws
+## values an old or damaged save lacks (null = a new one).
 static func from_data(
 	data: Variant,
 	species_by_id: Dictionary,

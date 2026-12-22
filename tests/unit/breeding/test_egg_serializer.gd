@@ -39,8 +39,8 @@ func _load(data: Dictionary) -> SaveData:
 	)
 
 
-## Godot's JSON parser rounds the last digit of some floats differently, so values are compared with a
-## tiny tolerance.
+## Godot's JSON parser rounds the last digit of some floats differently, so values are compared
+## with a tiny tolerance.
 func _assert_same_genes(actual: Dictionary, expected: Dictionary) -> void:
 	assert_eq(actual.keys(), expected.keys())
 	for group: String in expected:

@@ -1,8 +1,8 @@
 class_name SaveData
 extends RefCounted
-## The content of one save slot (Individual beasts spec §6.2): the collection, the last own team, the
-## eggs (Breeding spec §7) and the raw entries of beasts and eggs that could not be loaded, which are
-## written back unchanged.
+## The content of one save slot (Individual beasts spec §6.2): the collection, the last own team,
+## the eggs (Breeding spec §7) and the raw entries of beasts and eggs that could not be loaded,
+## which are written back unchanged.
 
 ## Format version of new saves; SaveSerializer refuses newer ones.
 const SCHEMA_VERSION := 2
@@ -59,8 +59,8 @@ func release(beast_id: int) -> bool:
 	return collection.remove(beast_id)
 
 
-## Hatches [param egg] at the Unix time [param now]: its child joins the collection with a new id and
-## is returned. Null when the egg is not ready or not in this save.
+## Hatches [param egg] at the Unix time [param now]: its child joins the collection with a new id
+## and is returned. Null when the egg is not ready or not in this save.
 func hatch(egg: Egg, now: int, config: GeneticsConfig) -> BeastInstance:
 	if not eggs.has(egg) or not egg.is_ready(now, config):
 		return null

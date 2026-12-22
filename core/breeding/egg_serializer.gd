@@ -10,8 +10,8 @@ static func to_data(egg: Egg) -> Dictionary:
 	return {"laid_at": egg.laid_at, "child": child}
 
 
-## The egg stored in [param data], or null when its child cannot be loaded; the caller then keeps the
-## entry raw. An egg without a valid time is ready at once. The other parameters are those of
+## The egg stored in [param data], or null when its child cannot be loaded; the caller then keeps
+## the entry raw. An egg without a valid time is ready at once. The other parameters are those of
 ## BeastSerializer.from_data.
 static func from_data(
 	data: Dictionary,
