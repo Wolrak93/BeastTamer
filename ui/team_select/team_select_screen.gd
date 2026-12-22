@@ -401,8 +401,8 @@ func _show_selected_beast() -> void:
 	_info.show_beast(member.species, _stats_of(member, _selection.get_selected_team()))
 
 
-## A collection beast's real stats (level, IVs, training, ailments); an enemy's placeholder stats at the
-## enemy level (its genome is rolled when the battle starts).
+## A collection beast's real stats (level, IVs, training, ailments); an enemy's placeholder stats
+## at the enemy level (its genome is rolled when the battle starts).
 func _stats_of(member: TeamMember, team: int) -> StatBlock:
 	var beast := member.beast
 	if beast != null:
