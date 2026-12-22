@@ -4,6 +4,8 @@ extends RefCounted
 ## Random team members are drawn from it.
 
 const SPECIES_DIR := "res://data/species"
+## The starters (Starter beasts spec §7). Not part of the roster.
+const STARTER_DIR := "res://data/starters"
 
 
 static func load_species(dir: String = SPECIES_DIR) -> Array[BeastSpeciesData]:

@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="BeastSpeciesData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="ability"]
+[ext_resource type="Script" path="res://core/types/creature_type_data.gd" id="type"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="species"]
+[ext_resource type="Resource" path="res://data/creature_types/avian.tres" id="avian"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius_ultimate_monsters/Pigeon.gltf" id="model"]
+[ext_resource type="Resource" path="res://data/abilities/talon_scratch.tres" id="talon_scratch"]
+[ext_resource type="Resource" path="res://data/abilities/sonic_screech.tres" id="sonic_screech"]
+[ext_resource type="Resource" path="res://data/abilities/wing_gust.tres" id="wing_gust"]
+[ext_resource type="Resource" path="res://data/abilities/shrill_peep.tres" id="shrill_peep"]
+[ext_resource type="Resource" path="res://data/abilities/dash.tres" id="dash"]
+[ext_resource type="Resource" path="res://data/abilities/taunt.tres" id="taunt"]
+[ext_resource type="Resource" path="res://data/abilities/rest.tres" id="rest"]
+
+[sub_resource type="Resource" id="basic"]
+script = ExtResource("ability")
+id = &"zeterling_basic"
+display_name = "Basic attack"
+damage_types = Array[int]([0])
+category = 1
+power = 7.0
+cooldown = 1.2
+
+[resource]
+script = ExtResource("species")
+id = &"zeterling"
+display_name = "Zeterling"
+creature_types = Array[ExtResource("type")]([ExtResource("avian")])
+base_hp = 34
+base_strength = 40
+base_toughness = 32
+base_precision = 40
+base_agility = 34
+base_willpower = 16
+base_resolve = 30
+base_speed = 40
+base_reflex = 36
+basic_attack = SubResource("basic")
+ability_pool = Array[ExtResource("ability")]([ExtResource("talon_scratch"), ExtResource("sonic_screech"), ExtResource("wing_gust"), ExtResource("shrill_peep"), ExtResource("dash"), ExtResource("taunt"), ExtResource("rest")])
+specials = Array[ExtResource("ability")]([ExtResource("talon_scratch"), ExtResource("sonic_screech"), ExtResource("wing_gust"), ExtResource("shrill_peep")])
+model_scene = ExtResource("model")
+model_scale = 0.5
+special_hue_shift = 0.5
