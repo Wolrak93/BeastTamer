@@ -12,7 +12,8 @@ extends Node3D
 ## Enter = restart (same beasts), Esc = team select.
 ##
 ## A battle in a wild area (BattleSetup.wild_area, Obtaining beasts spec §3.3) pays no coins and is
-## never fought again: Enter rolls a new encounter there, Esc leads to the wild areas.
+## never fought again: Enter rolls a new encounter there, Esc leads to the wild areas. After a win
+## the BindDialog opens; until it is closed, Esc closes it and Enter does nothing.
 ##
 ## At the end of a battle with individual beasts the player's beasts get their XP and a win pays
 ## coins (BattleRewards), the save is written and the result panel shows both (Individual beasts
@@ -49,6 +50,8 @@ var _meter: DamageMeter
 var _resolved: BattleSetup
 var _stat_config: StatConfig
 var _xp_config: XpConfig
+## Null until a wild battle is won.
+var _bind_dialog: BindDialog
 
 @onready var _arena: Arena = $Arena
 @onready var _camera_rig: ArenaCamera = $ArenaCamera
@@ -140,6 +143,10 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _bind_dialog != null and _bind_dialog.visible:
+		if event.is_action_pressed("leave_battle"):
+			_bind_dialog.close()
+		return
 	if event.is_action_pressed("leave_battle"):
 		_leave()
 		return
@@ -176,6 +183,7 @@ func _on_battle_ended(winner: int) -> void:
 		trainer.enabled = false
 	_hud.show_result(winner, _player_team, _manager.get_fight_time())
 	_award(winner)
+	_offer_binding(winner)
 
 
 ## Gives the player's beasts their XP (spec §5.2) and the player the coins of a win, saves when
@@ -204,6 +212,28 @@ func _award(winner: int) -> void:
 	if not defeated.is_empty():
 		session.save()
 	_hud.show_rewards(beasts, results, _xp_config, coins)
+
+
+## Lets the player bind the beasts of a won wild battle (Obtaining beasts spec §6.2). The dialog
+## opens by itself and again with "Bind".
+func _offer_binding(winner: int) -> void:
+	var session := _session()
+	if _resolved.wild_area == null or winner != _player_team:
+		return
+	if session == null or session.save_data == null:
+		return
+	var beasts: Array[BeastInstance] = []
+	for team in _resolved.teams.size():
+		if team != _player_team:
+			for member in _resolved.teams[team].members:
+				beasts.append(member.beast)
+	_bind_dialog = BindDialog.new()
+	_hud.add_child(_bind_dialog)
+	_bind_dialog.setup(session.save_data, beasts, _stat_config)
+	var result := _hud.get_result_panel()
+	result.show_bind_button()
+	result.bind_requested.connect(_bind_dialog.open)
+	_bind_dialog.open()
 
 
 ## Focus slow-motion resets itself when the scene leaves the tree (FocusController).

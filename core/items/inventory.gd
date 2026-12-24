@@ -39,6 +39,14 @@ func get_seals() -> Dictionary:
 	return _seals.duplicate()
 
 
+## The kinds in [param seals] that bind a beast of [param level] and of which there is a stone; the
+## order stays.
+func owned_for(seals: Array[SealData], level: int) -> Array[SealData]:
+	return seals.filter(
+		func(seal: SealData) -> bool: return seal.can_bind(level) and count_of(seal.id) > 0
+	)
+
+
 func can_buy(seal: SealData) -> bool:
 	return _coins >= seal.price
 
