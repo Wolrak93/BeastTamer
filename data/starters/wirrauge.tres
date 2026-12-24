@@ -27,6 +27,7 @@ reach = 7.0
 script = ExtResource("species")
 id = &"wirrauge"
 display_name = "Wirrauge"
+description = "A curious eye on stubby tentacles. Its stare slows enemies and muddles their minds."
 creature_types = Array[ExtResource("type")]([ExtResource("aberration")])
 base_hp = 28
 base_strength = 15

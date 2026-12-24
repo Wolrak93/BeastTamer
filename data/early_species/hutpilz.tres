@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="BeastSpeciesData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="ability"]
+[ext_resource type="Script" path="res://core/types/creature_type_data.gd" id="type"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="species"]
+[ext_resource type="Resource" path="res://data/creature_types/plant.tres" id="plant"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius_ultimate_monsters/Mushnub.gltf" id="model"]
+[ext_resource type="Resource" path="res://data/abilities/spore_cloud.tres" id="spore_cloud"]
+[ext_resource type="Resource" path="res://data/abilities/caustic_seed.tres" id="caustic_seed"]
+[ext_resource type="Resource" path="res://data/abilities/root_grip.tres" id="root_grip"]
+[ext_resource type="Resource" path="res://data/abilities/sap_mend.tres" id="sap_mend"]
+[ext_resource type="Resource" path="res://data/abilities/thorn_volley.tres" id="thorn_volley"]
+[ext_resource type="Resource" path="res://data/abilities/hypnotic_bloom.tres" id="hypnotic_bloom"]
+[ext_resource type="Resource" path="res://data/abilities/rest.tres" id="rest"]
+
+[sub_resource type="Resource" id="basic"]
+script = ExtResource("ability")
+id = &"hutpilz_basic"
+display_name = "Basic attack"
+damage_types = Array[int]([1])
+category = 2
+power = 4.5
+cooldown = 1.5
+reach = 7.0
+
+[resource]
+script = ExtResource("species")
+id = &"hutpilz"
+display_name = "Hutpilz"
+description = "A little mushroom on foot. It heals its friends and holds everyone else in place."
+creature_types = Array[ExtResource("type")]([ExtResource("plant")])
+base_hp = 38
+base_strength = 10
+base_toughness = 28
+base_precision = 34
+base_agility = 14
+base_willpower = 26
+base_resolve = 34
+base_speed = 18
+base_reflex = 30
+basic_attack = SubResource("basic")
+ability_pool = Array[ExtResource("ability")]([ExtResource("spore_cloud"), ExtResource("caustic_seed"), ExtResource("root_grip"), ExtResource("sap_mend"), ExtResource("thorn_volley"), ExtResource("hypnotic_bloom"), ExtResource("rest")])
+specials = Array[ExtResource("ability")]([ExtResource("spore_cloud"), ExtResource("caustic_seed"), ExtResource("root_grip"), ExtResource("sap_mend")])
+model_scene = ExtResource("model")
+model_scale = 0.3
+special_hue_shift = 0.5

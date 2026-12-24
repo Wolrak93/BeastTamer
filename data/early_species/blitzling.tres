@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BeastSpeciesData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="ability"]
+[ext_resource type="Script" path="res://core/types/creature_type_data.gd" id="type"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="species"]
+[ext_resource type="Resource" path="res://data/creature_types/charged.tres" id="charged"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius_ultimate_monsters/Glub.gltf" id="model"]
+[ext_resource type="Resource" path="res://data/abilities/arc_bolt.tres" id="arc_bolt"]
+[ext_resource type="Resource" path="res://data/abilities/shrill_peep.tres" id="shrill_peep"]
+[ext_resource type="Resource" path="res://data/abilities/repulsor_pulse.tres" id="repulsor_pulse"]
+[ext_resource type="Resource" path="res://data/abilities/flicker.tres" id="flicker"]
+[ext_resource type="Resource" path="res://data/abilities/shock_field.tres" id="shock_field"]
+[ext_resource type="Resource" path="res://data/abilities/overcharge.tres" id="overcharge"]
+[ext_resource type="Resource" path="res://data/abilities/dash.tres" id="dash"]
+
+[sub_resource type="Resource" id="basic"]
+script = ExtResource("ability")
+id = &"blitzling_basic"
+display_name = "Basic attack"
+damage_types = Array[int]([8])
+category = 2
+power = 4.5
+cooldown = 1.3
+reach = 7.0
+
+[resource]
+script = ExtResource("species")
+id = &"blitzling"
+display_name = "Blitzling"
+description = "A fluttering bundle of static. It crackles whenever something moves."
+creature_types = Array[ExtResource("type")]([ExtResource("charged")])
+base_hp = 26
+base_strength = 12
+base_toughness = 20
+base_precision = 38
+base_agility = 36
+base_willpower = 20
+base_resolve = 24
+base_speed = 44
+base_reflex = 28
+basic_attack = SubResource("basic")
+ability_pool = Array[ExtResource("ability")]([ExtResource("arc_bolt"), ExtResource("shrill_peep"), ExtResource("repulsor_pulse"), ExtResource("flicker"), ExtResource("shock_field"), ExtResource("overcharge"), ExtResource("dash")])
+specials = Array[ExtResource("ability")]([ExtResource("arc_bolt"), ExtResource("shrill_peep"), ExtResource("repulsor_pulse"), ExtResource("flicker")])
+model_scene = ExtResource("model")
+model_scale = 0.45
+special_hue_shift = 0.5
+special_saturation = 2.0

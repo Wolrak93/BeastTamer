@@ -6,6 +6,8 @@ extends RefCounted
 const SPECIES_DIR := "res://data/species"
 ## The starters (Starter beasts spec §7). Not part of the roster.
 const STARTER_DIR := "res://data/starters"
+## The weak species of the first wild area (New game spec §4).
+const EARLY_DIR := "res://data/early_species"
 
 
 static func load_species(dir: String = SPECIES_DIR) -> Array[BeastSpeciesData]:

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="BeastSpeciesData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="ability"]
+[ext_resource type="Script" path="res://core/types/creature_type_data.gd" id="type"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="species"]
+[ext_resource type="Resource" path="res://data/creature_types/ooze.tres" id="ooze"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius_ultimate_monsters/GreenBlob.gltf" id="model"]
+[ext_resource type="Resource" path="res://data/abilities/acid_drop.tres" id="acid_drop"]
+[ext_resource type="Resource" path="res://data/abilities/sticky_goo.tres" id="sticky_goo"]
+[ext_resource type="Resource" path="res://data/abilities/taunt.tres" id="taunt"]
+[ext_resource type="Resource" path="res://data/abilities/rest.tres" id="rest"]
+[ext_resource type="Resource" path="res://data/abilities/acid_bite.tres" id="acid_bite"]
+[ext_resource type="Resource" path="res://data/abilities/crushing_pressure.tres" id="crushing_pressure"]
+[ext_resource type="Resource" path="res://data/abilities/jelly_body.tres" id="jelly_body"]
+
+[sub_resource type="Resource" id="basic"]
+script = ExtResource("ability")
+id = &"glibber_basic"
+display_name = "Basic attack"
+damage_types = Array[int]([6])
+category = 2
+power = 4.5
+cooldown = 1.6
+reach = 7.0
+
+[resource]
+script = ExtResource("species")
+id = &"glibber"
+display_name = "Glibber"
+description = "A round slime with one curious eye. Hard to hurt and even harder to wipe off."
+creature_types = Array[ExtResource("type")]([ExtResource("ooze")])
+base_hp = 50
+base_strength = 20
+base_toughness = 32
+base_precision = 30
+base_agility = 10
+base_willpower = 12
+base_resolve = 30
+base_speed = 16
+base_reflex = 30
+basic_attack = SubResource("basic")
+ability_pool = Array[ExtResource("ability")]([ExtResource("acid_drop"), ExtResource("sticky_goo"), ExtResource("taunt"), ExtResource("rest"), ExtResource("acid_bite"), ExtResource("crushing_pressure"), ExtResource("jelly_body")])
+specials = Array[ExtResource("ability")]([ExtResource("acid_drop"), ExtResource("sticky_goo"), ExtResource("taunt"), ExtResource("rest")])
+model_scene = ExtResource("model")
+model_scale = 0.5
+special_hue_shift = 0.5

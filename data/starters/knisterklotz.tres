@@ -27,6 +27,7 @@ reach = 7.0
 script = ExtResource("species")
 id = &"knisterklotz"
 display_name = "Knisterklotz"
+description = "A small lump of metal that throws sparks. Sturdy, and it pushes enemies away."
 creature_types = Array[ExtResource("type")]([ExtResource("construct")])
 genderless = true
 base_hp = 46

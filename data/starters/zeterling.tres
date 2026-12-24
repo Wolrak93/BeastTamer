@@ -27,6 +27,7 @@ reach = 7.0
 script = ExtResource("species")
 id = &"zeterling"
 display_name = "Zeterling"
+description = "A scruffy chick that never stops scolding. It scratches up close and shrieks from afar."
 creature_types = Array[ExtResource("type")]([ExtResource("avian")])
 base_hp = 34
 base_strength = 38
