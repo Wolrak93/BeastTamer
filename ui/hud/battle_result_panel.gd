@@ -2,10 +2,11 @@ class_name BattleResultPanel
 extends PanelContainer
 ## End-of-battle screen in the middle: "Victory!" / "Defeat" / "Draw", the battle time, the coins
 ## of a win (Obtaining beasts spec §6.4), the XP of every own beast (Individual beasts spec §7.2)
-## and a restart and a team select button.
+## and a restart and a team select button; after a won wild battle also "Bind".
 
 signal restart_requested
 signal team_select_requested
+signal bind_requested
 
 const RESTART_ACTION := "debug_restart"
 const TEAM_SELECT_ACTION := "leave_battle"
@@ -25,6 +26,7 @@ const COINS_COLOR := Color(1.0, 0.85, 0.3)
 var _title: Label
 var _detail: Label
 var _rewards: VBoxContainer
+var _bind: Button
 var _restart: Button
 var _team_select: Button
 
@@ -52,6 +54,10 @@ func _init() -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 12)
 	column.add_child(buttons)
+	_bind = _make_button("Bind")
+	_bind.visible = false
+	_bind.pressed.connect(func() -> void: bind_requested.emit())
+	buttons.add_child(_bind)
 	_restart = _make_button("")
 	_restart.pressed.connect(func() -> void: restart_requested.emit())
 	buttons.add_child(_restart)
@@ -141,6 +147,15 @@ func get_title() -> String:
 
 func get_detail() -> String:
 	return _detail.text
+
+
+## Shows the button "Bind" (Obtaining beasts spec §6.2).
+func show_bind_button() -> void:
+	_bind.visible = true
+
+
+func get_bind_button() -> Button:
+	return _bind
 
 
 func get_restart_button() -> Button:
