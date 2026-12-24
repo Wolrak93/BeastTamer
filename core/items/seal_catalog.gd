@@ -13,3 +13,12 @@ static func load_seals(dir: String = SEALS_DIR) -> Array[SealData]:
 			seals.append(load(path) as SealData)
 	seals.sort_custom(func(a: SealData, b: SealData) -> bool: return a.max_level < b.max_level)
 	return seals
+
+
+## The weakest kind in [param seals] (sorted like [method load_seals]) that binds a beast of
+## [param level]; null when none does.
+static func weakest_for(seals: Array[SealData], level: int) -> SealData:
+	for seal in seals:
+		if seal.can_bind(level):
+			return seal
+	return null

@@ -61,6 +61,17 @@ func release(beast_id: int) -> bool:
 	return collection.remove(beast_id)
 
 
+## Binds the defeated wild [param beast] with one stone of the kind [param seal] (Obtaining beasts
+## spec §4): the stone is used up and the beast joins the collection with a new id. False (nothing
+## changes) without such a stone, when it is too weak, or for a beast that has an id already.
+## "Sealed" in code, because [method is_bound] means a parent of an egg.
+func seal_beast(beast: BeastInstance, seal: SealData) -> bool:
+	if beast.id != 0 or not seal.can_bind(beast.level) or not inventory.use(seal):
+		return false
+	collection.add(beast)
+	return true
+
+
 ## Hatches [param egg] at the Unix time [param now]: its child joins the collection with a new id
 ## and is returned. Null when the egg is not ready or not in this save.
 func hatch(egg: Egg, now: int, config: GeneticsConfig) -> BeastInstance:
