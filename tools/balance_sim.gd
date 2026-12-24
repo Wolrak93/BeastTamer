@@ -10,8 +10,10 @@ extends SceneTree
 ## Arguments after "--":
 ## - --trainer=<id> (default normal)
 ## - --runs=<n> (default 1)
-## - --roster=species|starters (default species): the beasts that play, data/species or the
-##   five starters in data/starters
+## - --roster=species|starters|early|starters-vs-early (default species): the beasts that play, by
+##   folder: data/species, data/starters or data/early_species. starters-vs-early plays only
+##   line-ups of starters against line-ups of early species.
+## - --early-level=<1–256> (default 0 = like the others): level of the early species
 ## - --team-size=<n> (default 2)
 ## - --timeout=<game seconds> (default 120)
 ## - --loadouts=default|random (default: default loadouts; random: every beast gets
@@ -31,7 +33,13 @@ extends SceneTree
 
 const SCENE_PATH := "res://battle/battle_scene.tscn"
 const LOADOUT_MODES: Array[String] = ["default", "random"]
-const ROSTERS := {"species": Roster.SPECIES_DIR, "starters": Roster.STARTER_DIR}
+## --roster -> the folders whose species play.
+const ROSTERS := {
+	"species": [Roster.SPECIES_DIR],
+	"starters": [Roster.STARTER_DIR],
+	"early": [Roster.EARLY_DIR],
+	"starters-vs-early": [Roster.STARTER_DIR, Roster.EARLY_DIR],
+}
 const MAX_LEVEL := 256
 
 var _stats := BalanceStats.new()
@@ -39,6 +47,10 @@ var _rng := RandomNumberGenerator.new()
 var _controller: BeastAIController
 ## One GenomeSource per team; empty = placeholders.
 var _sources: Array[GenomeSource] = []
+## Level of the early species in starters-vs-early; 0 = like every other beast.
+var _early_level := 0
+## Ids of the early species.
+var _early_ids := []
 
 
 func _init() -> void:
@@ -48,7 +60,12 @@ func _init() -> void:
 		quit(1)
 		return
 	if not ROSTERS.has(options.roster):
-		push_error("Unknown --roster=%s (use species or starters)" % options.roster)
+		push_error(
+			(
+				"Unknown --roster=%s (use species, starters, early or starters-vs-early)"
+				% options.roster
+			)
+		)
 		quit(1)
 		return
 	var config: StatConfig = load(BeastActor.STAT_CONFIG_PATH)
@@ -61,6 +78,10 @@ func _init() -> void:
 		)
 		quit(1)
 		return
+	if options.early_level < 0 or options.early_level > MAX_LEVEL:
+		push_error("Level out of range: --early-level=%d (0–%d)" % [options.early_level, MAX_LEVEL])
+		quit(1)
+		return
 	if not _read_sources(options):
 		push_error("Bad genome options, see tools/balance_sim.gd: %s" % options)
 		quit(1)
@@ -68,10 +89,15 @@ func _init() -> void:
 	var levels: Array[int] = [level + gap, level]
 	_rng.randomize()
 	var roster := _load_roster(ROSTERS[options.roster])
+	_early_level = options.early_level
+	for species in Roster.load_species(Roster.EARLY_DIR):
+		_early_ids.append(species.id)
 	var ids: Array = roster.keys()
 	ids.sort()
 	var trainer: TrainerProfile = load("res://data/trainers/%s.tres" % options.trainer)
 	var matchups := BalanceStats.matchups(ids, options.team_size)
+	if options.roster == "starters-vs-early":
+		matchups = matchups.filter(_is_starters_against_early)
 	print(
 		(
 			(
@@ -113,7 +139,8 @@ func _setup_for(
 			var species: BeastSpeciesData = roster[id]
 			var loadout: Array = RandomLoadout.draw(species, _rng) if random else []
 			var member := TeamMember.of(species, loadout)
-			member.level = levels[team_index]
+			var own_level := _early_level > 0 and _early_ids.has(id)
+			member.level = _early_level if own_level else levels[team_index]
 			team.members.append(member)
 		team.trainer = trainer
 		setup.teams.append(team)
@@ -239,10 +266,23 @@ func _timeout_line(setup: BattleSetup) -> String:
 	return "Timeout: %s · loadouts %s" % [", ".join(beasts), AbilityStats.team_loadouts(setup)]
 
 
-func _load_roster(dir: String) -> Dictionary:
+## Whether one line-up holds only starters and the other only early species.
+func _is_starters_against_early(matchup: Array) -> bool:
+	var early := matchup.map(
+		func(lineup: Array) -> int:
+			return lineup.filter(func(id: StringName) -> bool: return _early_ids.has(id)).size()
+	)
+	return (
+		(early[0] == 0 and early[1] == matchup[1].size())
+		or (early[1] == 0 and early[0] == matchup[0].size())
+	)
+
+
+func _load_roster(dirs: Array) -> Dictionary:
 	var roster := {}
-	for species in Roster.load_species(dir):
-		roster[species.id] = species
+	for dir: String in dirs:
+		for species in Roster.load_species(dir):
+			roster[species.id] = species
 	return roster
 
 
@@ -256,6 +296,7 @@ func _parse_args() -> Dictionary:
 		"loadouts": "default",
 		"level": 0,
 		"level_gap": 0,
+		"early_level": 0,
 		"random_genomes": false,
 		"genomes": GenomeSource.PLACEHOLDER,
 		"generations": 8,
@@ -284,6 +325,8 @@ func _parse_args() -> Dictionary:
 				options.level = int(parts[1])
 			"level-gap":
 				options.level_gap = int(parts[1])
+			"early-level":
+				options.early_level = int(parts[1])
 			"random-genomes":
 				options.random_genomes = parts[1].to_lower() == "true"
 			"genomes":
