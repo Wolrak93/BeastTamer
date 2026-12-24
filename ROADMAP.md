@@ -86,9 +86,11 @@ Split into four sub-projects, each with its own spec and plan.
 * [x] Wild encounters — areas with level ranges and species, wild battles
 * [x] Binding — bind defeated wild beasts after the battle
 * [ ] Wild balancing — balance runs for encounters, prices against pay
-* [x] Starter species — five small first-stage beasts with a type pentagon in `data/starters/`, not yet in the
-  game (spec: `docs/superpowers/specs/2026-12-22-starter-beasts-design.md`)
-* [ ] New game with one of the five starters (separate design)
+* [x] Starter species — five small first-stage beasts with a type pentagon in `data/starters/`
+  (spec: `docs/superpowers/specs/2026-12-22-starter-beasts-design.md`)
+* [x] New game with one of the five starters, first wild area Sunny Meadow with four early species, trainer
+  battles with empty slots (spec: `docs/superpowers/specs/2026-12-24-new-game-design.md`)
+* [ ] Evolution — starters keep up with stronger species (separate design)
 * [ ] New species for the new creature types (separate design)
 
 ### Cycle 4 — World / campaign
@@ -100,6 +102,7 @@ Split into four sub-projects, each with its own spec and plan.
 - Final type values (playtest-driven)
 - Early level lead: at level 5 one level ahead wins 80 % and three levels win every battle, while a win
   gives 3–4 levels (`docs/balance.md`, 2026-12-22; levers listed there, none applied)
+- Knisterklotz never beats a wild Blitzling, which is immune to Lightning (`docs/balance.md`, 2026-12-25)
 - Draw / time-limit rule for battles where no side can deal damage (immunities, e.g. an all-Lightning
   loadout against a Charged beast)
 - PvP (local/online)?
