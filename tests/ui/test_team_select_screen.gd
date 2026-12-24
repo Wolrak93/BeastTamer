@@ -78,12 +78,21 @@ func _assert_fits(screen: TeamSelectScreen, what: String) -> void:
 	assert_lte(needed.y, window.y, "%s: layout height" % what)
 
 
-func test_it_starts_with_the_default_battle() -> void:
+## Puts the enemies of the default battle into the enemy slots.
+func _pick_default_enemies(screen: TeamSelectScreen) -> void:
+	for species_id: StringName in [&"gezeitenschlund", &"funkenwerk"]:
+		_click(screen.get_slot_card(ENEMY, 0 if species_id == &"gezeitenschlund" else 1))
+		_click(screen.get_roster_tile(species_id))
+	_click(screen.get_slot_card(OWN, 0))
+
+
+func test_a_fresh_selection_has_one_random_enemy_per_own_beast() -> void:
 	var screen := await _spawn()
 	assert_eq(screen.get_slot_card(OWN, 0).get_title(), "Glutschwinge")
-	assert_eq(screen.get_slot_card(ENEMY, 1).get_title(), "Funkenwerk")
+	assert_eq(screen.get_slot_card(ENEMY, 0).get_title(), "Random")
+	assert_eq(screen.get_slot_card(ENEMY, 1).get_title(), "Random")
 	assert_true(screen.get_slot_card(OWN, 0).is_selected())
-	assert_false(screen.get_fight_button().disabled, "the default battle is ready")
+	assert_false(screen.get_fight_button().disabled, "ready at once")
 
 
 func test_it_restores_the_session_selection() -> void:
@@ -236,6 +245,7 @@ func test_the_layout_fits_with_the_longest_beast_info() -> void:
 
 func test_putting_something_into_a_slot_replaces_the_ability_info() -> void:
 	var screen := await _spawn()
+	_pick_default_enemies(screen)
 	var info := screen.get_info_box()
 	_click(screen.get_slot_card(OWN, 1))
 	_hover_first_ability(screen)
@@ -298,6 +308,7 @@ func test_fight_against_two_dummies_is_a_practice_battle() -> void:
 
 func test_hovering_an_ability_shows_its_matchups() -> void:
 	var screen := await _spawn()
+	_pick_default_enemies(screen)
 	screen.get_loadout_panel().get_ability_buttons()[0].mouse_entered.emit()
 	var text := screen.get_info_box().get_text()
 	assert_string_contains(text, "vs Gezeitenschlund: ")

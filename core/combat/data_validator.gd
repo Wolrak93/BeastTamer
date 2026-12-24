@@ -68,6 +68,8 @@ static func validate_combat_config(config: CombatConfig) -> Array[String]:
 		errors.append("CombatConfig: focus_min_to_start must be in [0, focus_capacity]")
 	if config.heal_decay <= 0.0 or config.heal_decay >= 1.0:
 		errors.append("CombatConfig: heal_decay must be in (0, 1)")
+	if config.random_strength_range < 0.0:
+		errors.append("CombatConfig: random_strength_range must not be negative")
 	return errors
 
 

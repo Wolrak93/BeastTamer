@@ -55,3 +55,9 @@ func test_heal_decay_of_one_is_rejected() -> void:
 	var config := CombatConfig.new()
 	config.heal_decay = 1.0
 	assert_eq(DataValidator.validate_combat_config(config).size(), 1)
+
+
+func test_rejects_a_negative_strength_range() -> void:
+	var config := CombatConfig.new()
+	config.random_strength_range = -0.1
+	assert_eq(DataValidator.validate_combat_config(config).size(), 1)

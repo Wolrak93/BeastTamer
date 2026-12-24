@@ -155,10 +155,17 @@ func get_problem_text() -> String:
 	return _problem.text
 
 
+## The last selection of this session, or a fresh one: with a save as many random enemies as the
+## own team has beasts (New game spec §7.3), else the default battle.
 func _start_setup() -> BattleSetup:
 	if _has_session_setup():
 		return get_node(SESSION_PATH).battle_setup
-	return load(DEFAULT_SETUP) as BattleSetup
+	var setup := load(DEFAULT_SETUP) as BattleSetup
+	var session := get_node_or_null(SESSION_PATH)
+	if session == null or session.save_data == null:
+		return setup
+	var own := CollectionTeam.present_beasts(session.save_data).size()
+	return setup.with_random_enemies(maxi(own, 1))
 
 
 ## Whether the session holds the last fight's selection (then it is shown again).

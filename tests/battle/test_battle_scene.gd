@@ -40,7 +40,7 @@ func test_random_members_are_drawn_from_the_roster() -> void:
 	player.members.append(TeamMember.random_pick())
 	var enemy := TeamSetup.from_species([FELSBRECHER], NORMAL_TRAINER)
 	var scene := await _spawn(Fx.battle_setup([player, enemy]))
-	var roster_ids := Fx.ids(Roster.load_all())
+	var roster_ids := Fx.ids(Roster.load_species())
 	var blue := scene.find_children("*", "BeastActor", true, false).filter(
 		func(a: BeastActor) -> bool: return a.state.team == 0
 	)

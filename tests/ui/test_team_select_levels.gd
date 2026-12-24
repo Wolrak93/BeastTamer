@@ -88,6 +88,8 @@ func test_the_info_box_shows_an_enemy_beast_at_the_enemy_level() -> void:
 	var screen := await _spawn()
 	screen.get_enemy_level_picker().value = 200
 	_click(screen.get_slot_card(ENEMY, 1))
+	_click(screen.get_roster_tile(&"felsbrecher"))
+	_click(screen.get_slot_card(ENEMY, 1))
 	var species := screen.get_selection().get_member(ENEMY, 1).species
 	var text := screen.get_info_box().get_text()
 	assert_true(text.begins_with("%s · Level 200" % species.display_name), text)
