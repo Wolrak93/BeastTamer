@@ -1,5 +1,5 @@
 extends SceneTree
-## A playable battle between starters (Starter beasts spec), which team select does not offer yet.
+## A playable battle between any beasts, straight from the command line.
 ## Run via ./scripts/starter_battle.ps1. Arguments after "--":
 ## --own=<ids>, --enemy=<ids> (comma-separated), --level=<1–256>, --trainer=<id>
 
@@ -30,17 +30,17 @@ func _start(setup: BattleSetup) -> void:
 	current_scene = scene
 
 
-## The team of the starters [param ids], or null (with an error) if one is unknown.
+## The team of the species [param ids], or null (with an error) if one is unknown.
 func _team(ids: String, level: int) -> TeamSetup:
-	var starters := {}
-	for species in Roster.load_species(Roster.STARTER_DIR):
-		starters[String(species.id)] = species
+	var known := {}
+	for species in Roster.load_all():
+		known[String(species.id)] = species
 	var team := TeamSetup.new()
 	for id in ids.split(",", false):
-		if not starters.has(id):
-			push_error("Unknown starter '%s', use: %s" % [id, ", ".join(starters.keys())])
+		if not known.has(id):
+			push_error("Unknown beast '%s', use: %s" % [id, ", ".join(known.keys())])
 			return null
-		var member := TeamMember.of(starters[id])
+		var member := TeamMember.of(known[id])
 		member.level = level
 		team.members.append(member)
 	return team

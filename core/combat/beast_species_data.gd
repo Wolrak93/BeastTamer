@@ -9,6 +9,8 @@ const MAX_POOL := 7
 
 @export var id: StringName
 @export var display_name: String
+## One or two sentences for the player, shown when picking a starter (New game spec §3.2).
+@export_multiline var description := ""
 ## 1–2 creature types.
 @export var creature_types: Array[CreatureTypeData] = []
 ## A training dummy (Cycle 2 spec §7): never dies, never acts. Its creature type is set per
@@ -72,3 +74,11 @@ func get_base(stat: int) -> int:
 ## How many abilities a complete loadout has: MAX_SPECIALS, or the whole pool when it is smaller.
 func get_loadout_size() -> int:
 	return mini(MAX_SPECIALS, ability_pool.size())
+
+
+## The sum of the nine base values: a rough measure of how strong the species is.
+func get_base_total() -> int:
+	var total := 0
+	for stat in Stat.all():
+		total += get_base(stat)
+	return total

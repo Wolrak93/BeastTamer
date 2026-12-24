@@ -130,6 +130,8 @@ func test_only_the_type_picker_takes_the_mouse() -> void:
 		for node: Control in controls:
 			if node == card.get_type_picker() or card.get_type_picker().is_ancestor_of(node):
 				continue
+			if node == card.get_clear_button():
+				continue
 			assert_eq(node.mouse_filter, Control.MOUSE_FILTER_IGNORE, str(node.get_path()))
 
 
@@ -212,3 +214,14 @@ func test_the_content_fits_inside_the_tile() -> void:
 			var needed := child.get_combined_minimum_size()
 			assert_lte(needed.x, RosterTile.SIZE.x, "%s: content width" % tile.get_title())
 			assert_lte(needed.y, RosterTile.SIZE.y, "%s: content height" % tile.get_title())
+
+
+func test_only_a_filled_slot_can_be_cleared() -> void:
+	var card := _card()
+	watch_signals(card)
+	card.show_member(null)
+	assert_false(card.get_clear_button().visible)
+	card.show_member(TeamMember.random_pick())
+	assert_true(card.get_clear_button().visible)
+	card.get_clear_button().pressed.emit()
+	assert_signal_emitted(card, "clear_pressed")

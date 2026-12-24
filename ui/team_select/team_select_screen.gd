@@ -60,7 +60,7 @@ var _problem: Label
 
 
 func _ready() -> void:
-	_roster = Roster.load_species()
+	_roster = Roster.load_all()
 	_dummy = load(DUMMY_PATH) as BeastSpeciesData
 	_dummy_types = _load_creature_types()
 	for path in TRAINER_PATHS:
@@ -155,10 +155,17 @@ func get_problem_text() -> String:
 	return _problem.text
 
 
+## The last selection of this session, or a fresh one: with a save as many random enemies as the
+## own team has beasts (New game spec §7.3), else the default battle.
 func _start_setup() -> BattleSetup:
 	if _has_session_setup():
 		return get_node(SESSION_PATH).battle_setup
-	return load(DEFAULT_SETUP) as BattleSetup
+	var setup := load(DEFAULT_SETUP) as BattleSetup
+	var session := get_node_or_null(SESSION_PATH)
+	if session == null or session.save_data == null:
+		return setup
+	var own := CollectionTeam.present_beasts(session.save_data).size()
+	return setup.with_random_enemies(maxi(own, 1))
 
 
 ## Whether the session holds the last fight's selection (then it is shown again).
@@ -177,7 +184,9 @@ func _load_save(team_size: int) -> SaveData:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var xp_config := load(XpConfig.PATH) as XpConfig
-	return StarterCollection.create_save(_roster, team_size, 0, rng, _stat_config, xp_config)
+	return StarterCollection.create_save(
+		Roster.load_species(), team_size, 0, rng, _stat_config, xp_config
+	)
 
 
 func _load_creature_types() -> Array[CreatureTypeData]:
@@ -244,6 +253,7 @@ func _build_team_column(team: int, title: String) -> VBoxContainer:
 		var card := SlotCard.new()
 		card.setup(BeastActor.TEAM_COLORS[team], team == TeamSelection.OWN, _dummy_types)
 		card.pressed.connect(_on_card_pressed.bind(team, slot))
+		card.clear_pressed.connect(_on_clear_pressed.bind(team, slot))
 		card.dummy_type_picked.connect(_on_dummy_type_picked.bind(slot))
 		column.add_child(card)
 		_cards[team].append(card)
@@ -286,6 +296,7 @@ func _build_beast_list() -> VBoxContainer:
 func _build_roster() -> VBoxContainer:
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_make_label("Roster", 20))
 	var grid := GridContainer.new()
 	grid.columns = ROSTER_COLUMNS
@@ -295,7 +306,11 @@ func _build_roster() -> VBoxContainer:
 		tile.pressed.connect(_on_tile_pressed.bind(species))
 		grid.add_child(tile)
 		_tiles[species.id] = tile
-	column.add_child(grid)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(grid)
+	column.add_child(scroll)
 	var extras := HBoxContainer.new()
 	_random_tile = RosterTile.new()
 	_random_tile.setup_text("Random", "enemy only: drawn at the start")
@@ -376,7 +391,7 @@ func _refresh() -> void:
 	_dummy_tile.set_available(enemy_selected)
 	_loadout.show_member(_selection.get_selected_member(), not enemy_selected)
 	_problem.text = _selection.get_fight_problem()
-	_fight.disabled = not _selection.can_fight()
+	_fight.disabled = not _problem.text.is_empty()
 
 
 ## The enemy's level picker (1–256) in its title row: one beast level for the whole enemy team.
@@ -431,6 +446,14 @@ func _stats_of(member: TeamMember, team: int) -> StatBlock:
 
 func _on_card_pressed(team: int, slot: int) -> void:
 	_selection.select(team, slot)
+	_show_selected_beast()
+	_refresh()
+
+
+func _on_clear_pressed(team: int, slot: int) -> void:
+	_selection.clear_slot(team, slot)
+	if team == TeamSelection.OWN:
+		_commit()
 	_show_selected_beast()
 	_refresh()
 
@@ -507,7 +530,7 @@ func _on_reset() -> void:
 
 
 func _on_fight() -> void:
-	if not _selection.can_fight():
+	if not _selection.get_fight_problem().is_empty():
 		return
 	var session := get_node_or_null(SESSION_PATH)
 	if session == null:

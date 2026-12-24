@@ -1,12 +1,11 @@
 class_name SaveSlots
 extends RefCounted
 ## Loads, creates, writes and deletes the saves of the slots (Individual beasts spec §6.3–§6.6):
-## SaveStore for the files, SaveSerializer for the format, StarterCollection for new games.
+## SaveStore for the files, SaveSerializer for the format, NewGame for new games.
 
 var store: SaveStore
 ## Called with each load warning; push_warning by default. Tests replace it.
 var warning_sink: Callable
-var _roster: Array[BeastSpeciesData] = []
 var _species_by_id := {}
 var _stat_config: StatConfig
 var _xp_config: XpConfig
@@ -23,7 +22,6 @@ func _init(
 	economy: EconomyConfig = null,
 ) -> void:
 	store = save_store
-	_roster = roster
 	for species in roster:
 		_species_by_id[species.id] = species
 	_stat_config = stat_config
@@ -65,13 +63,21 @@ func load_save(slot: int) -> SaveData:
 	return save
 
 
-## A new game in slot [param slot] (spec §6.6) with an own team of [param team_size], written at
-## once. Null when the slot holds a file (a save is never overwritten silently) or writing failed.
-func create(slot: int, team_size: int, now: int, rng: RandomNumberGenerator) -> SaveData:
+## A new game in slot [param slot] with [param starter] named [param nickname] (New game spec
+## §3.3) and an own team of [param team_size] slots, written at once. Null when the slot holds a
+## file (a save is never overwritten silently) or writing failed.
+func create(
+	slot: int,
+	starter: BeastSpeciesData,
+	nickname: String,
+	team_size: int,
+	now: int,
+	rng: RandomNumberGenerator,
+) -> SaveData:
 	if store.has_save(slot):
 		return null
-	var save := StarterCollection.create_save(
-		_roster, team_size, now, rng, _stat_config, _xp_config, _genetics, _economy
+	var save := NewGame.create_save(
+		starter, nickname, team_size, now, rng, _stat_config, _xp_config, _genetics, _economy
 	)
 	return save if write(slot, save, now) == OK else null
 

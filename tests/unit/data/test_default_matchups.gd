@@ -8,7 +8,7 @@ const TYPE_CONFIG_PATH := "res://data/type_config.tres"
 
 func test_every_species_can_damage_every_species_with_its_default_loadout() -> void:
 	var chart := TypeChart.new(load(TYPE_CONFIG_PATH) as TypeConfig)
-	var roster := Roster.load_species()
+	var roster := Roster.load_all()
 	assert_gt(roster.size(), 0)
 	for attacker in roster:
 		var attacks: Array[AbilityData] = [attacker.basic_attack]

@@ -9,6 +9,6 @@
 script = ExtResource("1_area")
 id = &"misty_forest"
 display_name = "Misty Forest"
-level_min = 3
-level_max = 20
+level_min = 20
+level_max = 40
 species = Array[ExtResource("2_species")]([ExtResource("3_dornranke"), ExtResource("4_aschmotte")])

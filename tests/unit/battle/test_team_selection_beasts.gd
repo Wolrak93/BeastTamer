@@ -114,6 +114,6 @@ func test_the_battle_setup_shares_the_beasts_and_wants_instances() -> void:
 
 func test_a_team_of_two_twins_can_fight() -> void:
 	var selection := _selection([_beasts[0], _beasts[1]])
-	assert_true(selection.can_fight())
+	assert_eq(selection.get_fight_problem(), "")
 	var errors := DataValidator.validate_battle_setup(selection.to_battle_setup())
 	assert_eq(errors, [] as Array[String])

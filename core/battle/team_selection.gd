@@ -95,6 +95,12 @@ func select(team: int, slot: int) -> void:
 	_selected_slot = slot
 
 
+## Empties [param slot] of [param team] and selects it.
+func clear_slot(team: int, slot: int) -> void:
+	_slots[team][slot] = null
+	select(team, slot)
+
+
 func get_selected_team() -> int:
 	return _selected_team
 
@@ -200,27 +206,26 @@ func reset_loadout() -> void:
 		member.get_chosen_loadout().assign(_default_loadout(member.species))
 
 
-## Why FIGHT is not possible yet, or "" when it is: every slot filled, every own beast with
-## 4 abilities (or its whole pool when that is smaller), and the enemy all training dummies
-## or none (user decision 2026-12-19).
+## Why FIGHT is not possible yet, or "" when it is: at least one beast per side (New game spec
+## §7.1), every own beast with 4 abilities (or its whole pool when that is smaller), and the
+## enemy all training dummies or none (user decision 2026-12-19).
 func get_fight_problem() -> String:
-	for team in [OWN, ENEMY]:
-		if _slots[team].has(null):
-			return "Fill every slot"
-	for member: TeamMember in _slots[OWN]:
+	var own := _filled(OWN)
+	var enemies := _filled(ENEMY)
+	if own.is_empty():
+		return "Your team needs a beast"
+	if enemies.is_empty():
+		return "The enemy needs a beast"
+	for member: TeamMember in own:
 		var needed := member.species.get_loadout_size()
 		if member.get_chosen_loadout().size() != needed:
 			return "%s needs %d abilities" % [member.get_display_name(), needed]
-	var dummies: int = _slots[ENEMY].filter(_is_dummy).size()
-	if dummies > 0 and dummies < _slots[ENEMY].size():
+	var dummies: int = enemies.filter(_is_dummy).size()
+	if dummies > 0 and dummies < enemies.size():
 		return "Training dummies: make every enemy a dummy"
 	if trainer == null:
 		return "Pick a trainer for the enemy"
 	return ""
-
-
-func can_fight() -> bool:
-	return get_fight_problem() == ""
 
 
 ## The battle this selection describes: team 0 = the player's team (no trainer), team 1 =
@@ -246,6 +251,10 @@ func _place(member: TeamMember) -> void:
 		member.level = _levels[_selected_team]
 	_slots[_selected_team][_selected_slot] = member
 	_select_next_empty()
+
+
+func _filled(team: int) -> Array:
+	return _slots[team].filter(func(member: TeamMember) -> bool: return member != null)
 
 
 ## The selected member if it is an own beast (not empty, not random); else null.

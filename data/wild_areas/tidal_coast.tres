@@ -9,6 +9,6 @@
 script = ExtResource("1_area")
 id = &"tidal_coast"
 display_name = "Tidal Coast"
-level_min = 15
-level_max = 50
+level_min = 30
+level_max = 60
 species = Array[ExtResource("2_species")]([ExtResource("3_gezeitenschlund"), ExtResource("4_dornranke")])

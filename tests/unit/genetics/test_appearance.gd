@@ -61,7 +61,7 @@ func test_about_1_in_1200_random_beasts_is_special() -> void:
 
 
 func test_every_roster_species_has_a_special_colour() -> void:
-	for species in Roster.load_species():
+	for species in Roster.load_all():
 		var unchanged := (
 			fposmod(species.special_hue_shift, 1.0) == 0.0
 			and species.special_saturation == 1.0

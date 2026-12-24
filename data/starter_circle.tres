@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StarterCircle" format=3]
+
+[ext_resource type="Script" path="res://core/collection/starter_circle.gd" id="circle"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="species"]
+[ext_resource type="Resource" path="res://data/starters/wirrauge.tres" id="wirrauge"]
+[ext_resource type="Resource" path="res://data/starters/zweihornwespe.tres" id="zweihornwespe"]
+[ext_resource type="Resource" path="res://data/starters/knisterklotz.tres" id="knisterklotz"]
+[ext_resource type="Resource" path="res://data/starters/zeterling.tres" id="zeterling"]
+[ext_resource type="Resource" path="res://data/starters/irrwisch.tres" id="irrwisch"]
+
+[resource]
+script = ExtResource("circle")
+species = Array[ExtResource("species")]([ExtResource("wirrauge"), ExtResource("zweihornwespe"), ExtResource("knisterklotz"), ExtResource("zeterling"), ExtResource("irrwisch")])

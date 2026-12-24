@@ -4,7 +4,7 @@ extends GutTest
 
 const Fx = preload("res://tests/helpers/fixtures.gd")
 const SCENE := preload("res://battle/battle_scene.tscn")
-const FOREST := preload("res://data/wild_areas/misty_forest.tres")
+const MEADOW := preload("res://data/wild_areas/sunny_meadow.tres")
 
 var _dir := ""
 var _original_slots: SaveSlots
@@ -17,7 +17,7 @@ func before_each() -> void:
 	_original_slots = GameSession.slots
 	GameSession.slots = SaveSlots.new(
 		SaveStore.new(_dir),
-		Roster.load_species(),
+		Roster.load_all(),
 		load(BeastActor.STAT_CONFIG_PATH) as StatConfig,
 		load(XpConfig.PATH) as XpConfig
 	)
@@ -64,9 +64,9 @@ func _wild_beasts(setup: BattleSetup) -> Array:
 
 
 func test_a_wild_battle_fights_the_rolled_beasts() -> void:
-	assert_true(GameSession.start_wild_battle(FOREST))
+	assert_true(GameSession.start_wild_battle(MEADOW))
 	assert_eq(_targets, [GameSession.BATTLE_SCENE])
-	assert_same(GameSession.wild_area, FOREST)
+	assert_same(GameSession.wild_area, MEADOW)
 	var rolled := GameSession.replay_setup
 	var scene := await _spawn()
 	var manager: BattleManager = scene.get_node("BattleManager")
@@ -76,29 +76,29 @@ func test_a_wild_battle_fights_the_rolled_beasts() -> void:
 	assert_eq(wild[0].state.stats.level, _wild_beasts(rolled)[0].level)
 	await wait_process_frames(1)
 	assert_string_contains(
-		(scene.get_node("HelpOverlay/StatusLabel") as Label).text, "Misty Forest"
+		(scene.get_node("HelpOverlay/StatusLabel") as Label).text, "Sunny Meadow"
 	)
 
 
 func test_the_trainer_battle_setup_stays() -> void:
 	var trainer_battle := BattleSetup.new()
 	GameSession.battle_setup = trainer_battle
-	GameSession.start_wild_battle(FOREST)
+	GameSession.start_wild_battle(MEADOW)
 	assert_same(GameSession.battle_setup, trainer_battle)
 
 
 func test_no_wild_battle_without_a_team_or_a_save() -> void:
 	GameSession.save_data.team.assign([0, 0])
-	assert_false(GameSession.start_wild_battle(FOREST))
+	assert_false(GameSession.start_wild_battle(MEADOW))
 	GameSession.save_data = null
-	assert_false(GameSession.start_wild_battle(FOREST))
+	assert_false(GameSession.start_wild_battle(MEADOW))
 	assert_eq(_targets, [])
 
 
 func test_a_team_with_an_empty_slot_meets_one_beast() -> void:
 	GameSession.save_data.team.assign([0, 2])
 	for i in 10:
-		assert_true(GameSession.start_wild_battle(FOREST))
+		assert_true(GameSession.start_wild_battle(MEADOW))
 		var teams := GameSession.replay_setup.teams
 		assert_eq(teams[0].members.size(), 1)
 		assert_same(teams[0].members[0].beast, GameSession.save_data.collection.find(2))
@@ -108,7 +108,7 @@ func test_a_team_with_an_empty_slot_meets_one_beast() -> void:
 func test_a_win_gives_xp_but_no_coins() -> void:
 	var beast := GameSession.save_data.collection.find(1)
 	var before := beast.xp
-	GameSession.start_wild_battle(FOREST)
+	GameSession.start_wild_battle(MEADOW)
 	var scene := await _spawn()
 	_win(scene)
 	assert_gt(beast.xp, before)
@@ -118,7 +118,7 @@ func test_a_win_gives_xp_but_no_coins() -> void:
 
 
 func test_restart_meets_new_beasts() -> void:
-	GameSession.start_wild_battle(FOREST)
+	GameSession.start_wild_battle(MEADOW)
 	var first := _wild_beasts(GameSession.replay_setup)
 	var scene := await _spawn()
 	var button := _hud(scene).get_restart_button()
@@ -130,13 +130,13 @@ func test_restart_meets_new_beasts() -> void:
 
 
 func test_leaving_returns_to_the_wild_areas() -> void:
-	GameSession.start_wild_battle(FOREST)
+	GameSession.start_wild_battle(MEADOW)
 	var scene := await _spawn()
 	var button := _hud(scene).get_team_select_button()
 	assert_string_contains(button.text, "Wild areas")
 	button.pressed.emit()
 	assert_eq(_targets.back(), GameSession.WILD_SCENE)
-	assert_same(GameSession.wild_area, FOREST, "the area stays picked")
+	assert_same(GameSession.wild_area, MEADOW, "the area stays picked")
 
 
 func _press(action: String) -> void:
@@ -148,7 +148,7 @@ func _press(action: String) -> void:
 
 
 func test_enter_meets_new_beasts() -> void:
-	GameSession.start_wild_battle(FOREST)
+	GameSession.start_wild_battle(MEADOW)
 	var first := _wild_beasts(GameSession.replay_setup)
 	await _spawn()
 	await _press("debug_restart")
@@ -158,13 +158,13 @@ func test_enter_meets_new_beasts() -> void:
 
 
 func test_esc_returns_to_the_wild_areas() -> void:
-	GameSession.start_wild_battle(FOREST)
+	GameSession.start_wild_battle(MEADOW)
 	await _spawn()
 	await _press("leave_battle")
 	assert_eq(_targets, [GameSession.BATTLE_SCENE, GameSession.WILD_SCENE])
 
 
 func test_closing_the_save_forgets_the_area() -> void:
-	GameSession.wild_area = FOREST
+	GameSession.wild_area = MEADOW
 	GameSession.go_to_save_select()
 	assert_null(GameSession.wild_area)

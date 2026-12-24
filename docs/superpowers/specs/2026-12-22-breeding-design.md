@@ -55,6 +55,8 @@ Glutschwinge–Funkenwerk (Elemental) and Funkenwerk–Felsbrecher (Mineral).
 
 ### 3.2 Sex
 
+> The two guaranteed pairs no longer hold: a new game has one starter (New game spec §5.6).
+
 - `BeastInstance.sex`: `FEMALE`, `MALE` or `NONE`. It is `NONE` exactly for species with the new flag
   `BeastSpeciesData.genderless`. All others are female or male with equal chance.
 - Starters draw their sex like every other beast. Two pairs work in every new game, because one side is

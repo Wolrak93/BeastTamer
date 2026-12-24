@@ -30,11 +30,11 @@ var _confirm := ConfirmationDialog.new()
 
 
 func _ready() -> void:
-	_roster = Roster.load_species()
+	_roster = Roster.load_all()
 	_stat_config = load(BeastActor.STAT_CONFIG_PATH) as StatConfig
 	_xp_config = load(XpConfig.PATH) as XpConfig
 	_genetics = load(GeneticsConfig.PATH) as GeneticsConfig
-	_save = ActiveSave.of(self, _roster, _stat_config, _xp_config, _genetics)
+	_save = ActiveSave.of(self, Roster.load_species(), _stat_config, _xp_config, _genetics)
 	_build()
 	_refresh_list()
 	var shown := _list.get_shown_beasts()

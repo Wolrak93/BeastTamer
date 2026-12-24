@@ -19,6 +19,10 @@ extends Resource
 ## (Cycle 2 spec §5).
 @export var heal_decay: float = 0.95
 
+## A random enemy's base value sum differs from that of its own-team counterpart by at most this
+## share (0.35 = 35 %, New game spec §7.2).
+@export var random_strength_range: float = 0.35
+
 @export_group("Focus slow motion")
 ## Real seconds of slow motion when the meter is full (it starts full).
 @export var focus_capacity: float = 6.0

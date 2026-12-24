@@ -28,6 +28,7 @@ reach = 7.0
 script = ExtResource("species")
 id = &"irrwisch"
 display_name = "Irrwisch"
+description = "A flickering ghost light. It heals its friends and curses its enemies."
 creature_types = Array[ExtResource("type")]([ExtResource("fey"), ExtResource("undead")])
 base_hp = 35
 base_strength = 15

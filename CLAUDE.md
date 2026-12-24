@@ -26,7 +26,7 @@ LINTER/FORMATTER:  gdtoolkit (gdlint + gdformat)
 | Run one test script | `./scripts/test.ps1 -gselect=test_type_chart` |
 | Lint + format check | `./scripts/lint.ps1` |
 | Auto-format | `./scripts/lint.ps1 -Fix` |
-| AI-vs-AI balance run (whole roster) | `./scripts/balance.ps1 [-Runs 3] [-Loadouts default\|random] [-Level 128] [-LevelGap 12] [-Genomes random\|wild\|bred\|perfect]` |
+| AI-vs-AI balance run (whole roster) | `./scripts/balance.ps1 [-Runs 3] [-Roster species\|starters\|early\|starters-vs-early] [-EarlyLevel 0] [-Loadouts default\|random] [-Level 128] [-LevelGap 12] [-Genomes random\|wild\|bred\|perfect]` |
 | Breeding line simulation (no battles) | `./scripts/breeding.ps1 [-Lines 300] [-Generations 12]` |
 | Type matrix tally (spread per type) | `./scripts/type_tally.ps1` |
 | Open Godot editor | `./scripts/editor.ps1` |
@@ -39,8 +39,10 @@ Godot and gdtoolkit are not on PATH; `scripts/tools.ps1` locates them (override 
   `docs/superpowers/specs/2026-12-18-team-building-design.md` (Cycle 2),
   `docs/superpowers/specs/2026-12-19-combat-model-v2-design.md` (Cycle 3.1),
   `docs/superpowers/specs/2026-12-20-individual-beasts-design.md` (Cycle 3.2),
-  `docs/superpowers/specs/2026-12-22-breeding-design.md` (Cycle 3.3) and
-  `docs/superpowers/specs/2026-12-22-obtaining-beasts-design.md` (Cycle 3.4) — read before changing
+  `docs/superpowers/specs/2026-12-22-breeding-design.md` (Cycle 3.3),
+  `docs/superpowers/specs/2026-12-22-obtaining-beasts-design.md` (Cycle 3.4),
+  `docs/superpowers/specs/2026-12-22-starter-beasts-design.md` (starters) and
+  `docs/superpowers/specs/2026-12-24-new-game-design.md` (new game, first area) — read before changing
   game rules.
 - `core/` is pure logic: no `Node`, no scene tree, no `Engine`/`Input` access. Only `RefCounted`/`Resource`.
   Everything in `core/` must be unit-tested.

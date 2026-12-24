@@ -1,4 +1,4 @@
-# Opens a playable battle between starters, which team select does not offer yet.
+# Opens a playable battle between any beasts (starters, early species or test beasts).
 # Usage: ./scripts/starter_battle.ps1 [-Own wirrauge] [-Enemy zweihornwespe] [-Level 5] [-Trainer normal]
 # Several beasts per team: -Own wirrauge,irrwisch
 param(

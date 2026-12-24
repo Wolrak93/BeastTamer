@@ -71,7 +71,7 @@ func test_the_five_starters_exist_and_are_complete() -> void:
 		assert_eq(species.genderless, species.id == &"knisterklotz", str(species.id))
 
 
-func test_starters_are_not_in_the_roster() -> void:
+func test_starters_have_their_own_folder() -> void:
 	for species in Roster.load_species():
 		assert_false(CIRCLE.has(species.id), str(species.id))
 

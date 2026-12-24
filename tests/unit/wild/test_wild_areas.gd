@@ -18,10 +18,11 @@ func _errors(area: WildAreaData) -> int:
 	return DataValidator.validate_wild_area(area).size()
 
 
-func test_the_five_areas() -> void:
+func test_the_six_areas() -> void:
 	var expected := {
-		&"misty_forest": [3, 20, [&"dornranke", &"aschmotte"]],
-		&"tidal_coast": [15, 50, [&"gezeitenschlund", &"dornranke"]],
+		&"sunny_meadow": [1, 20, [&"streuner", &"glibber", &"hutpilz", &"blitzling"]],
+		&"misty_forest": [20, 40, [&"dornranke", &"aschmotte"]],
+		&"tidal_coast": [30, 60, [&"gezeitenschlund", &"dornranke"]],
 		&"old_quarry": [40, 90, [&"felsbrecher", &"funkenwerk"]],
 		&"ember_peak": [80, 150, [&"glutschwinge", &"felsbrecher"]],
 		&"silent_ruins": [130, 256, [&"aschmotte", &"funkenwerk", &"gezeitenschlund"]],

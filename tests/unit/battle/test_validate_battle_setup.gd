@@ -28,13 +28,6 @@ func test_every_team_needs_a_beast() -> void:
 	assert_eq(DataValidator.validate_battle_setup(setup).size(), 1)
 
 
-func test_rejects_empty_member_slots() -> void:
-	var team := _enemy()
-	team.members.append(null)
-	var setup := Fx.battle_setup([Fx.team_setup(1), team])
-	_assert_error(DataValidator.validate_battle_setup(setup), "empty beast slot")
-
-
 func test_rejects_members_without_species() -> void:
 	var team := _enemy()
 	team.members.append(TeamMember.new())

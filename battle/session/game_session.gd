@@ -16,6 +16,8 @@ const BREEDING_SCENE := "res://ui/breeding/breeding_screen.tscn"
 const MAGE_SCENE := "res://ui/mage/mage_screen.tscn"
 ## The wild areas (Obtaining beasts spec §6.1).
 const WILD_SCENE := "res://ui/wild/wild_screen.tscn"
+## The starter choice of a new game (New game spec §3.2).
+const STARTER_SCENE := "res://ui/new_game/starter_screen.tscn"
 ## Its player team sets the team size of a new game.
 const DEFAULT_SETUP := "res://data/battles/default.tres"
 
@@ -32,6 +34,8 @@ var slots: SaveSlots
 var active_slot := 0
 ## The loaded save of [member active_slot]; null when there is none.
 var save_data: SaveData
+## The empty slot the player is choosing a starter for; 0 = none.
+var new_game_slot := 0
 ## The wild area picked or explored last; null = none yet.
 var wild_area: WildAreaData
 ## The scene [method leave_mage] leads back to.
@@ -41,7 +45,7 @@ var _mage_return := COLLECTION_SCENE
 func _ready() -> void:
 	slots = SaveSlots.new(
 		SaveStore.new(),
-		Roster.load_species(),
+		Roster.load_all(),
 		load(BeastActor.STAT_CONFIG_PATH) as StatConfig,
 		load(XpConfig.PATH) as XpConfig,
 		load(GeneticsConfig.PATH) as GeneticsConfig,
@@ -143,15 +147,32 @@ func take_replay_setup() -> BattleSetup:
 	return setup
 
 
-## Starts a new game in the empty slot [param slot] and opens the team select. False when the slot
-## holds a file or writing failed.
-func new_game(slot: int) -> bool:
+## Opens the starter choice for a new game in slot [param slot]. Nothing is saved before
+## [method new_game]. False when the slot holds a file.
+func choose_starter(slot: int) -> bool:
+	if slots.store.has_save(slot):
+		return false
+	new_game_slot = slot
+	_change_scene(STARTER_SCENE)
+	return true
+
+
+## Leaves the starter choice without a new game.
+func cancel_new_game() -> void:
+	new_game_slot = 0
+	_change_scene(SAVE_SELECT_SCENE)
+
+
+## Starts a new game with [param starter] in the empty slot [param slot] and opens the wild areas:
+## the first goal is a partner. False when the slot holds a file or writing failed.
+func new_game(slot: int, starter: BeastSpeciesData, nickname: String = "") -> bool:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	var save := slots.create(slot, _team_size(), _now(), rng)
+	var save := slots.create(slot, starter, nickname, _team_size(), _now(), rng)
 	if save == null:
 		return false
-	_open(slot, save)
+	new_game_slot = 0
+	_open(slot, save, WILD_SCENE)
 	return true
 
 
@@ -183,7 +204,7 @@ func save() -> bool:
 	return error == OK
 
 
-func _open(slot: int, opened: SaveData) -> void:
+func _open(slot: int, opened: SaveData, scene: String = TEAM_SELECT_SCENE) -> void:
 	active_slot = slot
 	save_data = opened
 	battle_setup = null
@@ -191,7 +212,8 @@ func _open(slot: int, opened: SaveData) -> void:
 	var clock_changed := opened.sync_egg_clocks(_now())
 	if (opened.migrated or clock_changed) and save():
 		opened.migrated = false
-	go_to_team_select()
+	replay_setup = null
+	_change_scene(scene)
 
 
 func _team_size() -> int:

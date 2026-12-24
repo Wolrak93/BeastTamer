@@ -26,6 +26,7 @@ cooldown = 1.0
 script = ExtResource("species")
 id = &"zweihornwespe"
 display_name = "Zweihornwespe"
+description = "A young wasp with two little horns. Fast, stubborn and always in close combat."
 creature_types = Array[ExtResource("type")]([ExtResource("insect")])
 base_hp = 48
 base_strength = 45

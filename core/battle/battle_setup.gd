@@ -29,13 +29,16 @@ func get_player_team() -> int:
 ## [param xp_config]; [param genetics] sets their hidden defects (null = script defaults).
 ## Other members and the trainers are shared, not copied. The battle scene
 ## fights the resolved setup and replays it on restart, so a restart keeps the drawn beasts and
-## their genomes. A drawn beast keeps the level of the slot it fills.
+## their genomes. A drawn beast keeps the level of the slot it fills. Empty
+## slots are left out. A random member is drawn from species whose base value sum is within
+## [param strength_range] of the opposing beast in the same place (New game spec §7.2); INF = any.
 func resolved(
 	roster: Array = [],
 	rng: RandomNumberGenerator = null,
 	stat_config: StatConfig = null,
 	xp_config: XpConfig = null,
 	genetics: GeneticsConfig = null,
+	strength_range: float = INF,
 ) -> BattleSetup:
 	if rng == null:
 		rng = RandomNumberGenerator.new()
@@ -43,8 +46,9 @@ func resolved(
 	var copy := BattleSetup.new()
 	copy.individual_beasts = individual_beasts
 	copy.wild_area = wild_area
-	for team in teams:
-		var team_copy := _resolved_team(team, roster, rng)
+	for i in teams.size():
+		var opponents := _strengths(teams[(i + 1) % teams.size()])
+		var team_copy := _resolved_team(teams[i], roster, rng, opponents, strength_range)
 		if individual_beasts:
 			_give_instances(team_copy, rng, stat_config, xp_config, genetics)
 		copy.teams.append(team_copy)
@@ -66,18 +70,59 @@ func get_lineups(roster: Array = [], rng: RandomNumberGenerator = null) -> Array
 	return lineups
 
 
-static func _resolved_team(team: TeamSetup, roster: Array, rng: RandomNumberGenerator) -> TeamSetup:
+## A copy whose enemy team (the one the player does not command) has random members in its first
+## [param count] slots; its other slots are empty. The player's team is shared, not copied.
+func with_random_enemies(count: int) -> BattleSetup:
+	var player := maxi(get_player_team(), 0)
+	var copy := BattleSetup.new()
+	copy.individual_beasts = individual_beasts
+	for i in teams.size():
+		if i == player:
+			copy.teams.append(teams[i])
+			continue
+		var enemy := TeamSetup.new()
+		enemy.trainer = teams[i].trainer
+		for slot in teams[i].members.size():
+			enemy.members.append(TeamMember.random_pick() if slot < count else null)
+		copy.teams.append(enemy)
+	return copy
+
+
+## The base value sums of the chosen beasts of [param team], in slot order. Random members and
+## training dummies have none.
+static func _strengths(team: TeamSetup) -> Array[int]:
+	var strengths: Array[int] = []
+	for member in team.members:
+		if member != null and not member.random and not member.species.training_dummy:
+			strengths.append(member.species.get_base_total())
+	return strengths
+
+
+## [param opponents]: see [method _strengths]. The first random member is compared with the first
+## of them, the second with the second and so on, starting over at the end.
+static func _resolved_team(
+	team: TeamSetup,
+	roster: Array,
+	rng: RandomNumberGenerator,
+	opponents: Array[int],
+	strength_range: float,
+) -> TeamSetup:
 	var used: Array[StringName] = []
 	for member in team.members:
-		if not member.random:
+		if member != null and not member.random:
 			used.append(member.species.id)
 	var copy := TeamSetup.new()
 	copy.trainer = team.trainer
+	var draws := 0
 	for member in team.members:
+		if member == null:
+			continue
 		if not member.random:
 			copy.members.append(member)
 			continue
-		var drawn := _draw(roster, used, rng)
+		var strength := opponents[draws % opponents.size()] if not opponents.is_empty() else 0
+		draws += 1
+		var drawn := _draw(_fitting(roster, strength, strength_range), used, rng)
 		if drawn == null:
 			push_error("BattleSetup: no roster to draw a random beast from")
 			continue
@@ -131,15 +176,26 @@ static func _team_lineup(team: TeamSetup) -> Array:
 	return lineup
 
 
-## A random roster species whose id is not in [param used]; any roster species when all are
-## used (team larger than the roster). Training dummies are never drawn. Null when there is
-## nothing to draw.
-static func _draw(
-	roster: Array, used: Array[StringName], rng: RandomNumberGenerator
-) -> BeastSpeciesData:
+## The playable species of [param roster] about as strong as [param strength] (0 = no yardstick);
+## all playable ones when none fits. Training dummies are never playable.
+static func _fitting(roster: Array, strength: int, strength_range: float) -> Array:
 	var playable := roster.filter(
 		func(beast: BeastSpeciesData) -> bool: return not beast.training_dummy
 	)
+	if strength <= 0:
+		return playable
+	var fitting := playable.filter(
+		func(beast: BeastSpeciesData) -> bool:
+			return absi(beast.get_base_total() - strength) <= strength * strength_range
+	)
+	return fitting if not fitting.is_empty() else playable
+
+
+## A random species of [param playable] whose id is not in [param used]; any of them when all are
+## used (a team larger than the choice). Null when there is nothing to draw.
+static func _draw(
+	playable: Array, used: Array[StringName], rng: RandomNumberGenerator
+) -> BeastSpeciesData:
 	if playable.is_empty():
 		return null
 	var candidates := playable.filter(

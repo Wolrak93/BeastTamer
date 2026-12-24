@@ -5,6 +5,9 @@ extends Button
 
 const SIZE := Vector2(200, 160)
 const PORTRAIT_SIZE := 52
+## From four species on the portraits shrink, so they stay inside the narrowest card.
+const SMALL_PORTRAIT_SIZE := 44
+const MANY_SPECIES := 4
 const WARNING_COLOR := Color(1.0, 0.6, 0.35)
 const WARNING := "Stronger than your team"
 
@@ -34,9 +37,13 @@ func setup(shown_area: WildAreaData, team_level: int) -> void:
 	var portraits := HBoxContainer.new()
 	portraits.alignment = BoxContainer.ALIGNMENT_CENTER
 	portraits.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portraits.custom_minimum_size.y = PORTRAIT_SIZE
+	var many := area.species.size() >= MANY_SPECIES
+	var side := SMALL_PORTRAIT_SIZE if many else PORTRAIT_SIZE
 	for species in area.species:
 		var portrait := PortraitFrame.new()
-		portrait.custom_minimum_size = Vector2.ONE * PORTRAIT_SIZE
+		portrait.custom_minimum_size = Vector2.ONE * side
+		portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		portrait.show_species(species, true)
 		portraits.add_child(portrait)
 	box.add_child(portraits)
