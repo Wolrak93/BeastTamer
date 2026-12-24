@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WildAreaData" format=3]
+
+[ext_resource type="Script" path="res://core/wild/wild_area_data.gd" id="1_area"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="2_species"]
+[ext_resource type="Resource" path="res://data/early_species/streuner.tres" id="3_streuner"]
+[ext_resource type="Resource" path="res://data/early_species/glibber.tres" id="4_glibber"]
+[ext_resource type="Resource" path="res://data/early_species/hutpilz.tres" id="5_hutpilz"]
+[ext_resource type="Resource" path="res://data/early_species/blitzling.tres" id="6_blitzling"]
+
+[resource]
+script = ExtResource("1_area")
+id = &"sunny_meadow"
+display_name = "Sunny Meadow"
+level_min = 1
+level_max = 20
+species = Array[ExtResource("2_species")]([ExtResource("3_streuner"), ExtResource("4_glibber"), ExtResource("5_hutpilz"), ExtResource("6_blitzling")])

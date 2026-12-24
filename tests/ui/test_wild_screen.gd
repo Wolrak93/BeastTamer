@@ -43,25 +43,28 @@ func _spawn(window := Vector2(1152, 648)) -> WildScreen:
 func test_shows_every_area_with_levels() -> void:
 	var screen := await _spawn()
 	assert_string_contains(screen.get_card(&"misty_forest").get_text_shown(), "Misty Forest")
-	assert_string_contains(screen.get_card(&"misty_forest").get_text_shown(), "Level 3–20")
+	assert_string_contains(screen.get_card(&"misty_forest").get_text_shown(), "Level 20–40")
+	assert_string_contains(screen.get_card(&"sunny_meadow").get_text_shown(), "Level 1–20")
 	assert_string_contains(screen.get_card(&"silent_ruins").get_text_shown(), "Level 130–256")
 
 
 func test_areas_above_the_team_warn_but_can_be_picked() -> void:
 	var screen := await _spawn()
-	assert_false(screen.get_card(&"misty_forest").is_warning_shown())
-	assert_true(screen.get_card(&"tidal_coast").is_warning_shown(), "level 10 against 15")
+	assert_false(screen.get_card(&"sunny_meadow").is_warning_shown())
+	assert_true(screen.get_card(&"tidal_coast").is_warning_shown(), "level 10 against 30")
 	screen.get_card(&"tidal_coast").pressed.emit()
 	assert_eq(screen.get_picked_area().id, &"tidal_coast")
 	assert_false(screen.get_explore_button().disabled)
 
 
 func test_the_fitting_area_is_picked_first() -> void:
+	assert_eq((await _spawn()).get_picked_area().id, &"sunny_meadow")
+	_use_save(20)
 	assert_eq((await _spawn()).get_picked_area().id, &"misty_forest")
 	_use_save(60)
 	assert_eq((await _spawn()).get_picked_area().id, &"old_quarry")
 	_use_save(1)
-	assert_eq((await _spawn()).get_picked_area().id, &"misty_forest", "below every area")
+	assert_eq((await _spawn()).get_picked_area().id, &"sunny_meadow", "open from level 1")
 
 
 func test_the_last_picked_area_comes_back() -> void:
@@ -110,6 +113,7 @@ func test_everything_fits_into_the_window() -> void:
 	for window: Vector2 in [Vector2(1152, 648), Vector2(1000, 600)]:
 		var screen := await _spawn(window)
 		var controls: Array[Control] = [
+			screen.get_card(&"sunny_meadow"),
 			screen.get_card(&"misty_forest"),
 			screen.get_card(&"silent_ruins"),
 			screen.get_mage_button(),
@@ -119,3 +123,7 @@ func test_everything_fits_into_the_window() -> void:
 		for control in controls:
 			var rect := control.get_global_rect()
 			assert_true(Rect2(Vector2.ZERO, window).encloses(rect), "%s %s" % [window, rect])
+		var meadow := screen.get_card(&"sunny_meadow")
+		for portrait: PortraitFrame in meadow.find_children("*", "PortraitFrame", true, false):
+			var inside := meadow.get_global_rect().encloses(portrait.get_global_rect())
+			assert_true(inside, "%s: portrait inside the card" % window)

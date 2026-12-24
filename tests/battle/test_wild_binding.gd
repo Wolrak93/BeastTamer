@@ -4,7 +4,7 @@ extends GutTest
 
 const Fx = preload("res://tests/helpers/fixtures.gd")
 const SCENE := preload("res://battle/battle_scene.tscn")
-const FOREST := preload("res://data/wild_areas/misty_forest.tres")
+const MEADOW := preload("res://data/wild_areas/sunny_meadow.tres")
 
 var _dir := ""
 var _original_slots: SaveSlots
@@ -17,7 +17,7 @@ func before_each() -> void:
 	_original_slots = GameSession.slots
 	GameSession.slots = SaveSlots.new(
 		SaveStore.new(_dir),
-		Roster.load_species(),
+		Roster.load_all(),
 		load(BeastActor.STAT_CONFIG_PATH) as StatConfig,
 		load(XpConfig.PATH) as XpConfig
 	)
@@ -40,7 +40,7 @@ func after_each() -> void:
 
 
 func _fight(winner: int) -> BattleScene:
-	GameSession.start_wild_battle(FOREST)
+	GameSession.start_wild_battle(MEADOW)
 	_targets.clear()
 	var scene: BattleScene = SCENE.instantiate()
 	add_child_autofree(scene)
@@ -80,7 +80,7 @@ func test_a_win_opens_the_dialog_with_every_wild_beast() -> void:
 		beast.id = 0
 	var own := CollectionTeam.present_beasts(GameSession.save_data)
 	var instinct: TrainerProfile = load(WildEncounter.INSTINCT_PATH)
-	GameSession.replay(WildEncounter.to_battle_setup(FOREST, own, wild, instinct))
+	GameSession.replay(WildEncounter.to_battle_setup(MEADOW, own, wild, instinct))
 	var scene: BattleScene = SCENE.instantiate()
 	add_child_autofree(scene)
 	await wait_physics_frames(2)
