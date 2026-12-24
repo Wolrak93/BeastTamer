@@ -84,7 +84,7 @@ func _ready() -> void:
 	_xp_config = load(XpConfig.PATH) as XpConfig
 	# Individual beasts (the team select's battles) need the configs for the enemy instances.
 	var genetics := load(GeneticsConfig.PATH) as GeneticsConfig
-	_resolved = setup.resolved(Roster.load_species(), null, _stat_config, _xp_config, genetics)
+	_resolved = setup.resolved(Roster.load_all(), null, _stat_config, _xp_config, genetics)
 	_manager.setup(_arena, _controller, _resolved.get_lineups())
 	_hud.setup(_manager.get_actors())
 	if _manager.is_practice():

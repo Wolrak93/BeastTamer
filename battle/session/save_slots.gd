@@ -6,7 +6,6 @@ extends RefCounted
 var store: SaveStore
 ## Called with each load warning; push_warning by default. Tests replace it.
 var warning_sink: Callable
-var _roster: Array[BeastSpeciesData] = []
 var _species_by_id := {}
 var _stat_config: StatConfig
 var _xp_config: XpConfig
@@ -23,7 +22,6 @@ func _init(
 	economy: EconomyConfig = null,
 ) -> void:
 	store = save_store
-	_roster = roster
 	for species in roster:
 		_species_by_id[species.id] = species
 	_stat_config = stat_config
@@ -71,7 +69,7 @@ func create(slot: int, team_size: int, now: int, rng: RandomNumberGenerator) -> 
 	if store.has_save(slot):
 		return null
 	var save := StarterCollection.create_save(
-		_roster, team_size, now, rng, _stat_config, _xp_config, _genetics, _economy
+		Roster.load_species(), team_size, now, rng, _stat_config, _xp_config, _genetics, _economy
 	)
 	return save if write(slot, save, now) == OK else null
 

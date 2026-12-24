@@ -60,7 +60,7 @@ var _problem: Label
 
 
 func _ready() -> void:
-	_roster = Roster.load_species()
+	_roster = Roster.load_all()
 	_dummy = load(DUMMY_PATH) as BeastSpeciesData
 	_dummy_types = _load_creature_types()
 	for path in TRAINER_PATHS:
@@ -177,7 +177,9 @@ func _load_save(team_size: int) -> SaveData:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var xp_config := load(XpConfig.PATH) as XpConfig
-	return StarterCollection.create_save(_roster, team_size, 0, rng, _stat_config, xp_config)
+	return StarterCollection.create_save(
+		Roster.load_species(), team_size, 0, rng, _stat_config, xp_config
+	)
 
 
 func _load_creature_types() -> Array[CreatureTypeData]:
@@ -286,6 +288,7 @@ func _build_beast_list() -> VBoxContainer:
 func _build_roster() -> VBoxContainer:
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_make_label("Roster", 20))
 	var grid := GridContainer.new()
 	grid.columns = ROSTER_COLUMNS
@@ -295,7 +298,11 @@ func _build_roster() -> VBoxContainer:
 		tile.pressed.connect(_on_tile_pressed.bind(species))
 		grid.add_child(tile)
 		_tiles[species.id] = tile
-	column.add_child(grid)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(grid)
+	column.add_child(scroll)
 	var extras := HBoxContainer.new()
 	_random_tile = RosterTile.new()
 	_random_tile.setup_text("Random", "enemy only: drawn at the start")

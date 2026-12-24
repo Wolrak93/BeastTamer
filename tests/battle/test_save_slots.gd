@@ -115,3 +115,14 @@ func test_new_games_and_old_saves_get_the_given_starting_goods() -> void:
 		var inventory := _slots.load_save(slot).inventory
 		assert_eq(inventory.get_coins(), 77, "slot %d" % slot)
 		assert_eq(inventory.get_seals(), {&"fine": 2}, "slot %d" % slot)
+
+
+func test_a_beast_of_every_species_survives_saving() -> void:
+	_slots = SaveSlots.new(SaveStore.new(_dir), Roster.load_all(), StatConfig.new(), XpConfig.new())
+	_slots.warning_sink = func(text: String) -> void: _warnings.append(text)
+	var save := StarterCollection.create_save(
+		Roster.load_all(), 2, 7000, _rng(), StatConfig.new(), XpConfig.new()
+	)
+	_slots.write(1, save, 7000)
+	assert_eq(_slots.load_save(1).collection.size(), 15)
+	assert_eq(_warnings, [] as Array[String])

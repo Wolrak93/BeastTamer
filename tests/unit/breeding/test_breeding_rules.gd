@@ -102,23 +102,28 @@ func test_the_species_pairs_of_the_roster() -> void:
 	)
 
 
-func test_every_new_game_has_two_guaranteed_pairs() -> void:
-	var rng := RandomNumberGenerator.new()
-	for seed_value in 20:
-		rng.seed = seed_value
-		var save := StarterCollection.create_save(
-			Roster.load_species(), 2, 0, rng, StatConfig.new(), XpConfig.new()
-		)
-		var by_species := {}
-		for beast in save.collection.get_beasts():
-			by_species[beast.species.id] = beast
-		var funkenwerk: BeastInstance = by_species[&"funkenwerk"]
-		assert_eq(BreedingRules.check(funkenwerk, by_species[&"glutschwinge"]), P.NONE)
-		assert_eq(BreedingRules.check(funkenwerk, by_species[&"felsbrecher"]), P.NONE)
-
-
 func test_every_problem_has_a_text() -> void:
 	assert_eq(BreedingRules.describe(P.NONE), "")
 	assert_eq(BreedingRules.describe(P.BOUND), "Has an egg")
 	for problem: int in [P.SAME_BEAST, P.NO_COMMON_GROUP, P.SAME_SEX]:
 		assert_ne(BreedingRules.describe(problem), "")
+
+
+## New game spec §5.6: who finds a partner of another species in the first area.
+func test_the_partners_of_the_starters_in_the_first_area() -> void:
+	var partners := {}
+	for starter in Roster.load_species(Roster.STARTER_DIR):
+		partners[starter.id] = []
+		for early in Roster.load_species(Roster.EARLY_DIR):
+			if BreedingRules.can_mix(starter, early):
+				partners[starter.id].append(early.id)
+	assert_eq(
+		partners,
+		{
+			&"irrwisch": [&"glibber", &"hutpilz", &"streuner"],
+			&"knisterklotz": [],
+			&"wirrauge": [&"glibber"],
+			&"zeterling": [],
+			&"zweihornwespe": [&"hutpilz", &"streuner"],
+		}
+	)

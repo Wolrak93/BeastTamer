@@ -211,7 +211,7 @@ func test_the_layout_fits_with_the_largest_ability_info() -> void:
 	var opponents := [TeamMember.of(dummy), TeamMember.of(dummy)]
 	for member: TeamMember in opponents:
 		member.dummy_type = longest
-	for species in Roster.load_species():
+	for species in Roster.load_all():
 		for ability in species.ability_pool:
 			screen.get_info_box().show_ability(
 				ability, species.creature_types, opponents, chart, decay, 1.13
@@ -224,7 +224,7 @@ func test_the_layout_fits_with_the_largest_ability_info() -> void:
 func test_the_layout_fits_with_the_longest_beast_info() -> void:
 	var screen := await _spawn()
 	var longest: BeastSpeciesData = null
-	for species in Roster.load_species():
+	for species in Roster.load_all():
 		if longest == null or species.display_name.length() > longest.display_name.length():
 			longest = species
 	var config := load(BeastActor.STAT_CONFIG_PATH) as StatConfig
@@ -307,3 +307,12 @@ func test_hovering_an_ability_shows_its_matchups() -> void:
 	text = screen.get_info_box().get_text()
 	assert_string_contains(text, "vs Glutschwinge: ", "an enemy beast against the own team")
 	assert_string_contains(text, "vs Dornranke: ")
+
+
+func test_the_layout_fits_with_the_whole_roster() -> void:
+	var screen := await _spawn()
+	_click(screen.get_slot_card(ENEMY, 0))
+	await wait_process_frames(2)
+	assert_not_null(screen.get_roster_tile(&"streuner"))
+	assert_not_null(screen.get_roster_tile(&"wirrauge"))
+	_assert_fits(screen, "roster of 15")

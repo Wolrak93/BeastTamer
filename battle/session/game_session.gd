@@ -41,7 +41,7 @@ var _mage_return := COLLECTION_SCENE
 func _ready() -> void:
 	slots = SaveSlots.new(
 		SaveStore.new(),
-		Roster.load_species(),
+		Roster.load_all(),
 		load(BeastActor.STAT_CONFIG_PATH) as StatConfig,
 		load(XpConfig.PATH) as XpConfig,
 		load(GeneticsConfig.PATH) as GeneticsConfig,
