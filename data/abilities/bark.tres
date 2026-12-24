@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"bark"
+display_name = "Bark"
+cooldown = 12.0
+wind_up = 0.3
+reach = 7.0
+effect = 8
+effect_duration = 4.0
+effect_magnitude = 0.2
