@@ -86,6 +86,9 @@ Split into four sub-projects, each with its own spec and plan.
 * [x] Wild encounters — areas with level ranges and species, wild battles
 * [ ] Binding — bind defeated wild beasts after the battle
 * [ ] Wild balancing — balance runs for encounters, prices against pay
+* [x] Starter species — five small first-stage beasts with a type pentagon in `data/starters/`, not yet in the
+  game (spec: `docs/superpowers/specs/2026-12-22-starter-beasts-design.md`)
+* [ ] New game with one of the five starters (separate design)
 * [ ] New species for the new creature types (separate design)
 
 ### Cycle 4 — World / campaign
