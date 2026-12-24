@@ -84,7 +84,7 @@ Split into four sub-projects, each with its own spec and plan.
 * [x] Seals and coins — four kinds of seal stones, coins for beaten trainers, save format
 * [x] Mage — screen to buy seal stones
 * [x] Wild encounters — areas with level ranges and species, wild battles
-* [ ] Binding — bind defeated wild beasts after the battle
+* [x] Binding — bind defeated wild beasts after the battle
 * [ ] Wild balancing — balance runs for encounters, prices against pay
 * [x] Starter species — five small first-stage beasts with a type pentagon in `data/starters/`, not yet in the
   game (spec: `docs/superpowers/specs/2026-12-22-starter-beasts-design.md`)
