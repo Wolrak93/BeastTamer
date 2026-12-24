@@ -11,6 +11,7 @@ var _species_by_id := {}
 var _stat_config: StatConfig
 var _xp_config: XpConfig
 var _genetics: GeneticsConfig
+var _economy: EconomyConfig
 
 
 func _init(
@@ -19,6 +20,7 @@ func _init(
 	stat_config: StatConfig,
 	xp_config: XpConfig,
 	genetics: GeneticsConfig = null,
+	economy: EconomyConfig = null,
 ) -> void:
 	store = save_store
 	_roster = roster
@@ -27,6 +29,7 @@ func _init(
 	_stat_config = stat_config
 	_xp_config = xp_config
 	_genetics = genetics
+	_economy = economy
 	warning_sink = _push_warning
 
 
@@ -68,7 +71,7 @@ func create(slot: int, team_size: int, now: int, rng: RandomNumberGenerator) -> 
 	if store.has_save(slot):
 		return null
 	var save := StarterCollection.create_save(
-		_roster, team_size, now, rng, _stat_config, _xp_config, _genetics
+		_roster, team_size, now, rng, _stat_config, _xp_config, _genetics, _economy
 	)
 	return save if write(slot, save, now) == OK else null
 
@@ -89,7 +92,9 @@ func _load(slot: int, warnings: Array[String]) -> SaveData:
 	if data == null:
 		warnings.append("the file cannot be read or holds no JSON object")
 		return null
-	return SaveSerializer.from_data(data, _species_by_id, _stat_config, _xp_config, warnings)
+	return SaveSerializer.from_data(
+		data, _species_by_id, _stat_config, _xp_config, warnings, null, _economy
+	)
 
 
 func _push_warning(text: String) -> void:

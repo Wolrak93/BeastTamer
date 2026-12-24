@@ -2,6 +2,7 @@ extends GutTest
 ## Tests for SaveSlots and SlotInfo (Individual beasts spec §6.3–§6.6, §8.2).
 
 const Fx = preload("res://tests/helpers/fixtures.gd")
+const OldSaves = preload("res://tests/helpers/old_saves.gd")
 
 var _dir := ""
 var _slots: SaveSlots
@@ -98,3 +99,19 @@ func test_slot_info_is_quiet_and_loading_reports_invalid_json() -> void:
 	assert_null(_slots.load_save(1))
 	assert_eq(_warnings.size(), 1)
 	assert_string_contains(_warnings[0], "JSON")
+
+
+func test_new_games_and_old_saves_get_the_given_starting_goods() -> void:
+	var economy := EconomyConfig.new()
+	economy.starting_coins = 77
+	economy.starting_seals = {&"fine": 2} as Dictionary[StringName, int]
+	_slots = SaveSlots.new(
+		_slots.store, Roster.load_species(), StatConfig.new(), XpConfig.new(), null, economy
+	)
+	_slots.create(1, 2, 7000, _rng())
+	var old := OldSaves.as_version_2(SaveSerializer.to_data(Fx.save_of(["dornranke"], [1])))
+	_slots.store.write(2, old)
+	for slot in [1, 2]:
+		var inventory := _slots.load_save(slot).inventory
+		assert_eq(inventory.get_coins(), 77, "slot %d" % slot)
+		assert_eq(inventory.get_seals(), {&"fine": 2}, "slot %d" % slot)

@@ -12,6 +12,7 @@ Design specs:
 - Cycle 3.1: `docs/superpowers/specs/2026-12-19-combat-model-v2-design.md`
 - Cycle 3.2: `docs/superpowers/specs/2026-12-20-individual-beasts-design.md`
 - Cycle 3.3: `docs/superpowers/specs/2026-12-22-breeding-design.md`
+- Cycle 3.4: `docs/superpowers/specs/2026-12-22-obtaining-beasts-design.md`
 
 ## Development Cycles
 
@@ -76,13 +77,16 @@ Split into four sub-projects, each with its own spec and plan.
 * [x] Beast appearance — model size, special colour per species, portrait in the collection
 * [x] Eggs — laying and hatching (1 hour real time), bound parents, saving of eggs
 * [x] Breeding screen — pick a pair, kinship warning, eggs and hatching
-* [ ] Breeding balancing — simulated breeding lines, balance runs with ailments
+* [x] Breeding balancing — simulated breeding lines, balance runs with ailments
 
-#### 3.4 Obtaining beasts (spec to be written)
+#### 3.4 Obtaining beasts (spec: `docs/superpowers/specs/2026-12-22-obtaining-beasts-design.md`)
 
-* [ ] Wild encounters (simple selection; the world itself comes in Cycle 4)
-* [ ] Defeating a wild beast and binding it with seal stones
-* [ ] New species for the new creature types
+* [x] Seals and coins — four kinds of seal stones, coins for beaten trainers, save format
+* [x] Mage — screen to buy seal stones
+* [ ] Wild encounters — areas with level ranges and species, wild battles
+* [ ] Binding — bind defeated wild beasts after the battle
+* [ ] Wild balancing — balance runs for encounters, prices against pay
+* [ ] New species for the new creature types (separate design)
 
 ### Cycle 4 — World / campaign
 
@@ -90,7 +94,6 @@ Split into four sub-projects, each with its own spec and plan.
 
 ## Open Questions
 
-- Cycle 3.4 details: seal stones, wild encounters (brainstorm for the sub-project)
 - Final type values (playtest-driven)
 - Early level lead: at level 5 one level ahead wins 80 % and three levels win every battle, while a win
   gives 3–4 levels (`docs/balance.md`, 2026-12-22; levers listed there, none applied)
