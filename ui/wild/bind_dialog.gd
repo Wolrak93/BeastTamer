@@ -100,4 +100,8 @@ func _on_bind_requested(panel: BindPanel) -> void:
 ## As large as the beasts need, but never larger than the window.
 func _fit() -> void:
 	var needed := _columns.get_combined_minimum_size()
-	_scroll.custom_minimum_size = needed.min((size - RESERVED).max(Vector2.ZERO))
+	var available := (size - RESERVED).max(Vector2.ZERO)
+	if needed.y > available.y:
+		# Room for the scroll bar next to the last column.
+		needed.x += _scroll.get_v_scroll_bar().get_combined_minimum_size().x
+	_scroll.custom_minimum_size = needed.min(available)

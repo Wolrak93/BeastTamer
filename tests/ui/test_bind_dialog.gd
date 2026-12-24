@@ -58,6 +58,21 @@ func test_binding_uses_the_seal_and_shows_it() -> void:
 	assert_false(panel.get_seal_picker().visible)
 
 
+func test_both_beasts_can_be_bound_in_any_order() -> void:
+	var beasts := _wild([10, 12])
+	var dialog := await _open(beasts, {&"cracked": 2})
+	dialog.get_panels()[1].get_bind_button().pressed.emit()
+	assert_eq([beasts[0].id, beasts[1].id], [0, 2], "the second one only")
+	dialog.get_panels()[0].get_bind_button().pressed.emit()
+	assert_eq(beasts[0].id, 3)
+	assert_eq(_save.inventory.count_of(&"cracked"), 0)
+	dialog.close()
+	dialog.open()
+	for panel in dialog.get_panels():
+		assert_eq(panel.get_note(), "Joined your collection")
+		assert_false(panel.get_bind_button().visible)
+
+
 func test_a_stronger_seal_can_be_picked() -> void:
 	var dialog := await _open(_wild([10]), {&"cracked": 1, &"fine": 1})
 	var panel := dialog.get_panels()[0]
@@ -112,6 +127,14 @@ func test_the_buttons_stay_in_the_window_even_with_many_ailments() -> void:
 			var frame := Rect2(Vector2.ZERO, window)
 			var close := dialog.get_close_button().get_global_rect()
 			assert_true(frame.encloses(close), "%s %s" % [window, close])
+			var scroll: ScrollContainer = (
+				dialog.find_children("*", "ScrollContainer", true, false)[0]
+			)
+			assert_eq(scroll.get_v_scroll_bar().visible, broken)
+			if broken:
+				var last := dialog.get_panels()[1].get_global_rect().end.x
+				var bar := scroll.get_v_scroll_bar().get_global_rect().position.x
+				assert_true(last <= bar, "the bar has its own room: %s <= %s" % [last, bar])
 			if not broken:
 				for panel in dialog.get_panels():
 					var bind := panel.get_bind_button().get_global_rect()
