@@ -83,7 +83,7 @@ Split into four sub-projects, each with its own spec and plan.
 
 * [x] Seals and coins — four kinds of seal stones, coins for beaten trainers, save format
 * [x] Mage — screen to buy seal stones
-* [ ] Wild encounters — areas with level ranges and species, wild battles
+* [x] Wild encounters — areas with level ranges and species, wild battles
 * [ ] Binding — bind defeated wild beasts after the battle
 * [ ] Wild balancing — balance runs for encounters, prices against pay
 * [ ] New species for the new creature types (separate design)

@@ -54,6 +54,7 @@ var _loadout: LoadoutPanel
 var _info: AbilityInfoBox
 var _fight: Button
 var _collection: Button
+var _wild: Button
 var _change_save: Button
 var _problem: Label
 
@@ -144,6 +145,10 @@ func get_change_save_button() -> Button:
 
 func get_collection_button() -> Button:
 	return _collection
+
+
+func get_wild_button() -> Button:
+	return _wild
 
 
 func get_problem_text() -> String:
@@ -319,12 +324,19 @@ func _build_bottom() -> HBoxContainer:
 	row.add_child(_info)
 	var fight_box := VBoxContainer.new()
 	fight_box.alignment = BoxContainer.ALIGNMENT_END
+	var places := HBoxContainer.new()
 	_collection = Button.new()
 	_collection.text = "Collection"
-	# Without focus: Enter (FIGHT) must not press it.
-	_collection.focus_mode = Control.FOCUS_NONE
 	_collection.pressed.connect(_on_collection)
-	fight_box.add_child(_collection)
+	_wild = Button.new()
+	_wild.text = "Wild areas"
+	_wild.pressed.connect(_on_wild)
+	for button: Button in [_collection, _wild]:
+		# Without focus: Enter (FIGHT) must not press it.
+		button.focus_mode = Control.FOCUS_NONE
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		places.add_child(button)
+	fight_box.add_child(places)
 	_change_save = Button.new()
 	_change_save.text = "Change save"
 	# Without focus: Enter (FIGHT) must not press it.
@@ -511,15 +523,26 @@ func _on_change_save() -> void:
 		session.go_to_save_select()
 
 
-## Saves the own team, parks the whole selection in the session (it comes back like after a
-## battle, spec §8.4) and opens the collection.
 func _on_collection() -> void:
+	var session := _park_selection()
+	if session != null:
+		session.go_to_collection()
+
+
+func _on_wild() -> void:
+	var session := _park_selection()
+	if session != null:
+		session.go_to_wild()
+
+
+## Saves the own team and parks the whole selection in the session: it comes back like after a
+## battle (spec §8.4). Returns the session; null without one.
+func _park_selection() -> Node:
 	var session := get_node_or_null(SESSION_PATH)
-	if session == null:
-		return
-	_commit()
-	session.battle_setup = _selection.to_battle_setup()
-	session.go_to_collection()
+	if session != null:
+		_commit()
+		session.battle_setup = _selection.to_battle_setup()
+	return session
 
 
 ## Writes the own team into the active save and saves it (spec §6.5); does nothing for the

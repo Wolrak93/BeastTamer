@@ -67,3 +67,8 @@ func get_base(stat: int) -> int:
 	]
 	assert(stat >= 0 and stat < bases.size(), "Unknown stat %d" % stat)
 	return bases[stat]
+
+
+## How many abilities a complete loadout has: MAX_SPECIALS, or the whole pool when it is smaller.
+func get_loadout_size() -> int:
+	return mini(MAX_SPECIALS, ability_pool.size())

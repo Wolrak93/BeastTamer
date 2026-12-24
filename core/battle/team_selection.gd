@@ -208,7 +208,7 @@ func get_fight_problem() -> String:
 		if _slots[team].has(null):
 			return "Fill every slot"
 	for member: TeamMember in _slots[OWN]:
-		var needed := mini(BeastSpeciesData.MAX_SPECIALS, member.species.ability_pool.size())
+		var needed := member.species.get_loadout_size()
 		if member.get_chosen_loadout().size() != needed:
 			return "%s needs %d abilities" % [member.get_display_name(), needed]
 	var dummies: int = _slots[ENEMY].filter(_is_dummy).size()

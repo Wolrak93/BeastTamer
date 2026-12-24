@@ -8,6 +8,9 @@ extends Resource
 ## get a throw-away BeastInstance in [method resolved]. Set by the team select; the setups in
 ## data/battles leave it unset and fight with placeholder IVs and training.
 @export var individual_beasts := false
+## The area of a wild battle (Obtaining beasts spec §3.3); null = a battle against a trainer. Not
+## exported: wild battles are rolled, never stored in data/battles.
+var wild_area: WildAreaData
 
 
 ## The team without a trainer (commanded by the player), or -1 for AI vs AI.
@@ -39,6 +42,7 @@ func resolved(
 		rng.randomize()
 	var copy := BattleSetup.new()
 	copy.individual_beasts = individual_beasts
+	copy.wild_area = wild_area
 	for team in teams:
 		var team_copy := _resolved_team(team, roster, rng)
 		if individual_beasts:

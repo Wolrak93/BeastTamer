@@ -105,3 +105,19 @@ func test_a_name_from_the_collection_shows_in_the_team_select() -> void:
 	await wait_process_frames(1)
 	assert_eq(again.get_slot_card(TeamSelection.OWN, 1).get_title(), "Brocken")
 	assert_eq(again.get_beast_tile(2).get_title(), "Brocken")
+
+
+func test_the_wild_areas_keep_the_enemy_selection() -> void:
+	var screen: TeamSelectScreen = SCREEN.instantiate()
+	add_child_autofree(screen)
+	await wait_process_frames(1)
+	screen.get_enemy_level_picker().value = 40
+	screen.get_wild_button().pressed.emit()
+	assert_eq(_targets, [GameSession.WILD_SCENE])
+	screen.queue_free()
+	GameSession.start_wild_battle(load("res://data/wild_areas/misty_forest.tres"))
+	GameSession.wild_area = null
+	var again: TeamSelectScreen = SCREEN.instantiate()
+	add_child_autofree(again)
+	await wait_process_frames(1)
+	assert_eq(int(again.get_enemy_level_picker().value), 40)
