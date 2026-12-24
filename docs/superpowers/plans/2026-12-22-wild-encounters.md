@@ -30,7 +30,7 @@ mage), §8 item 3, §9.
 
 - **An incomplete team may go into the wild**, e.g. one beast with an empty slot next to it: the number of wild
   beasts follows the number of own ones. The rule for full loadouts holds as in the team select.
-- **Preselected area:** the one last picked, else the strongest one whose range has begun at the team's average.
+- **Preselected area:** the one last picked or explored, else the strongest one whose range has begun at the team's average.
 - **The debug key T** still switches the wild beasts' trainer profile; the status line names the area until then.
 - **Binding follows in item 4.** Until then the result panel only shows the XP.
 
@@ -958,7 +958,7 @@ func _ready() -> void:
 	_areas = WildAreaCatalog.load_areas()
 	_own = CollectionTeam.present_beasts(_save)
 	_build()
-	_pick(_first_area())
+	_show_picked(_first_area())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1057,7 +1057,7 @@ func _build_areas() -> VBoxContainer:
 	for area in _areas:
 		var card := WildAreaCard.new()
 		card.setup(area, level)
-		card.pressed.connect(_pick.bind(area))
+		card.pressed.connect(_on_card_pressed.bind(area))
 		grid.add_child(card)
 		_cards[area.id] = card
 	column.add_child(grid)
@@ -1104,11 +1104,16 @@ func _make_title(text: String) -> Label:
 	return label
 
 
-## Picks [param area] and remembers it for the next visit.
-func _pick(area: WildAreaData) -> void:
+func _show_picked(area: WildAreaData) -> void:
 	_picked = area
 	for id: StringName in _cards:
 		(_cards[id] as WildAreaCard).set_pressed_no_signal(id == area.id)
+
+
+## Remembers the area for the next visit, as exploring does. Until then the area picked at first
+## follows the team's level.
+func _on_card_pressed(area: WildAreaData) -> void:
+	_show_picked(area)
 	var session := _session()
 	if session != null:
 		session.wild_area = area

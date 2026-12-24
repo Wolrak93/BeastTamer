@@ -200,6 +200,37 @@ static func validate_economy_config(config: EconomyConfig, seals: Array[SealData
 	return errors
 
 
+static func validate_wild_area(area: WildAreaData) -> Array[String]:
+	var errors: Array[String] = []
+	var label := "WildAreaData %s" % area.id
+	if area.id == &"" or area.display_name.is_empty():
+		errors.append("%s: needs an id and a display_name" % label)
+	if area.level_min < StatFormula.MIN_LEVEL or area.level_max > StatFormula.MAX_LEVEL:
+		errors.append("%s: levels must be 1-%d" % [label, StatFormula.MAX_LEVEL])
+	if area.level_min > area.level_max:
+		errors.append("%s: level_min must be at most level_max" % label)
+	if area.species.is_empty():
+		errors.append("%s: needs at least one species" % label)
+	if area.species.has(null):
+		errors.append("%s: has an empty species entry" % label)
+	elif area.species.any(func(entry: BeastSpeciesData) -> bool: return entry.training_dummy):
+		errors.append("%s: a training dummy is no wild beast" % label)
+	if _has_duplicates(area.species):
+		errors.append("%s: has the same species twice" % label)
+	return errors
+
+
+static func validate_wild_config(config: WildConfig) -> Array[String]:
+	var errors: Array[String] = []
+	if config.single_chance < 0.0 or config.single_chance > 1.0:
+		errors.append("WildConfig: single_chance must be between 0 and 1")
+	if config.level_offset_min > config.level_offset_max:
+		errors.append("WildConfig: level_offset_min must be at most level_offset_max")
+	if config.outnumbered_bonus < 0.0:
+		errors.append("WildConfig: outnumbered_bonus must not be negative")
+	return errors
+
+
 static func validate_trainer_profile(profile: TrainerProfile) -> Array[String]:
 	var errors: Array[String] = []
 	var label := "TrainerProfile '%s'" % profile.id

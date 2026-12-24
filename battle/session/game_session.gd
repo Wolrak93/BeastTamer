@@ -14,6 +14,8 @@ const COLLECTION_SCENE := "res://ui/collection/collection_screen.tscn"
 const BREEDING_SCENE := "res://ui/breeding/breeding_screen.tscn"
 ## The mage who sells seal stones (Obtaining beasts spec §6.3).
 const MAGE_SCENE := "res://ui/mage/mage_screen.tscn"
+## The wild areas (Obtaining beasts spec §6.1).
+const WILD_SCENE := "res://ui/wild/wild_screen.tscn"
 ## Its player team sets the team size of a new game.
 const DEFAULT_SETUP := "res://data/battles/default.tres"
 
@@ -30,6 +32,8 @@ var slots: SaveSlots
 var active_slot := 0
 ## The loaded save of [member active_slot]; null when there is none.
 var save_data: SaveData
+## The wild area picked or explored last; null = none yet.
+var wild_area: WildAreaData
 ## The scene [method leave_mage] leads back to.
 var _mage_return := COLLECTION_SCENE
 
@@ -58,6 +62,7 @@ func go_to_save_select() -> void:
 	save_data = null
 	battle_setup = null
 	replay_setup = null
+	wild_area = null
 	_change_scene(SAVE_SELECT_SCENE)
 
 
@@ -85,6 +90,37 @@ func go_to_mage(from: String = COLLECTION_SCENE) -> void:
 ## Leaves the mage for the scene the player came from.
 func leave_mage() -> void:
 	_change_scene(_mage_return)
+
+
+## Leaves the current scene for the wild areas (Obtaining beasts spec §6.1).
+func go_to_wild() -> void:
+	replay_setup = null
+	_change_scene(WILD_SCENE)
+
+
+## Starts a battle against newly rolled wild beasts of [param area]. [member battle_setup] stays, so
+## the team select keeps its enemies. False when the save's own team cannot fight.
+func start_wild_battle(area: WildAreaData) -> bool:
+	if save_data == null:
+		return false
+	var own := CollectionTeam.present_beasts(save_data)
+	if WildEncounter.team_problem(own) != "":
+		return false
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var wild := WildEncounter.roll(
+		area,
+		own,
+		rng,
+		load(WildConfig.PATH) as WildConfig,
+		load(BeastActor.STAT_CONFIG_PATH) as StatConfig,
+		load(XpConfig.PATH) as XpConfig,
+		load(GeneticsConfig.PATH) as GeneticsConfig
+	)
+	wild_area = area
+	var instinct := load(WildEncounter.INSTINCT_PATH) as TrainerProfile
+	replay(WildEncounter.to_battle_setup(area, own, wild, instinct))
+	return true
 
 
 ## Starts a new battle of [param setup] (random members are drawn anew).
@@ -151,6 +187,7 @@ func _open(slot: int, opened: SaveData) -> void:
 	active_slot = slot
 	save_data = opened
 	battle_setup = null
+	wild_area = null
 	var clock_changed := opened.sync_egg_clocks(_now())
 	if (opened.migrated or clock_changed) and save():
 		opened.migrated = false

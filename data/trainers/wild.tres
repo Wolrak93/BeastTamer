@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TrainerProfile" format=3]
+
+[ext_resource type="Script" path="res://core/ai/trainer_profile.gd" id="1_wild"]
+
+[resource]
+script = ExtResource("1_wild")
+id = &"wild"
+display_name = "Instinct"
+decision_interval = 0.8
+reaction_delay = 0.6
+decision_quality = 0.4
+special_chance = 0.45
+dodge_chance = 0.25
+focus_fire = false
+manage_stances = false

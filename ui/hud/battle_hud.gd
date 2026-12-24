@@ -133,6 +133,11 @@ func show_rewards(
 	_result.show_rewards(beasts, results, xp_config, coins)
 
 
+## Names the result buttons for a wild battle: "New encounter" and "Wild areas".
+func show_wild_buttons() -> void:
+	_result.show_wild_buttons()
+
+
 func get_result_panel() -> BattleResultPanel:
 	return _result
 
