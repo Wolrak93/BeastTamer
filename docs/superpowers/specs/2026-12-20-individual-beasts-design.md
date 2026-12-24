@@ -264,6 +264,8 @@ screen (focus, name, release, generator) and after loadout or team changes in te
 
 ### 6.6 New game
 
+> Replaced by the New game spec §3.3: a new game has one chosen starter. The collection described here remains for scenes started without a save.
+
 A new slot gets one beast per roster species (training dummies excluded) at level
 `XpConfig.starter_level` (5). The own team is filled with the first beasts in
 roster order.

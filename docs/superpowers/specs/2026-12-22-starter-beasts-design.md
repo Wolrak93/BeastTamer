@@ -123,6 +123,8 @@ New model files are recorded in `assets/LICENSES.md`.
 
 ## 7. Files and tests
 
+> The starters are part of the roster since the New game spec §4.
+
 - Species go to **`data/starters/`**, not `data/species/`. Everything in `data/species/` joins the
   roster at once: random teams, new saves and balance runs. `Roster.load_species(dir)` already takes a
   directory, so no game code changes. The starters move or get connected with the new-game design.

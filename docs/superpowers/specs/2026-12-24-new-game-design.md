@@ -1,6 +1,6 @@
 # New game and early area — design
 
-Status: approved, not implemented yet. Date: 2026-12-24.
+Status: approved, implemented; values after four rounds of balancing. Date: 2026-12-24.
 
 ## 1. Goal
 

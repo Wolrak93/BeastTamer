@@ -33,6 +33,8 @@ Out of scope for this sub-project:
 
 ### 3.1 Areas
 
+> Areas and levels: see New game spec §6 (new area Sunny Meadow, other levels for Misty Forest and Tidal Coast).
+
 `WildAreaData` (`data/wild_areas/*.tres`): `id`, `display_name`, `level_min`, `level_max`, `species`. All areas are
 open from the start. Every species of an area appears with the same chance.
 
