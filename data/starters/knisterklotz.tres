@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="BeastSpeciesData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="ability"]
+[ext_resource type="Script" path="res://core/types/creature_type_data.gd" id="type"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="species"]
+[ext_resource type="Resource" path="res://data/creature_types/construct.tres" id="construct"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius_ultimate_monsters/Alpaking.gltf" id="model"]
+[ext_resource type="Resource" path="res://data/abilities/arc_bolt.tres" id="arc_bolt"]
+[ext_resource type="Resource" path="res://data/abilities/shoulder_charge.tres" id="shoulder_charge"]
+[ext_resource type="Resource" path="res://data/abilities/shell_guard.tres" id="shell_guard"]
+[ext_resource type="Resource" path="res://data/abilities/shock_field.tres" id="shock_field"]
+[ext_resource type="Resource" path="res://data/abilities/taunt.tres" id="taunt"]
+[ext_resource type="Resource" path="res://data/abilities/repulsor_pulse.tres" id="repulsor_pulse"]
+[ext_resource type="Resource" path="res://data/abilities/self_repair.tres" id="self_repair"]
+
+[sub_resource type="Resource" id="basic"]
+script = ExtResource("ability")
+id = &"knisterklotz_basic"
+display_name = "Basic attack"
+damage_types = Array[int]([5])
+category = 2
+power = 4.5
+cooldown = 1.5
+reach = 7.0
+
+[resource]
+script = ExtResource("species")
+id = &"knisterklotz"
+display_name = "Knisterklotz"
+creature_types = Array[ExtResource("type")]([ExtResource("construct")])
+genderless = true
+base_hp = 46
+base_strength = 36
+base_toughness = 28
+base_precision = 40
+base_agility = 14
+base_willpower = 20
+base_resolve = 18
+base_speed = 22
+base_reflex = 30
+basic_attack = SubResource("basic")
+ability_pool = Array[ExtResource("ability")]([ExtResource("arc_bolt"), ExtResource("shoulder_charge"), ExtResource("shell_guard"), ExtResource("shock_field"), ExtResource("taunt"), ExtResource("repulsor_pulse"), ExtResource("self_repair")])
+specials = Array[ExtResource("ability")]([ExtResource("arc_bolt"), ExtResource("shoulder_charge"), ExtResource("shell_guard"), ExtResource("shock_field")])
+model_scene = ExtResource("model")
+model_scale = 0.45
+special_hue_shift = 0.5

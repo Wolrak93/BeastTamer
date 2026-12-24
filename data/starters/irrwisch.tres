@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BeastSpeciesData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="ability"]
+[ext_resource type="Script" path="res://core/types/creature_type_data.gd" id="type"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="species"]
+[ext_resource type="Resource" path="res://data/creature_types/fey.tres" id="fey"]
+[ext_resource type="Resource" path="res://data/creature_types/undead.tres" id="undead"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius_ultimate_monsters/Ghost.gltf" id="model"]
+[ext_resource type="Resource" path="res://data/abilities/prism_beam.tres" id="prism_beam"]
+[ext_resource type="Resource" path="res://data/abilities/dread_whisper.tres" id="dread_whisper"]
+[ext_resource type="Resource" path="res://data/abilities/withering_curse.tres" id="withering_curse"]
+[ext_resource type="Resource" path="res://data/abilities/soothing_glow.tres" id="soothing_glow"]
+[ext_resource type="Resource" path="res://data/abilities/chill_touch.tres" id="chill_touch"]
+[ext_resource type="Resource" path="res://data/abilities/necrotic_dust.tres" id="necrotic_dust"]
+[ext_resource type="Resource" path="res://data/abilities/flicker.tres" id="flicker"]
+
+[sub_resource type="Resource" id="basic"]
+script = ExtResource("ability")
+id = &"irrwisch_basic"
+display_name = "Basic attack"
+damage_types = Array[int]([11])
+category = 3
+power = 5.5
+cooldown = 1.5
+reach = 7.0
+
+[resource]
+script = ExtResource("species")
+id = &"irrwisch"
+display_name = "Irrwisch"
+creature_types = Array[ExtResource("type")]([ExtResource("fey"), ExtResource("undead")])
+base_hp = 35
+base_strength = 15
+base_toughness = 28
+base_precision = 40
+base_agility = 34
+base_willpower = 44
+base_resolve = 44
+base_speed = 30
+base_reflex = 32
+basic_attack = SubResource("basic")
+ability_pool = Array[ExtResource("ability")]([ExtResource("prism_beam"), ExtResource("dread_whisper"), ExtResource("withering_curse"), ExtResource("soothing_glow"), ExtResource("chill_touch"), ExtResource("necrotic_dust"), ExtResource("flicker")])
+specials = Array[ExtResource("ability")]([ExtResource("prism_beam"), ExtResource("dread_whisper"), ExtResource("withering_curse"), ExtResource("soothing_glow")])
+model_scene = ExtResource("model")
+model_scale = 0.35
+special_hue_shift = 0.5
+special_saturation = 1.5
+special_brightness = 2.5

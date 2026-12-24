@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"buzzing_frenzy"
+display_name = "Buzzing Frenzy"
+cooldown = 14.0
+shape = 5
+reach = 0.0
+effect = 4
+effect_duration = 5.0
+effect_magnitude = 0.3

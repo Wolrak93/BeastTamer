@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="BeastSpeciesData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="ability"]
+[ext_resource type="Script" path="res://core/types/creature_type_data.gd" id="type"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="species"]
+[ext_resource type="Resource" path="res://data/creature_types/insect.tres" id="insect"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius_ultimate_monsters/Armabee.gltf" id="model"]
+[ext_resource type="Resource" path="res://data/abilities/acid_bite.tres" id="acid_bite"]
+[ext_resource type="Resource" path="res://data/abilities/dash.tres" id="dash"]
+[ext_resource type="Resource" path="res://data/abilities/twin_horn_jab.tres" id="twin_horn_jab"]
+[ext_resource type="Resource" path="res://data/abilities/numbing_sting.tres" id="numbing_sting"]
+[ext_resource type="Resource" path="res://data/abilities/acid_drop.tres" id="acid_drop"]
+[ext_resource type="Resource" path="res://data/abilities/buzzing_frenzy.tres" id="buzzing_frenzy"]
+[ext_resource type="Resource" path="res://data/abilities/rest.tres" id="rest"]
+
+[sub_resource type="Resource" id="basic"]
+script = ExtResource("ability")
+id = &"zweihornwespe_basic"
+display_name = "Basic attack"
+damage_types = Array[int]([1])
+category = 1
+power = 4.5
+cooldown = 1.0
+
+[resource]
+script = ExtResource("species")
+id = &"zweihornwespe"
+display_name = "Zweihornwespe"
+creature_types = Array[ExtResource("type")]([ExtResource("insect")])
+base_hp = 48
+base_strength = 45
+base_toughness = 28
+base_precision = 30
+base_agility = 38
+base_willpower = 15
+base_resolve = 38
+base_speed = 55
+base_reflex = 48
+basic_attack = SubResource("basic")
+ability_pool = Array[ExtResource("ability")]([ExtResource("acid_bite"), ExtResource("dash"), ExtResource("twin_horn_jab"), ExtResource("numbing_sting"), ExtResource("acid_drop"), ExtResource("buzzing_frenzy"), ExtResource("rest")])
+specials = Array[ExtResource("ability")]([ExtResource("acid_bite"), ExtResource("dash"), ExtResource("twin_horn_jab"), ExtResource("acid_drop")])
+model_scene = ExtResource("model")
+model_scale = 0.5
+special_hue_shift = 0.5

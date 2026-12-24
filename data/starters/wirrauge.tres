@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="BeastSpeciesData" format=3]
+
+[ext_resource type="Script" path="res://core/combat/ability_data.gd" id="ability"]
+[ext_resource type="Script" path="res://core/types/creature_type_data.gd" id="type"]
+[ext_resource type="Script" path="res://core/combat/beast_species_data.gd" id="species"]
+[ext_resource type="Resource" path="res://data/creature_types/aberration.tres" id="aberration"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius_ultimate_monsters/Alien.gltf" id="model"]
+[ext_resource type="Resource" path="res://data/abilities/acid_drop.tres" id="acid_drop"]
+[ext_resource type="Resource" path="res://data/abilities/abyssal_gaze.tres" id="abyssal_gaze"]
+[ext_resource type="Resource" path="res://data/abilities/dread_whisper.tres" id="dread_whisper"]
+[ext_resource type="Resource" path="res://data/abilities/fixating_stare.tres" id="fixating_stare"]
+[ext_resource type="Resource" path="res://data/abilities/water_jet.tres" id="water_jet"]
+[ext_resource type="Resource" path="res://data/abilities/chilling_mist.tres" id="chilling_mist"]
+[ext_resource type="Resource" path="res://data/abilities/rest.tres" id="rest"]
+
+[sub_resource type="Resource" id="basic"]
+script = ExtResource("ability")
+id = &"wirrauge_basic"
+display_name = "Basic attack"
+damage_types = Array[int]([11])
+category = 3
+power = 6.5
+cooldown = 1.5
+reach = 7.0
+
+[resource]
+script = ExtResource("species")
+id = &"wirrauge"
+display_name = "Wirrauge"
+creature_types = Array[ExtResource("type")]([ExtResource("aberration")])
+base_hp = 28
+base_strength = 15
+base_toughness = 31
+base_precision = 37
+base_agility = 30
+base_willpower = 55
+base_resolve = 43
+base_speed = 35
+base_reflex = 31
+basic_attack = SubResource("basic")
+ability_pool = Array[ExtResource("ability")]([ExtResource("acid_drop"), ExtResource("abyssal_gaze"), ExtResource("dread_whisper"), ExtResource("fixating_stare"), ExtResource("water_jet"), ExtResource("chilling_mist"), ExtResource("rest")])
+specials = Array[ExtResource("ability")]([ExtResource("acid_drop"), ExtResource("abyssal_gaze"), ExtResource("dread_whisper"), ExtResource("fixating_stare")])
+model_scene = ExtResource("model")
+model_scale = 0.33
+special_hue_shift = 0.5
