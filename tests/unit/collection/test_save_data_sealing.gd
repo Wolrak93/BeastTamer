@@ -35,12 +35,15 @@ func _ids(seals: Array[SealData]) -> Array:
 
 func test_a_sealed_beast_joins_with_a_new_id_and_keeps_everything_else() -> void:
 	var beast := _wild(20)
-	var before := BeastSerializer.to_data(beast)
+	beast.training[Stat.Type.SPEED] = 3
+	# Deep: the data shares its arrays with the beast.
+	var before := BeastSerializer.to_data(beast).duplicate(true)
 	assert_true(_save.seal_beast(beast, _seal(&"cracked")), "exactly the maximum level")
 	assert_eq(beast.id, 3)
 	assert_same(_save.collection.find(3), beast)
 	assert_eq(_save.inventory.count_of(&"cracked"), 1, "one stone is used up")
 	assert_eq([beast.mother_id, beast.father_id], [0, 0])
+	assert_eq(beast.grandparent_ids, [0, 0, 0, 0] as Array[int])
 	before["id"] = 3
 	assert_eq(BeastSerializer.to_data(beast), before)
 	assert_eq(_save.team, [1, 2] as Array[int], "it does not join the team")
@@ -61,14 +64,6 @@ func test_a_weak_or_missing_seal_changes_nothing() -> void:
 	assert_eq(beast.id, 0)
 	assert_eq(_save.collection.size(), 2)
 	assert_eq(_save.inventory.get_seals(), {&"cracked": 2, &"fine": 1})
-
-
-func test_a_sealed_beast_survives_saving() -> void:
-	var beast := _wild(12)
-	_save.seal_beast(beast, _seal(&"cracked"))
-	var data: Dictionary = Fx.json_round_trip(BeastSerializer.to_data(beast))
-	assert_eq(int(data["id"]), 3)
-	assert_eq(int(data["level"]), 12)
 
 
 func test_owned_seals_that_fit_from_weak_to_strong() -> void:

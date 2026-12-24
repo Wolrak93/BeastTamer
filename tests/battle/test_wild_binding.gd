@@ -75,11 +75,21 @@ func _press(action: String) -> void:
 
 
 func test_a_win_opens_the_dialog_with_every_wild_beast() -> void:
-	var scene := await _fight(0)
-	var manager: BattleManager = scene.get_node("BattleManager")
-	var wild := manager.get_actors().filter(func(a: BeastActor) -> bool: return a.state.team == 1)
+	var wild := Fx.save_of(["dornranke", "aschmotte"], [], 8).collection.get_beasts()
+	for beast in wild:
+		beast.id = 0
+	var own := CollectionTeam.present_beasts(GameSession.save_data)
+	var instinct: TrainerProfile = load(WildEncounter.INSTINCT_PATH)
+	GameSession.replay(WildEncounter.to_battle_setup(FOREST, own, wild, instinct))
+	var scene: BattleScene = SCENE.instantiate()
+	add_child_autofree(scene)
+	await wait_physics_frames(2)
+	_end(scene, 0)
 	assert_true(_dialog(scene).visible)
-	assert_eq(_dialog(scene).get_panels().size(), wild.size())
+	var offered := _dialog(scene).get_panels().map(
+		func(panel: BindPanel) -> BeastInstance: return panel.beast
+	)
+	assert_eq(offered, Array(wild))
 	assert_true(_bind_button(scene).visible)
 
 
@@ -89,8 +99,11 @@ func test_a_bound_beast_is_saved() -> void:
 	panel.get_bind_button().pressed.emit()
 	var saved := GameSession.slots.load_save(1)
 	assert_eq(saved.collection.size(), 3)
-	assert_eq(saved.collection.find(3).species.id, panel.beast.species.id)
-	assert_eq(saved.collection.find(3).level, panel.beast.level)
+	assert_eq(
+		JSON.stringify(BeastSerializer.to_data(saved.collection.find(3))),
+		JSON.stringify(BeastSerializer.to_data(panel.beast)),
+		"genes, sex, XP, training and loadout, too"
+	)
 	assert_eq(saved.inventory.count_of(&"cracked"), 2)
 
 
