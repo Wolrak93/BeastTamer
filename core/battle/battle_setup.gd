@@ -29,7 +29,8 @@ func get_player_team() -> int:
 ## [param xp_config]; [param genetics] sets their hidden defects (null = script defaults).
 ## Other members and the trainers are shared, not copied. The battle scene
 ## fights the resolved setup and replays it on restart, so a restart keeps the drawn beasts and
-## their genomes. A drawn beast keeps the level of the slot it fills.
+## their genomes. A drawn beast keeps the level of the slot it fills. Empty
+## slots are left out.
 func resolved(
 	roster: Array = [],
 	rng: RandomNumberGenerator = null,
@@ -69,11 +70,13 @@ func get_lineups(roster: Array = [], rng: RandomNumberGenerator = null) -> Array
 static func _resolved_team(team: TeamSetup, roster: Array, rng: RandomNumberGenerator) -> TeamSetup:
 	var used: Array[StringName] = []
 	for member in team.members:
-		if not member.random:
+		if member != null and not member.random:
 			used.append(member.species.id)
 	var copy := TeamSetup.new()
 	copy.trainer = team.trainer
 	for member in team.members:
+		if member == null:
+			continue
 		if not member.random:
 			copy.members.append(member)
 			continue

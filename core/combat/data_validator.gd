@@ -403,16 +403,18 @@ static func validate_stance(stance: StanceData) -> Array[String]:
 	return errors
 
 
-## A team needs at least one beast, no empty member slots, no species twice and valid loadouts
-## (random members are checked when drawn).
+## A team needs at least one beast, no species twice and valid loadouts (random members are
+## checked when drawn). Empty slots are allowed (New game spec §7.1).
 static func _validate_team(team: TeamSetup, label: String) -> Array[String]:
 	var errors: Array[String] = []
-	if team.members.is_empty():
+	if team.members.all(func(member: TeamMember) -> bool: return member == null):
 		errors.append("%s needs at least one beast" % label)
 	var species_ids: Array[StringName] = []
 	var beasts: Array[BeastInstance] = []
 	for member in team.members:
-		if member != null and member.level != 0:
+		if member == null:
+			continue
+		if member.level != 0:
 			if member.level < StatFormula.MIN_LEVEL or member.level > StatFormula.MAX_LEVEL:
 				errors.append(
 					(
@@ -420,9 +422,9 @@ static func _validate_team(team: TeamSetup, label: String) -> Array[String]:
 						% [label, StatFormula.MIN_LEVEL, StatFormula.MAX_LEVEL, member.level]
 					)
 				)
-		if member != null and member.random:
+		if member.random:
 			continue
-		if member == null or member.species == null:
+		if member.species == null:
 			errors.append("%s has an empty beast slot" % label)
 			continue
 		if member.species.training_dummy:

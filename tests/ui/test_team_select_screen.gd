@@ -92,7 +92,7 @@ func test_it_restores_the_session_selection() -> void:
 	assert_eq(screen.get_slot_card(OWN, 0).get_title(), "Glutschwinge")
 	assert_eq(screen.get_slot_card(OWN, 1).get_title(), "Empty")
 	assert_true(screen.get_fight_button().disabled)
-	assert_eq(screen.get_problem_text(), "Fill every slot")
+	assert_eq(screen.get_problem_text(), "The enemy needs a beast")
 
 
 func test_one_dummy_blocks_the_fight_until_every_enemy_is_one() -> void:

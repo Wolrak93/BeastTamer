@@ -5,6 +5,8 @@ extends Button
 ## selected slot.
 
 signal dummy_type_picked(dummy_type: CreatureTypeData)
+## The player wants this slot empty.
+signal clear_pressed
 
 const SIZE := Vector2(240, 96)
 const PORTRAIT_SIZE := 80
@@ -22,6 +24,7 @@ var _portrait_frame: PortraitFrame
 var _title: Label
 var _detail: Label
 var _type_picker: OptionButton
+var _clear := Button.new()
 var _selected := false
 
 
@@ -55,11 +58,21 @@ func setup(team_color: Color, look_right: bool, dummy_types: Array[CreatureTypeD
 	_type_picker.item_selected.connect(_on_type_picked)
 	info.add_child(_type_picker)
 	row.add_child(info)
+	_type_picker.fit_to_longest_item = false
+	_type_picker.clip_text = true
+	_clear.text = "×"
+	_clear.flat = true
+	_clear.tooltip_text = "Empty this slot"
+	_clear.focus_mode = Control.FOCUS_NONE
+	_clear.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_clear.pressed.connect(func() -> void: clear_pressed.emit())
+	row.add_child(_clear)
 	add_child(row)
 	_apply_style()
 
 
 func show_member(member: TeamMember) -> void:
+	_clear.visible = member != null
 	_type_picker.visible = false
 	if member == null:
 		_show(null, "Empty", "click, then pick")
@@ -91,6 +104,10 @@ func get_title() -> String:
 
 func get_type_picker() -> OptionButton:
 	return _type_picker
+
+
+func get_clear_button() -> Button:
+	return _clear
 
 
 ## Shows [param title] / [param detail] and the portrait of [param member] (none for null).

@@ -246,6 +246,7 @@ func _build_team_column(team: int, title: String) -> VBoxContainer:
 		var card := SlotCard.new()
 		card.setup(BeastActor.TEAM_COLORS[team], team == TeamSelection.OWN, _dummy_types)
 		card.pressed.connect(_on_card_pressed.bind(team, slot))
+		card.clear_pressed.connect(_on_clear_pressed.bind(team, slot))
 		card.dummy_type_picked.connect(_on_dummy_type_picked.bind(slot))
 		column.add_child(card)
 		_cards[team].append(card)
@@ -383,7 +384,7 @@ func _refresh() -> void:
 	_dummy_tile.set_available(enemy_selected)
 	_loadout.show_member(_selection.get_selected_member(), not enemy_selected)
 	_problem.text = _selection.get_fight_problem()
-	_fight.disabled = not _selection.can_fight()
+	_fight.disabled = not _problem.text.is_empty()
 
 
 ## The enemy's level picker (1–256) in its title row: one beast level for the whole enemy team.
@@ -438,6 +439,14 @@ func _stats_of(member: TeamMember, team: int) -> StatBlock:
 
 func _on_card_pressed(team: int, slot: int) -> void:
 	_selection.select(team, slot)
+	_show_selected_beast()
+	_refresh()
+
+
+func _on_clear_pressed(team: int, slot: int) -> void:
+	_selection.clear_slot(team, slot)
+	if team == TeamSelection.OWN:
+		_commit()
 	_show_selected_beast()
 	_refresh()
 
@@ -514,7 +523,7 @@ func _on_reset() -> void:
 
 
 func _on_fight() -> void:
-	if not _selection.can_fight():
+	if not _selection.get_fight_problem().is_empty():
 		return
 	var session := get_node_or_null(SESSION_PATH)
 	if session == null:

@@ -161,3 +161,13 @@ func test_a_loss_and_a_draw_pay_nothing() -> void:
 		_end(scene, 0, winner)
 		assert_false(_hud(scene).get_result_panel().get_reward_text().contains("coins"))
 	assert_eq(GameSession.save_data.inventory.get_coins(), before)
+
+
+func test_one_beast_can_fight_two() -> void:
+	var setup := _setup(5)
+	setup.teams[0].members.append(null)
+	setup.teams[1].members.append(TeamMember.of(GLUTSCHWINGE))
+	var scene := await _spawn(setup)
+	var actors := scene.find_children("*", "BeastActor", true, false)
+	var teams := actors.map(func(a: BeastActor) -> int: return a.state.team)
+	assert_eq([teams.count(0), teams.count(1)], [1, 2])

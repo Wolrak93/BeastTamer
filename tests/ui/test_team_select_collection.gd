@@ -72,11 +72,18 @@ func test_beasts_in_the_team_are_greyed_out_but_not_their_species() -> void:
 	assert_eq(GameSession.save_data.team, [1, 2] as Array[int])
 
 
-func test_a_slot_without_a_beast_blocks_the_fight() -> void:
+func test_one_own_beast_is_enough_to_fight() -> void:
 	var screen := await _spawn()
 	assert_eq(screen.get_slot_card(OWN, 1).get_title(), "Empty")
-	assert_true(screen.get_fight_button().disabled)
-	assert_eq(screen.get_problem_text(), "Fill every slot")
+	assert_false(screen.get_fight_button().disabled)
+
+
+func test_an_own_slot_can_be_emptied_and_is_saved() -> void:
+	GameSession.save_data = Fx.save_of(["glutschwinge", "felsbrecher"], [1, 2])
+	var screen := await _spawn()
+	screen.get_slot_card(OWN, 1).get_clear_button().pressed.emit()
+	assert_eq(screen.get_slot_card(OWN, 1).get_title(), "Empty")
+	assert_eq(GameSession.save_data.team, [1, 0] as Array[int])
 
 
 func test_the_enemy_starts_at_the_own_average_level() -> void:

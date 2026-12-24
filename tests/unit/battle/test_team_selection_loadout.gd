@@ -66,17 +66,6 @@ func test_reset_restores_the_default_loadout() -> void:
 func test_a_ready_selection_can_fight() -> void:
 	var selection := _ready_selection()
 	assert_eq(selection.get_fight_problem(), "")
-	assert_true(selection.can_fight())
-
-
-func test_fight_needs_every_slot_filled() -> void:
-	var setup := Fx.battle_setup(
-		[TeamSetup.from_species([_a]), TeamSetup.from_species([_b], _normal)]
-	)
-	setup.teams[1].members.append(null)
-	var selection := TeamSelection.from_setup(setup, _normal)
-	assert_eq(selection.get_fight_problem(), "Fill every slot")
-	assert_false(selection.can_fight())
 
 
 func test_fight_needs_four_abilities_or_the_whole_pool() -> void:
@@ -152,7 +141,7 @@ func test_a_species_with_an_empty_pool_can_fight() -> void:
 		Fx.battle_setup([own, TeamSetup.from_species([_b], _normal)]), _normal
 	)
 	assert_true(from_setup.get_member(OWN, 0).loadout.is_empty())
-	assert_true(from_setup.can_fight())
+	assert_eq(from_setup.get_fight_problem(), "")
 
 
 func test_put_dummy_refuses_a_missing_creature_type() -> void:
