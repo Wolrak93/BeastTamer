@@ -2,6 +2,7 @@ extends GutTest
 ## Tests for the save select screen and its slot cards (Individual beasts spec §8.2).
 
 const Fx = preload("res://tests/helpers/fixtures.gd")
+const FilledSaves = preload("res://tests/helpers/filled_saves.gd")
 const SCREEN := preload("res://ui/save_select/save_select_screen.tscn")
 
 var _dir := ""
@@ -24,6 +25,7 @@ func before_each() -> void:
 func after_each() -> void:
 	GameSession.slots = _original_slots
 	GameSession.active_slot = 0
+	GameSession.new_game_slot = 0
 	GameSession.save_data = null
 	GameSession.battle_setup = null
 	GameSession.replay_setup = null
@@ -53,16 +55,16 @@ func test_three_empty_slots_offer_a_new_game() -> void:
 		assert_eq(card.get_summary_text(), "Empty")
 
 
-func test_new_game_creates_the_save_and_opens_the_team_select() -> void:
+func test_new_game_opens_the_starter_choice() -> void:
 	await _open()
 	_screen.get_slot_card(2).get_new_game_button().pressed.emit()
-	assert_eq(_targets, [GameSession.TEAM_SELECT_SCENE])
-	assert_eq(GameSession.active_slot, 2)
-	assert_eq(GameSession.slots.get_info(2).state, SlotInfo.State.OK)
+	assert_eq(_targets, [GameSession.STARTER_SCENE])
+	assert_eq(GameSession.new_game_slot, 2)
+	assert_eq(GameSession.slots.get_info(2).state, SlotInfo.State.EMPTY)
 
 
 func test_a_slot_with_a_save_offers_continue_and_delete() -> void:
-	GameSession.new_game(1)
+	FilledSaves.start_game(GameSession, 1)
 	_targets.clear()
 	await _open()
 	var card := _screen.get_slot_card(1)
@@ -77,7 +79,7 @@ func test_a_slot_with_a_save_offers_continue_and_delete() -> void:
 
 
 func test_delete_asks_first() -> void:
-	GameSession.new_game(3)
+	FilledSaves.start_game(GameSession, 3)
 	await _open()
 	_screen.get_slot_card(3).get_delete_button().pressed.emit()
 	assert_eq(GameSession.slots.get_info(3).state, SlotInfo.State.OK, "not deleted yet")
@@ -105,7 +107,7 @@ func test_format_time_gives_date_and_minutes() -> void:
 
 
 func test_cancelling_the_delete_keeps_the_save() -> void:
-	GameSession.new_game(3)
+	FilledSaves.start_game(GameSession, 3)
 	await _open()
 	_screen.get_slot_card(3).get_delete_button().pressed.emit()
 	_screen.get_confirm_dialog().canceled.emit()

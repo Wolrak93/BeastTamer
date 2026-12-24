@@ -4,6 +4,7 @@ extends GutTest
 ## countdown.
 
 const Fx = preload("res://tests/helpers/fixtures.gd")
+const FilledSaves = preload("res://tests/helpers/filled_saves.gd")
 const SCENE := preload("res://battle/battle_scene.tscn")
 const AI_VS_AI := preload("res://data/battles/ai_vs_ai.tres")
 const NORMAL_TRAINER := preload("res://data/trainers/normal.tres")
@@ -25,7 +26,7 @@ func before_each() -> void:
 	)
 	GameSession.slots.warning_sink = func(_text: String) -> void: pass
 	GameSession.scene_changer = func(_path: String) -> void: pass
-	GameSession.new_game(1)
+	FilledSaves.start_game(GameSession, 1)
 	GameSession.battle_setup = null
 
 

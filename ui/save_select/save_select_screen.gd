@@ -79,8 +79,8 @@ func _build() -> void:
 
 
 func _on_new_game(slot: int) -> void:
-	if not _session().new_game(slot):
-		_fail("Slot %d: the new game could not be saved." % slot)
+	if not _session().choose_starter(slot):
+		_fail("Slot %d is not empty." % slot)
 
 
 func _on_continue(slot: int) -> void:

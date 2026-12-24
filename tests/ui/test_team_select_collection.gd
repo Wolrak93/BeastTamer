@@ -3,6 +3,7 @@ extends GutTest
 ## spec §8.3).
 
 const Fx = preload("res://tests/helpers/fixtures.gd")
+const FilledSaves = preload("res://tests/helpers/filled_saves.gd")
 const SCENE := preload("res://ui/team_select/team_select_screen.tscn")
 const OWN := TeamSelection.OWN
 const ENEMY := TeamSelection.ENEMY
@@ -129,7 +130,7 @@ func test_team_and_loadout_changes_are_written_to_the_slot() -> void:
 	)
 	GameSession.slots.warning_sink = func(_text: String) -> void: pass
 	GameSession.scene_changer = func(_path: String) -> void: pass
-	assert_true(GameSession.new_game(1))
+	assert_true(FilledSaves.start_game(GameSession, 1))
 	GameSession.battle_setup = null
 	var screen := await _spawn()
 	_click(screen.get_slot_card(OWN, 1))
