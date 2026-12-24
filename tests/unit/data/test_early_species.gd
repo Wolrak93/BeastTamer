@@ -16,10 +16,10 @@ const NEW_ABILITIES := {
 }
 ## Spec §5.3: the default loadout, in slot order.
 const LOADOUTS := {
-	&"blitzling": [&"arc_bolt", &"shrill_peep", &"repulsor_pulse", &"flicker"],
-	&"glibber": [&"acid_drop", &"sticky_goo", &"taunt", &"rest"],
-	&"hutpilz": [&"spore_cloud", &"caustic_seed", &"root_grip", &"sap_mend"],
-	&"streuner": [&"nip", &"dash", &"shoulder_charge", &"bark"],
+	&"blitzling": [&"repulsor_pulse", &"flicker", &"overcharge", &"dash"],
+	&"glibber": [&"acid_drop", &"sticky_goo", &"jelly_body", &"rest"],
+	&"hutpilz": [&"spore_cloud", &"hypnotic_bloom", &"root_grip", &"sap_mend"],
+	&"streuner": [&"nip", &"shoulder_charge", &"bark", &"rest"],
 }
 ## At most this tall compared with the smallest of the six test beasts, like the starters.
 const MAX_RELATIVE_HEIGHT := 0.75

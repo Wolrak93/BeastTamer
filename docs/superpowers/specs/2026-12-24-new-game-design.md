@@ -86,16 +86,16 @@ team select grows from 6 to 15 tiles and has to scroll.
 
 ## 5. The four wild species
 
-All values are start values, not measured yet (§8).
+Values after four rounds of balancing (§8).
 
 ### 5.1 Base values
 
 | Species | Type | Role | HP | Str | Tou | Pre | Agi | Wil | Res | Spd | Ref | Sum |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Streuner | Beast | fast melee attacker | 32 | 34 | 22 | 14 | 34 | 10 | 20 | 46 | 32 | 244 |
-| Glibber | Ooze | tough, slows enemies | 50 | 20 | 32 | 30 | 10 | 12 | 30 | 16 | 30 | 230 |
-| Hutpilz | Plant | heals and holds enemies | 38 | 10 | 28 | 34 | 14 | 26 | 34 | 18 | 30 | 232 |
-| Blitzling | Charged | nimble ranged attacker | 26 | 12 | 20 | 38 | 36 | 20 | 24 | 44 | 28 | 248 |
+| Streuner | Beast | fast melee attacker | 34 | 32 | 22 | 14 | 34 | 10 | 20 | 46 | 32 | 244 |
+| Glibber | Ooze | tough, slows enemies | 56 | 26 | 32 | 40 | 10 | 12 | 30 | 16 | 30 | 252 |
+| Hutpilz | Plant | heals and holds enemies | 42 | 10 | 28 | 38 | 14 | 28 | 34 | 18 | 30 | 242 |
+| Blitzling | Charged | nimble ranged attacker | 30 | 16 | 22 | 38 | 32 | 20 | 26 | 42 | 28 | 254 |
 
 None is genderless.
 
@@ -105,14 +105,17 @@ All are `SINGLE` without wind-up.
 
 | Species | Damage type | Category | Power | Cooldown | Reach |
 |---|---|---|---|---|---|
-| Streuner | Piercing | MELEE | 5 | 1.1 s | 2 m |
-| Glibber | Acid | RANGED | 4.5 | 1.6 s | 7 m |
-| Hutpilz | Piercing | RANGED | 4.5 | 1.5 s | 7 m |
-| Blitzling | Sonic | RANGED | 4.5 | 1.3 s | 7 m |
+| Streuner | Bludgeoning | MELEE | 5 | 1.1 s | 2 m |
+| Glibber | Bludgeoning | RANGED | 6 | 1.6 s | 7 m |
+| Hutpilz | Piercing | RANGED | 5.5 | 1.5 s | 7 m |
+| Blitzling | Sonic | RANGED | 6 | 1.3 s | 7 m |
 
-Two choices follow from the type chart: Glibber and Hutpilz have no Poison basic attack, because Knisterklotz and
-Irrwisch are immune to Poison. Blitzling's is Sonic, not Lightning, because Lightning deals ×1.88 to
-Knisterklotz, whose own Lightning basic attack cannot hurt Blitzling.
+The types follow from the type chart and the balance runs:
+
+- Glibber and Hutpilz have no Poison basic attack: Knisterklotz and Irrwisch are immune to Poison.
+- Glibber hits with its body, not with Acid, which deals ×1.88 to Knisterklotz. Streuner tackles, because Piercing deals
+  ×1.88 to Zeterling. Both keep attacks of their own types as abilities.
+- Blitzling's is Sonic: Lightning deals ×1.88 to Knisterklotz and Zeterling.
 
 ### 5.3 Ability pools
 
@@ -120,10 +123,10 @@ Seven each; the first four are the default loadout, which wild beasts use. \* = 
 
 | Species | Default loadout | Rest of the pool |
 |---|---|---|
-| Streuner | Nip\*, Dash, Shoulder Charge, Bark\* | Scratch\*, Taunt, Rest |
-| Glibber | Acid Drop, Sticky Goo\*, Taunt, Rest | Acid Bite, Crushing Pressure, Jelly Body\* |
-| Hutpilz | Spore Cloud, Caustic Seed, Root Grip, Sap Mend | Thorn Volley, Hypnotic Bloom, Rest |
-| Blitzling | Arc Bolt, Shrill Peep, Repulsor Pulse, Flicker | Shock Field, Overcharge, Dash |
+| Streuner | Nip\*, Shoulder Charge, Bark\*, Rest | Dash, Scratch\*, Taunt |
+| Glibber | Acid Drop, Sticky Goo\*, Jelly Body\*, Rest | Taunt, Acid Bite, Crushing Pressure |
+| Hutpilz | Spore Cloud, Hypnotic Bloom, Root Grip, Sap Mend | Caustic Seed, Thorn Volley, Rest |
+| Blitzling | Repulsor Pulse, Flicker, Overcharge, Dash | Shrill Peep, Arc Bolt, Shock Field |
 
 ### 5.4 New abilities
 
@@ -219,13 +222,36 @@ Goals at levels 5 and 10, AI against AI, random genomes, default loadouts, at le
 `scripts/balance.ps1` gets `-Roster early` (the four among themselves) and `-Roster starters-vs-early`.
 Results go to `docs/balance.md`.
 
-If a goal is missed, the wild species change, not the starters: the pentagon stays as it is. Expected
-problem: **Knisterklotz.** Blitzling is immune to its basic attack, and Hutpilz takes only ×0.62 from both its damage
-types.
+Only the wild species were tuned, not the starters: the pentagon stays as it is.
 
-One level decides much in the early game (`ROADMAP.md`, open questions), and wild beasts are 2 levels below to 1
-above the own average. One run with real encounter levels therefore records how often a starter loses in
-practice. It has no goal of its own.
+Result in % of battles won by the starter, level 5 / level 10, 24 battles per pairing. Bold = goal missed:
+
+| Starter | Streuner | Glibber | Hutpilz | Blitzling | Total |
+|---|---|---|---|---|---|
+| Wirrauge | 100 / 100 | 100 / 96 | 100 / 100 | 100 / 96 | 100 / 98 |
+| Zweihornwespe | 100 / 100 | 100 / 100 | 100 / 100 | 100 / 100 | 100 / 100 |
+| Knisterklotz | 75 / **58** | 92 / 75 | 100 / 100 | **0 / 0** | **67 / 58** |
+| Zeterling | 75 / 92 | 100 / 100 | 100 / 100 | 79 / **33** | 89 / 81 |
+| Irrwisch | 100 / 96 | 100 / 92 | 100 / 100 | 100 / 100 | 100 / 97 |
+
+With real encounter levels (level 5 starter, wild beasts 2 levels below to 1 above, 12 battles per pairing and level):
+
+| Starter | -2 | -1 | 0 | +1 | Mean |
+|---|---|---|---|---|---|
+| Wirrauge | 100 | 100 | 100 | 65 | 91 |
+| Zweihornwespe | 100 | 100 | 100 | 90 | 97 |
+| Knisterklotz | 75 | 75 | 58 | 46 | 64 |
+| Zeterling | 100 | 100 | 77 | 23 | 75 |
+| Irrwisch | 100 | 100 | 100 | 71 | 93 |
+
+Open points:
+
+- **Knisterklotz never beats Blitzling.** Blitzling is immune to its Lightning, which leaves one Bludgeoning attack in the whole
+  pool. No values of Blitzling that keep it a real opponent for the others change that. Knisterklotz can win against
+  the other three.
+- Zeterling against Blitzling and Knisterklotz against Streuner miss the 60 % at level 10.
+- Wirrauge, Zweihornwespe and Irrwisch win more often than intended. Stronger wild species would hit the two weaker
+  starters first.
 
 ## 9. Tests
 

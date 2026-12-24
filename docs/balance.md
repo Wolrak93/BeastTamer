@@ -922,3 +922,47 @@ Level 100 was not measured again.
 - Knisterklotz > Zeterling at level 20 (33 %, 40 % in the run before) is the only pairing below 60 %.
 - In teams of two Zeterling is weak (30 %) and Wirrauge strong (67 %).
 - 1v1 battles last about 12–13 s, half of the 25 s target for the roster. There is little time for orders.
+
+
+## 2026-12-25 — Early species (feature/new-game)
+
+The four species of Sunny Meadow against the five starters (New game spec §8), AI against AI, 1v1, random genomes,
+default loadouts. Goals at levels 5 and 10: every pairing at least 60 % for the starter, every starter 75–90 % in
+total. Only the wild species may change, at most four rounds.
+
+| Round | Change | Problem left (level 5) |
+|---|---|---|
+| 0 | first draft | Blitzling beat Knisterklotz, Zeterling and Wirrauge; Hutpilz beat Knisterklotz; Glibber lost everything |
+| 1 | Hypnotic Bloom instead of Caustic Seed for Hutpilz, Blitzling weaker, Glibber stronger | Streuner and Blitzling beat Zeterling |
+| 2 | Streuner and Glibber hit with Bludgeoning; Blitzling has only one attack of Lightning | Streuner beats Zeterling |
+| 3 | Rest instead of Dash for Streuner; stronger basic attacks | Hutpilz beats Zeterling |
+| 4 | weaker basic attacks for Streuner and Hutpilz | see below |
+
+Win % of the starter, level 5 / level 10, 24 battles per pairing:
+
+| Starter | Streuner | Glibber | Hutpilz | Blitzling | Total |
+|---|---|---|---|---|---|
+| Wirrauge | 100 / 100 | 100 / 96 | 100 / 100 | 100 / 96 | 100 / 98 |
+| Zweihornwespe | 100 / 100 | 100 / 100 | 100 / 100 | 100 / 100 | 100 / 100 |
+| Knisterklotz | 75 / **58** | 92 / 75 | 100 / 100 | **0 / 0** | **67 / 58** |
+| Zeterling | 75 / 92 | 100 / 100 | 100 / 100 | 79 / **33** | 89 / 81 |
+| Irrwisch | 100 / 96 | 100 / 92 | 100 / 100 | 100 / 100 | 100 / 97 |
+
+Level 5 starters against real encounter levels (12 battles per pairing and level):
+
+| Starter | -2 | -1 | 0 | +1 | Mean |
+|---|---|---|---|---|---|
+| Wirrauge | 100 | 100 | 100 | 65 | 91 |
+| Zweihornwespe | 100 | 100 | 100 | 90 | 97 |
+| Knisterklotz | 75 | 75 | 58 | 46 | 64 |
+| Zeterling | 100 | 100 | 77 | 23 | 75 |
+| Irrwisch | 100 | 100 | 100 | 71 | 93 |
+
+The early species among themselves at level 5: Glibber 69 %, Blitzling 64 %, Streuner 35 %, Hutpilz 32 %. No timeouts;
+battles last about 17 s against starters.
+
+### Open points
+
+- Knisterklotz never beats Blitzling (immune to Lightning). It wins 64 % of its real encounters.
+- Zeterling against Blitzling (33 %) and Knisterklotz against Streuner (58 %) at level 10.
+- One level ahead still decides a lot: at +1 Zeterling falls from 77 % to 23 %.
