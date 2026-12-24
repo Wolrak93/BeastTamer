@@ -1,6 +1,6 @@
 # New game and early area — design
 
-Status: draft, waiting for the user's review. Date: 2026-12-24.
+Status: approved, not implemented yet. Date: 2026-12-24.
 
 ## 1. Goal
 
@@ -40,8 +40,8 @@ screen stays open and says so. A slot that holds a file is never overwritten.
 ### 3.2 Starter choice screen
 
 - **Left:** the five starters in a circle, in the order of the pentagon, each with portrait, name and types.
-- **Selecting one** colours the others: two are "Strong against", two are "Weak against". The same
-  words stand next to the names, so colour is never the only sign.
+- **Selecting one** marks the others with a coloured border and a note: "Loses to Wirrauge" or "Beats Wirrauge". The
+  right side lists them as "Strong against" and "Weak against". Colour is never the only sign.
 - **Right:** larger portrait, types, a short description, the four default abilities, the nickname field and
   the confirm button. The button is disabled until a starter is picked. No starter is preselected.
 - The nickname is optional and follows `NicknameRules`.
@@ -80,7 +80,7 @@ balance runs treat the strong six as one group.
 | `data/early_species/` | the four new species |
 
 `Roster.load_all()` returns all three, sorted by id; `Roster.load_species(dir)` stays. Saves, team select,
-collection, breeding, mage, wild areas, battle scene and debug panel use `load_all()`. **Saves in particular must
+battle scene and the debug generator use `load_all()`. **Saves in particular must
 know every species, or beasts of an unknown species cannot be loaded.** The enemy roster in the
 team select grows from 6 to 15 tiles and has to scroll.
 
